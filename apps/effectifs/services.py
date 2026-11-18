@@ -596,6 +596,7 @@ def totaux_evenements(filtres=None):
         "type_evenement": "type_evenement",
         "cause": "cause_mortalite_id",
         "categorie": "categorie_perte_id",
+        "lot": "mouvement__lot_origine_id",
     }
     for parametre, champ in champs_filtres.items():
         if filtres.get(parametre) not in (None, ""):

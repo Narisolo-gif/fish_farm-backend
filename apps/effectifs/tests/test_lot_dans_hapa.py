@@ -87,6 +87,17 @@ class LotDansHapaTests(MiseEnStockHapaTests):
         self.assertEqual(client.get(URL_EVENEMENTS, {"lot": self.lot_b.pk}).data, [])
         self.assertEqual(client.get(URL_EVENEMENTS, {"lot": "abc"}).status_code, 400)
 
+    def test_morts_du_lot_dans_un_bassin_donne(self):
+        """Suivi en stock : les morts du traitement ne sont pas ceux du stock."""
+        client = self._client()
+        filtres = {"lot": self.lot_a.pk, "bassin": self.stock.pk}
+        self.assertEqual(client.get(URL_EVENEMENTS, filtres).data, [])
+        self.assertEqual(client.get(f"{URL_EVENEMENTS}totaux/", filtres).data["par_type"], [])
+        totaux = client.get(f"{URL_EVENEMENTS}totaux/", {"lot": self.lot_a.pk}).data["par_type"]
+        self.assertEqual(totaux, [{"type_evenement": "MORTALITE", "total": 3}])
+        self.assertEqual(client.get(f"{URL_EVENEMENTS}totaux/", {"lot": self.lot_b.pk}).data["par_type"], [])
+        self.assertEqual(client.get(f"{URL_EVENEMENTS}totaux/", {"lot": "abc"}).status_code, 400)
+
     def test_fiche_du_traitement_compte_le_lot_et_non_le_hapa(self):
         actuels = {l["id_hapa"]: l["effectif_actuel"] for l in effectifs_traitement(self.traitement_a)}
         self.assertEqual(actuels, {self.treatment_hapa1.pk: 0, self.treatment_hapa2.pk: 0})

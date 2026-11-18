@@ -299,6 +299,12 @@ class EvenementMortalitePerteViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"], url_path="totaux")
     def totaux(self, request):
+        for parametre in ("bassin", "hapa", "cause", "categorie", "lot"):
+            value = request.query_params.get(parametre)
+            if value and not value.isdigit():
+                raise ValidationError({
+                    parametre: f"Identifiant {parametre} invalide."
+                })
         for parametre in ("date_min", "date_max"):
             value = request.query_params.get(parametre)
             if value and parse_date(value) is None:

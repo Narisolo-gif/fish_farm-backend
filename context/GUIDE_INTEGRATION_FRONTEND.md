@@ -66,7 +66,7 @@ A = Administrateur (support informatique), D = Directeur (directeur des opérati
 
 ### 4.2 Traitement (`/api/v1/traitement/`) — règles : section 4
 1. **Ouvrir** : `POST /` `{id_lot, id_bassin, id_used_provende, date_ouverture, effectif_initial, observation, hapas: [{id_hapa, effectif_initial}]}` ; somme des hapas = `effectif_initial` ; lot `CREEE`, bassin TRAITEMENT.
-2. **Suivre** : `GET /{id}/` (avec les effectifs par hapa) ou `GET /{id}/effectifs/` (`effectif_actuel` = effectif **du lot** dans chaque hapa, 0 une fois le lot parti) ; mortalités et pertes **du lot** : `GET /api/v1/effectifs/evenements-mortalite-perte/?lot=<id_lot>` (4.5), jamais par hapa et date ; provende par hapa (4.6).
+2. **Suivre** : `GET /{id}/` (avec les effectifs par hapa) ou `GET /{id}/effectifs/` (`effectif_actuel` = effectif **du lot** dans chaque hapa, 0 une fois le lot parti) ; mortalités et pertes **du lot** : `GET /api/v1/effectifs/evenements-mortalite-perte/?lot=<id_lot>&bassin=<id_bassin_du_traitement>` (4.5), jamais par hapa et date ; provende par hapa (4.6).
 3. **Clôturer** (A, D) :
    - bouton « Clôturer » → `GET /{id}/apercu-cloture/` → boîte de validation en lecture seule : `reference_lot`, `espece`, `reference_bassin`, `date_ouverture`, `date_cloture` (la date demandée, aujourd'hui par défaut ; pour un traitement déjà clôturé, sa vraie date de clôture), `duree_jours`, `effectif_initial`, `effectif_final`, `morts_et_pertes`, `taux_survie` ; si `cloturable` est faux, afficher `raison_refus` et désactiver « OK » ;
    - la boîte de validation peut proposer une date de clôture (aujourd'hui par défaut) : `GET /{id}/apercu-cloture/?date_cloture=AAAA-MM-JJ` ; la date ne peut être ni future, ni avant l'ouverture, ni avant un mouvement des hapas pour l'espèce du lot (sinon `cloturable` est faux et `raison_refus` l'explique ; le `POST` répond 400 sur la clé `date_cloture`) ;
@@ -87,9 +87,9 @@ A = Administrateur (support informatique), D = Directeur (directeur des opérati
 
 ### 4.5 Mortalité et perte (`/api/v1/effectifs/evenements-mortalite-perte/`) — section 6
 - `POST /` `{type_evenement: "MORTALITE" | "PERTE", id_bassin, id_hapa (traitement, stock), espece, quantite, date_evenement, id_cause (mortalité) | id_categorie + justification (perte), observation}`.
-- Chaque événement porte `id_lot` et `reference_lot` : le lot présent dans le hapa (ou dans le bassin pour l'espèce, en grossissement) au moment de la saisie. Filtres : `?lot=`, `?hapa=`, `?bassin=`, `?espece=`, `?type_evenement=`, `?statut=`, `?date_min=`, `?date_max=`. Pour afficher les morts d'un lot, filtrer **par lot** : un hapa vidé puis réoccupé le même jour ferait compter au nouveau lot les morts de l'ancien. Une liste vide signifie 0 mortalité, 0 perte.
+- Chaque événement porte `id_lot` et `reference_lot` : le lot présent dans le hapa (ou dans le bassin pour l'espèce, en grossissement) au moment de la saisie. Filtres : `?lot=`, `?hapa=`, `?bassin=`, `?espece=`, `?type_evenement=`, `?statut=`, `?date_min=`, `?date_max=`. Pour afficher les morts d'un lot, filtrer **par lot** : un hapa vidé puis réoccupé le même jour ferait compter au nouveau lot les morts de l'ancien. Une liste vide signifie 0 mortalité, 0 perte. Le lot suit ses poissons d'étape en étape : pour une étape, **combiner** le lot et le lieu (`?lot=<id>&bassin=<id_bassin_stock>` dans le suivi du stock), sinon les morts du traitement s'affichent aussi en stock.
 - Listes : `GET /api/v1/effectifs/causes-mortalite/?actif=true`, `GET /api/v1/effectifs/categories-perte/`.
-- Totaux : `GET /totaux/`. Annulation (A, D) : `POST /{id}/annuler/` `{motif}`.
+- Totaux : `GET /totaux/`, mêmes filtres (dont `?lot=`) ; identifiant non numérique → 400. Annulation (A, D) : `POST /{id}/annuler/` `{motif}`.
 - Refus à prévoir : hapa bloqué (traitement clôturé), lot de grossissement clôturé (registre figé), effectif insuffisant.
 
 ### 4.6 Provende (`/api/v1/provende/`) — section 7

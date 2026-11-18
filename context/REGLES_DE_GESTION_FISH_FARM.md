@@ -90,7 +90,7 @@ Documents liés (voir `context/README.md`) :
 - Saisie par hapa en TRAITEMENT et en STOCKS ; par **bassin + espèce** ailleurs (grossissement).
 - **Mortalité** : poissons morts, comptés ; `cause_mortalite` obligatoire (liste fermée contenant « Inconnue »).
 - **Perte** : poissons disparus sans cadavre ; `categorie_perte` et `justification` obligatoires.
-- Chaque saisie crée un mouvement `MORTALITE` ou `PERTE`, **rattaché au lot présent** dans le hapa (ou, en grossissement, dans le bassin pour l'espèce) : l'API expose `id_lot` / `reference_lot` et filtre par `?lot=`. Les morts d'un lot se lisent par lot, jamais par hapa et par date (un hapa vidé puis réoccupé le même jour mélangerait deux lots). Refusée si l'effectif devient négatif à une date quelconque, si le hapa est bloqué (traitement clôturé) ou si le registre est figé (lot de grossissement clôturé).
+- Chaque saisie crée un mouvement `MORTALITE` ou `PERTE`, **rattaché au lot présent** dans le hapa (ou, en grossissement, dans le bassin pour l'espèce) : l'API expose `id_lot` / `reference_lot` et filtre par `?lot=` (liste et totaux). Les morts d'un lot se lisent par lot, jamais par hapa et par date (un hapa vidé puis réoccupé le même jour mélangerait deux lots) ; le rattachement suit le lot d'étape en étape, donc les morts d'une étape se lisent par lot **et** par bassin de l'étape. Refusée si l'effectif devient négatif à une date quelconque, si le hapa est bloqué (traitement clôturé) ou si le registre est figé (lot de grossissement clôturé).
 - Correction par annulation de l'événement (Administrateur, Directeur). L'Employé saisit et consulte ; la Gestionnaire consulte.
 
 ## 7. Journal de provende (app `provende`)
