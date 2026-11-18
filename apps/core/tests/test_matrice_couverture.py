@@ -34,7 +34,7 @@ ATTENDU = {
     "reproductions": {**CRUD, "desactiver": PILOTAGE},
     "pontes": {**CRUD, "desactiver": PILOTAGE},
     "eclosions": {**CRUD, "desactiver": PILOTAGE, "getbyref_pontes": TOUS, "getbydateEclosion": TOUS},
-    "lots": CRUD,
+    "lots": {**CRUD, "effectif": TOUS},
     "traitement": {**CRUD, "effectifs": TOUS, "apercu_cloture": TOUS, "cloturer": PILOTAGE},
     "stocks": {**LECTURE, "create": PILOTAGE, "update": PILOTAGE, "partial_update": PILOTAGE, "destroy": {A}},
     "mouvements": {**LECTURE, "solde": TOUS, "par_hapa": TOUS, "annuler": PILOTAGE},

@@ -220,6 +220,17 @@ class EvenementMortalitePerteSerializer(serializers.ModelSerializer):
         read_only=True,
         allow_null=True,
     )
+    id_lot = serializers.IntegerField(
+        source="mouvement.lot_origine_id",
+        read_only=True,
+        allow_null=True,
+        help_text="Lot présent dans le hapa (ou le bassin) au moment de la saisie.",
+    )
+    reference_lot = serializers.CharField(
+        source="mouvement.lot_origine.reference",
+        read_only=True,
+        allow_null=True,
+    )
     id_user = serializers.IntegerField(source="utilisateur_id", read_only=True)
     statut = serializers.CharField(read_only=True)
     motif_annulation = serializers.CharField(read_only=True)
@@ -236,6 +247,8 @@ class EvenementMortalitePerteSerializer(serializers.ModelSerializer):
             "id_bassin",
             "reference_bassin",
             "nom_hapa",
+            "id_lot",
+            "reference_lot",
             "espece",
             "quantite",
             "date_evenement",

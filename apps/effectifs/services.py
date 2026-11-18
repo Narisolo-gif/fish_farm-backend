@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from django.contrib.contenttypes.models import ContentType
 from django.db import IntegrityError, transaction
-from django.db.models import ExpressionWrapper, F, IntegerField, Sum
+from django.db.models import Sum
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
@@ -12,6 +12,8 @@ from apps.bassins.models import Bassin, Hapa
 from apps.lots.models import Lot
 from .calculs import (
     effectif_vivant,
+    effectifs_lot,
+    lots_presents,
     effectifs_du_bassin,
     effectifs_par_hapa,
     lots_presents_dans_hapa,
@@ -501,11 +503,15 @@ def enregistrer_evenement(validated_data, utilisateur):
             )
         })
 
-    lot_origine = None
-    if hapa is not None:
-        lots = lots_presents_dans_hapa(hapa.pk, a_la_date=date_locale)
-        if len(lots) == 1:
-            lot_origine = Lot.objects.get(pk=next(iter(lots)))
+    # Rattachement au lot présent (hapa en traitement et en stock, bassin + espèce
+    # en grossissement) : le frontend compte les morts d'un lot avec ?lot=.
+    lots = lots_presents(
+        bassin.pk,
+        hapa.pk if hapa is not None else None,
+        espece,
+        a_la_date=date_locale,
+    )
+    lot_origine = Lot.objects.get(pk=next(iter(lots))) if len(lots) == 1 else None
 
     evenement = EvenementMortalitePerte.objects.create(
         bassin=bassin,
@@ -659,111 +665,53 @@ def _verifier_bassin_destination(bassin):
 
 
 def calculer_lignes_sortie(lot, date_locale):
+    """Hapas de stock du lot et quantité à sortir de chacun (tout le contenu du hapa).
+
+    Présence lue par rejeu du registre (`effectifs_lot`, `lots_presents_dans_hapa`) :
+    les morts non attribuées sont comptées pour le lot seul présent.
+    """
     _verifier_finalite_grossissement(lot)
-    contributions = (
-        MouvementEffectif.objects
-        .filter(
-            bassin__categorie=Bassin.Categorie.STOCKS,
-            lot_origine__isnull=False,
-            hapa__isnull=False,
-            date_evenement__lte=date_locale,
-        )
-        .annotate(
-            contribution=ExpressionWrapper(
-                F("sens") * F("quantite"),
-                output_field=IntegerField(),
-            )
-        )
-        .values("bassin_id", "hapa_id", "lot_origine_id")
-        .annotate(restant=Sum("contribution"))
+    bassins_stock = set(
+        Bassin.objects.filter(categorie=Bassin.Categorie.STOCKS).values_list("pk", flat=True)
     )
-    soldes_lots = [
-        row for row in contributions
-        if row["restant"] and row["restant"] > 0
-    ]
     hapas_lot = [
-        row for row in soldes_lots
-        if row["lot_origine_id"] == lot.pk
+        ligne for ligne in effectifs_lot(lot.pk, a_la_date=date_locale)
+        if ligne["id_hapa"] is not None and ligne["id_bassin"] in bassins_stock
     ]
     if not hapas_lot:
         raise ValidationError({"id_lot": "Le lot n’est présent dans aucun hapa de stock."})
-
-    hapa_ids = {row["hapa_id"] for row in hapas_lot}
-    bassins_source = {row["bassin_id"] for row in hapas_lot}
+    bassins_source = {ligne["id_bassin"] for ligne in hapas_lot}
     if len(bassins_source) != 1:
         raise ValidationError({
             "id_lot": "Le lot est réparti dans plusieurs bassins de stock."
         })
     hapas = {
         hapa.pk: hapa
-        for hapa in Hapa.objects.filter(pk__in=hapa_ids)
+        for hapa in Hapa.objects.filter(pk__in={ligne["id_hapa"] for ligne in hapas_lot})
         .select_related("bassin")
-        .order_by("pk")
     }
-
-    autres_lots = {
-        row["lot_origine_id"]
-        for row in soldes_lots
-        if row["hapa_id"] in hapa_ids and row["lot_origine_id"] != lot.pk
-    }
-    references_lots = dict(
-        Lot.objects.filter(pk__in=autres_lots).values_list("pk", "reference")
-    )
-    for row in hapas_lot:
-        hapa = hapas[row["hapa_id"]]
+    effectifs_hapas = effectifs_par_hapa(next(iter(bassins_source)), a_la_date=date_locale)
+    lignes = []
+    for ligne in sorted(hapas_lot, key=lambda item: item["id_hapa"]):
+        hapa = hapas[ligne["id_hapa"]]
         if not hapa.actif or hapa.statut != Hapa.Statut.ACTIF:
             raise ValidationError({
                 "id_lot": f"Le hapa {hapa.nom} contenant le lot est inactif."
             })
-        lot_partage = next(
-            (
-                item["lot_origine_id"]
-                for item in soldes_lots
-                if item["hapa_id"] == hapa.pk
-                and item["lot_origine_id"] != lot.pk
-            ),
-            None,
-        )
-        if lot_partage is not None:
+        autres = [
+            lot_id for lot_id in lots_presents_dans_hapa(hapa.pk, a_la_date=date_locale)
+            if lot_id != lot.pk
+        ]
+        if autres:
+            reference = Lot.objects.filter(pk=autres[0]).values_list("reference", flat=True).first()
             raise ValidationError({
-                "id_lot": (
-                    f"Le lot partage le hapa {hapa.nom} avec le lot "
-                    f"{references_lots[lot_partage]}."
-                )
+                "id_lot": f"Le lot partage le hapa {hapa.nom} avec le lot {reference}."
             })
-
-    effets = (
-        MouvementEffectif.objects
-        .filter(
-            bassin_id=next(iter(bassins_source)),
-            hapa_id__in=hapa_ids,
-            date_evenement__lte=date_locale,
+        quantite = sum(
+            effectif for (hapa_id, _espece), effectif in effectifs_hapas.items()
+            if hapa_id == hapa.pk
         )
-        .annotate(
-            contribution=ExpressionWrapper(
-                F("sens") * F("quantite"),
-                output_field=IntegerField(),
-            )
-        )
-        .values("hapa_id")
-        .annotate(effectif=Sum("contribution"))
-    )
-    effectifs = {row["hapa_id"]: row["effectif"] or 0 for row in effets}
-    effectifs_attribues = {}
-    for row in soldes_lots:
-        if row["hapa_id"] in hapa_ids:
-            effectifs_attribues[row["hapa_id"]] = (
-                effectifs_attribues.get(row["hapa_id"], 0) + row["restant"]
-            )
-    lignes = []
-    for row in sorted(hapas_lot, key=lambda item: item["hapa_id"]):
-        hapa = hapas[row["hapa_id"]]
-        quantite = effectifs.get(hapa.pk, 0)
-        if quantite <= 0:
-            raise ValidationError({
-                "id_lot": f"Le hapa {hapa.nom} n’a plus d’effectif vivant."
-            })
-        if effectifs_attribues.get(hapa.pk, 0) != quantite:
+        if quantite != ligne["effectif"]:
             raise ValidationError({
                 "id_lot": (
                     f"Le contenu du hapa {hapa.nom} ne permet pas de confirmer "

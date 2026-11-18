@@ -40,6 +40,9 @@ Documents liés (voir `context/README.md`) :
 - Types : `ENTREE`, `SORTIE`, `MORTALITE`, `PERTE`, `AJUSTEMENT_POSITIF`, `VENTE`, `ANNULATION`.
 - Effectif = Σ(sens × quantité), **jamais stocké**, toujours calculé (`effectif_vivant`, `effectifs_du_bassin`, `effectifs_par_hapa`). Suivi par bassin + espèce et, quand un hapa existe, par hapa.
 - L'effectif n'est **jamais négatif, à aucune date** (contrôle cumulatif à chaque écriture).
+- **Un hapa contient un lot à la fois.** Le lot présent dans un compartiment (bassin, hapa, espèce) se lit en **rejouant ses mouvements dans l'ordre** (date, puis ordre d'enregistrement : un lot sorti le matin et un lot entré l'après-midi du même jour sont distingués) : `rejouer_compartiment`, `lots_presents`, `lots_presents_dans_hapa`, `effectifs_lot` (`apps/effectifs/calculs.py`). Un mouvement sans lot est attribué au lot seul présent ; quand le compartiment est vide, plus aucun lot n'y est présent (pas de reliquat d'un lot parti après des morts). Mise en stock et sortie de stock s'appuient sur ce calcul.
+- **Effectif vivant d'un lot** : `effectifs_lot(lot)`, par compartiment où il est présent (hapa de traitement ou de stock, bassin de grossissement).
+- Historique : la migration `effectifs` 0009 a rattaché au lot présent les mortalités et pertes enregistrées sans lot (seul `lot_origine` vide est complété ; quantités et dates inchangées).
 - Correction : uniquement par un mouvement `ANNULATION` lié (`annuler_mouvement`) ; un mouvement n'est annulé qu'une fois ; on n'annule pas une annulation.
 - Chaque mouvement est daté (`DateField`) et rattaché à son opération d'origine (lien générique `operation_source`).
 
@@ -60,9 +63,10 @@ Documents liés (voir `context/README.md`) :
 ## 4. Traitement (app `traitement`)
 
 - Un lot a au plus un traitement (OneToOne). Ouverture possible pour un lot au stade `CREEE` dont le parcours n'est pas `SANS_TRAITEMENT`.
-- Bassin actif de catégorie TRAITEMENT ; **un ou plusieurs hapas** (`TraitementHapa`, chacun avec son effectif initial), sans doublon, du même bassin, libres. `effectif_initial` = somme des hapas, > 0.
+- Bassin actif de catégorie TRAITEMENT ; **un ou plusieurs hapas** (`TraitementHapa`, chacun avec son effectif initial), sans doublon, du même bassin, libres : vides à la date d'ouverture, sans traitement en cours, et **sans mouvement daté après la date d'ouverture** (pas d'ouverture antidatée sous un lot déjà présent). `effectif_initial` = somme des hapas, > 0.
 - À l'ouverture : statut `EN_COURS`, une `ENTREE` par hapa, lot au stade `EN_TRAITEMENT`.
-- Mortalités et pertes du traitement saisies **par hapa** (journal `effectifs`).
+- Mortalités et pertes du traitement saisies **par hapa** (journal `effectifs`) et rattachées au lot présent.
+- Effectifs par hapa du traitement (`GET …/{id}/effectifs/`) : `effectif_actuel` est celui **du lot du traitement** (0 une fois le lot mis en stock), pas celui du hapa, qu'un autre lot a pu occuper depuis.
 - **Clôture** (Administrateur, Directeur) :
   1. Boîte de validation en lecture seule (`apercu-cloture`) : lot, espèce, bassin, dates (ouverture, clôture = `date_cloture` facultative, aujourd'hui par défaut, durée), effectif initial, effectif final, morts et pertes, taux de survie, `cloturable` / `raison_refus`.
   2. Validation : l'`effectif_final` de chaque hapa est **calculé depuis le registre** (jamais saisi ; refusé s'il dépasse l'effectif initial) ; `date_cloture` saisie ou aujourd'hui par défaut : ni future, ni antérieure à l'ouverture, ni antérieure à un mouvement des hapas du traitement pour l'espèce du lot (les effectifs finaux sont lus à cette date) ; statut `CLOTUREE` ; un `BlocageSaisie` est posé sur chaque hapa.
@@ -86,7 +90,7 @@ Documents liés (voir `context/README.md`) :
 - Saisie par hapa en TRAITEMENT et en STOCKS ; par **bassin + espèce** ailleurs (grossissement).
 - **Mortalité** : poissons morts, comptés ; `cause_mortalite` obligatoire (liste fermée contenant « Inconnue »).
 - **Perte** : poissons disparus sans cadavre ; `categorie_perte` et `justification` obligatoires.
-- Chaque saisie crée un mouvement `MORTALITE` ou `PERTE` ; refusée si l'effectif devient négatif à une date quelconque, si le hapa est bloqué (traitement clôturé) ou si le registre est figé (lot de grossissement clôturé).
+- Chaque saisie crée un mouvement `MORTALITE` ou `PERTE`, **rattaché au lot présent** dans le hapa (ou, en grossissement, dans le bassin pour l'espèce) : l'API expose `id_lot` / `reference_lot` et filtre par `?lot=`. Les morts d'un lot se lisent par lot, jamais par hapa et par date (un hapa vidé puis réoccupé le même jour mélangerait deux lots). Refusée si l'effectif devient négatif à une date quelconque, si le hapa est bloqué (traitement clôturé) ou si le registre est figé (lot de grossissement clôturé).
 - Correction par annulation de l'événement (Administrateur, Directeur). L'Employé saisit et consulte ; la Gestionnaire consulte.
 
 ## 7. Journal de provende (app `provende`)

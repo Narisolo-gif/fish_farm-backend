@@ -1,14 +1,13 @@
 
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
-from django.db.models import ExpressionWrapper, F, IntegerField, Sum
 from django.db.models.deletion import ProtectedError
 from django.utils import timezone
 
 from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.bassins.models import Bassin, Hapa
-from apps.effectifs.calculs import effectif_vivant, effectifs_par_hapa
+from apps.effectifs.calculs import effectif_vivant, effectifs_par_hapa, lots_presents_dans_hapa
 from apps.effectifs.models import MouvementEffectif
 from apps.effectifs.services import (
     _verifier_hapa,
@@ -240,37 +239,27 @@ def creer_mise_en_stock(validated_data, utilisateur):
                 "hapas": "Un hapa ne peut contenir qu'une seule espèce."
             })
 
-    mouvements_lots = (
-        MouvementEffectif.objects
-        .filter(
-            hapa_id__in=hapa_ids,
-            lot_origine__isnull=False,
-            date_evenement__lte=date_evenement,
-            type_mouvement__in=[
-                MouvementEffectif.TypeMouvement.ENTREE,
-                MouvementEffectif.TypeMouvement.SORTIE,
-                MouvementEffectif.TypeMouvement.VENTE,
-                MouvementEffectif.TypeMouvement.ANNULATION,
-            ],
-        )
-        .values(
-            "hapa_id",
-            "lot_origine_id",
-            "lot_origine__mise_en_stock__finalite",
-        )
-        .annotate(
-            restant=Sum(
-                ExpressionWrapper(
-                    F("sens") * F("quantite"),
-                    output_field=IntegerField(),
-                )
-            )
-        )
-    )
+    # Lots réellement présents (rejeu du registre : pas de reliquat d'un lot
+    # parti après des morts), avec leur finalité de stock.
+    presents = [
+        (hapa_id, lot_id)
+        for hapa_id in sorted(hapa_ids)
+        for lot_id in lots_presents_dans_hapa(hapa_id, a_la_date=date_evenement)
+    ]
+    infos_lots = {
+        ligne["pk"]: ligne
+        for ligne in Lot.objects.filter(pk__in={lot_id for _, lot_id in presents})
+        .values("pk", "reference", "mise_en_stock__finalite")
+    }
+    mouvements_lots = [
+        {
+            "hapa_id": hapa_id,
+            "lot_origine_id": lot_id,
+            "lot_origine__mise_en_stock__finalite": infos_lots[lot_id]["mise_en_stock__finalite"],
+        }
+        for hapa_id, lot_id in presents
+    ]
     for mouvement in mouvements_lots:
-        restant = mouvement["restant"] or 0
-        if restant <= 0:
-            continue
         hapa = hapas_by_id[mouvement["hapa_id"]]
         finalite_existante = mouvement["lot_origine__mise_en_stock__finalite"]
         if finalite_existante is None:
@@ -293,11 +282,7 @@ def creer_mise_en_stock(validated_data, utilisateur):
             finalite == MiseEnStock.Finalite.GROSSISSEMENT
             and mouvement["lot_origine_id"] != lot.pk
         ):
-            reference = (
-                Lot.objects.filter(pk=mouvement["lot_origine_id"])
-                .values_list("reference", flat=True)
-                .first()
-            )
+            reference = infos_lots[mouvement["lot_origine_id"]]["reference"]
             raise ValidationError({
                 "hapas": (
                     f"Le hapa {hapa.nom} contient déjà le lot {reference} : "

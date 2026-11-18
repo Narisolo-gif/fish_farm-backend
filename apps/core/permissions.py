@@ -59,7 +59,7 @@ MATRICE = {
         "getbyref_pontes": TOUS,
         "getbydateEclosion": TOUS,
     },
-    "lots": CRUD_PILOTAGE,
+    "lots": {**CRUD_PILOTAGE, "effectif": TOUS},
     # Traitement et stock
     "traitement": {
         **CRUD_PILOTAGE,

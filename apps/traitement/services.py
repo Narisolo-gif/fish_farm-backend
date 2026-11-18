@@ -7,6 +7,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.bassins.models import Bassin, Hapa
 from apps.effectifs.calculs import (
+    effectifs_lot,
     effectifs_par_hapa,
 )
 from apps.effectifs.models import MouvementEffectif
@@ -101,6 +102,19 @@ def creer_traitement(validated_data, utilisateur):
             raise ValidationError({
                 "hapas": f"Le hapa {hapa.nom} doit être vide à la date d’ouverture."
             })
+        # Un hapa = un lot : pas d'ouverture antidatée avant l'activité déjà
+        # enregistrée dans le hapa (un lot présent plus tard s'y mélangerait).
+        if MouvementEffectif.objects.filter(
+            hapa=hapa,
+            date_evenement__gt=validated_data["date_ouverture"],
+        ).exists():
+            raise ValidationError({
+                "hapas": (
+                    f"Le hapa {hapa.nom} a des mouvements après le "
+                    f"{validated_data['date_ouverture'].isoformat()} : la date "
+                    "d’ouverture ne peut pas les précéder."
+                )
+            })
         if TraitementHapa.objects.filter(
             hapa=hapa,
             traitement__statut=Traitement.Statut.EN_COURS,
@@ -159,17 +173,18 @@ def effectifs_traitement(traitement):
     if not lignes:
         return []
 
-    effectifs = effectifs_par_hapa(
-        traitement.bassin_id,
-        a_la_date=timezone.localdate(),
-    )
-    espece = traitement.lot.espece
+    # Effectif du lot du traitement (et non du hapa, qu'un autre lot a pu occuper depuis).
+    effectifs = {
+        ligne["id_hapa"]: ligne["effectif"]
+        for ligne in effectifs_lot(traitement.lot_id)
+        if ligne["id_bassin"] == traitement.bassin_id
+    }
     return [
         {
             "id_hapa": ligne.hapa_id,
             "nom_hapa": ligne.hapa.nom,
             "effectif_initial": ligne.effectif_initial,
-            "effectif_actuel": effectifs.get((ligne.hapa_id, espece), 0),
+            "effectif_actuel": effectifs.get(ligne.hapa_id, 0),
             "effectif_final": ligne.effectif_final,
         }
         for ligne in lignes

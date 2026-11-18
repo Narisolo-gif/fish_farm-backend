@@ -1,13 +1,17 @@
 
 from django.db import IntegrityError, transaction
+from django.utils import timezone
+from django.utils.dateparse import parse_date
 
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
+from apps.bassins.models import Bassin, Hapa
 from apps.core.permissions import PermissionMatrice
 from apps.ecloserie.models import Eclosion
+from apps.effectifs.calculs import effectifs_lot
 
 from .models import Lot
 from .serializers import LotSerializer
@@ -24,6 +28,45 @@ class LotViewSet(viewsets.ModelViewSet):
         "eclosion__ponte__reproduction",
         "utilisateur_createur",
     ).all()
+
+    @action(detail=True, methods=["get"], url_path="effectif")
+    def effectif(self, request, pk=None):
+        """Effectif vivant du lot à une date (défaut : aujourd'hui), lu dans le registre.
+
+        Réponse : {id_lot, reference, espece, stade, date, effectif_vivant,
+        repartition: [{id_bassin, reference_bassin, id_hapa, nom_hapa, effectif}]}.
+        `id_hapa` et `nom_hapa` valent null en grossissement (bassin sans hapa).
+        """
+        lot = self.get_object()
+        valeur = request.query_params.get("date")
+        date_reference = parse_date(valeur) if valeur else timezone.localdate()
+        if date_reference is None:
+            raise ValidationError({"date": "Format invalide. Utilisez YYYY-MM-DD."})
+        lignes = effectifs_lot(lot.pk, a_la_date=date_reference)
+        bassins = dict(
+            Bassin.objects.filter(pk__in={l["id_bassin"] for l in lignes}).values_list("pk", "reference")
+        )
+        hapas = dict(
+            Hapa.objects.filter(pk__in={l["id_hapa"] for l in lignes if l["id_hapa"]}).values_list("pk", "nom")
+        )
+        return Response({
+            "id_lot": lot.pk,
+            "reference": lot.reference,
+            "espece": lot.espece,
+            "stade": lot.stade,
+            "date": date_reference.isoformat(),
+            "effectif_vivant": sum(l["effectif"] for l in lignes),
+            "repartition": [
+                {
+                    "id_bassin": l["id_bassin"],
+                    "reference_bassin": bassins[l["id_bassin"]],
+                    "id_hapa": l["id_hapa"],
+                    "nom_hapa": hapas.get(l["id_hapa"]),
+                    "effectif": l["effectif"],
+                }
+                for l in lignes
+            ],
+        })
 
     @transaction.atomic
     def perform_create(self, serializer):
@@ -88,7 +131,7 @@ class LotViewSet(viewsets.ModelViewSet):
     # réactiver cette action telle quelle.
     #
     # Commentée, l'action n'est plus générée par le routeur : la route répond 404.
-    # Les imports `action`, `status` et `Response` ne servent qu'à elle.
+    # L'import `status` ne sert qu'à elle.
     #
     # @action(
     #     detail=True,

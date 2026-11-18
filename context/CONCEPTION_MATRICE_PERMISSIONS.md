@@ -55,7 +55,7 @@ Groupes : `TOUS` = {A, D, G, E} ; `PILOTAGE` = {A, D} ; `TERRAIN` = {A, D, E} ; 
 | `causes-mortalite`, `categories-perte` | TOUS | PILOTAGE |
 | `reproductions`, `pontes` | TOUS | création, modification, `desactiver`, suppression : PILOTAGE |
 | `eclosions` (dont `getbyref_pontes`, `getbydateEclosion`) | TOUS | création, modification, `desactiver`, suppression : PILOTAGE |
-| `lots` | TOUS | création, modification, suppression : PILOTAGE |
+| `lots` (dont `effectif`) | TOUS | création, modification, suppression : PILOTAGE |
 | `traitement` (dont `effectifs`, `apercu-cloture`) | TOUS | création, `cloturer`, modification, suppression : PILOTAGE |
 | `stocks` | TOUS | création, modification : PILOTAGE ; suppression (outil de test) : A |
 | `mouvements` (dont `solde`, `par-hapa`) | TOUS | `annuler` : PILOTAGE |

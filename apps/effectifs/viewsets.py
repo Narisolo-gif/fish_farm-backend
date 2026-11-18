@@ -213,7 +213,7 @@ class EvenementMortalitePerteViewSet(viewsets.ModelViewSet):
         "hapa",
         "cause_mortalite",
         "categorie_perte",
-        "mouvement",
+        "mouvement__lot_origine",
         "utilisateur",
         "annulee_par",
     ).all()
@@ -229,6 +229,7 @@ class EvenementMortalitePerteViewSet(viewsets.ModelViewSet):
             ("hapa", "hapa_id"),
             ("cause", "cause_mortalite_id"),
             ("categorie", "categorie_perte_id"),
+            ("lot", "mouvement__lot_origine_id"),
         ):
             value = params.get(parametre)
             if value:
