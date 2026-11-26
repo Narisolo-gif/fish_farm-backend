@@ -16,6 +16,18 @@ docker compose exec backend python manage.py test apps
 ```
 Tests Postman : `tests/postman/` ; collection en vigueur `flux_complet.postman_collection.json`, **générée** par `tests/postman/generer_flux_complet.py` (chaque étape jouée par son rôle réel, refus 403/401 sans écriture, rejouable, remplit une base de démonstration) et rejouée par `apps/core/tests/test_collection_flux_complet.py`. Collection E2E historique 00→12 sur base vide ; ancienne collection grossissement dans `tests/postman/archives/`. Voir `tests/postman/README_TEST.md`.
 
+## Lien avec le service IA (`../fish-farm-ai`, FastAPI)
+- Service séparé qui **explique** en langage naturel les alertes produites ici (constat / explication / action proposée). Contexte et feuille de route : `../fish-farm-ai/CLAUDE.md` (sections 2, 7, 9, 10, 11). Référence du jury : le manuel de stage `J:\M2\fish_farm_project\manuel_stage\Manuel_eBIHAR_etu_001644.docx`, qui prime en cas de doute.
+- **Django est la source de vérité** : il calcule les indicateurs et produit les alertes, chacune sur un **seuil ou une règle explicite défini ici**. Le service IA ne calcule rien, ne détecte rien et ne lit jamais la base : il passe par l'API Django (compte de service en lecture seule, JWT) et ne reçoit que des agrégats.
+- Contrat partagé : `GET /api/v1/grossissement/lots-grossissement/{id}/suivi/` ; il est reflété côté IA par `app/schemas/suivi.py`. Toute modification de ce contrat (en particulier `alertes`) se reporte dans ce schéma et dans les données simulées `app/mock_data.py` (tâche 2.4 de la feuille de route).
+- La plateforme reste utilisable sans le service IA.
+- Feuille de route côté Django (étape 2) : 2.1 catalogue unique des alertes, 2.2 alertes de mortalité, d'oxygène et de température à seuils explicites et configurables, 2.3 contexte d'élevage agrégé pour le service IA.
+
+## Consignes de travail
+- Le développeur est apprenti : expliquer chaque étape simplement, en français (**quoi / pourquoi / comment**), et montrer comment vérifier (commande, résultat attendu).
+- Un commit par tâche, messages conventionnels en français (`feat(grossissement): …`, `docs: …`, `test: …`). Ne jamais commiter `.env`, ni les sauvegardes SQL.
+- Signaler toute ambiguïté métier au lieu de la trancher en silence.
+
 ## Documentation
 Index : `context/README.md`. Règles métier de référence : `context/REGLES_DE_GESTION_FISH_FARM.md` ; intégration frontend : `context/GUIDE_INTEGRATION_FRONTEND.md` ; contrats JSON : `docs/contrats/`. Les documents de `context/archives/` sont obsolètes. Tout changement de règle dans le code se reporte dans ces documents.
 
