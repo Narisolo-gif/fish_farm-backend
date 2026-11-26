@@ -146,7 +146,21 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": (
         "apps.core.permissions.UtilisateurActif",
     ),
+    # Débits par utilisateur (seulement les vues qui déclarent ce scope) :
+    # chaque explication d'alerte coûte un appel au LLM.
+    "DEFAULT_THROTTLE_RATES": {
+        "expliquer_alerte": "10/minute",
+    },
 }
+
+# Service IA (FastAPI) : explication des alertes (tâche 3.4). Lus dans
+# l'environnement, rien en dur ; URL ou secret absents : fonctionnalité
+# désactivée (503), le reste de la plateforme n'est pas touché.
+AI_SERVICE_URL = os.environ.get("AI_SERVICE_URL", "")
+# Secret partagé avec le service IA (en-tête X-Service-Token) : jamais affiché ni journalisé.
+AI_SERVICE_TOKEN = os.environ.get("AI_SERVICE_TOKEN", "")
+# Plus long que le travail du service IA (~10 s de lecture de Django + ~30 s de LLM).
+AI_SERVICE_TIMEOUT_S = float(os.environ.get("AI_SERVICE_TIMEOUT_S") or 45)
 
 SIMPLE_JWT = {
     # Jeton d'accès court : volé, il ne sert que 30 minutes (il n'est pas
