@@ -218,3 +218,19 @@ class AttributionInterditeTests(TestCase):
         ):
             with self.subTest(url=url, methode=methode):
                 self.assertEqual(getattr(self.admin, methode)(url, {}, format="json").status_code, 404)
+
+
+class DureeDesJetonsTests(TestCase):
+    """Un jeton d'accès volé (non révocable) ne doit servir que peu de temps."""
+
+    def test_acces_court_et_plus_court_que_le_refresh(self):
+        from datetime import timedelta
+
+        from django.conf import settings
+
+        acces = settings.SIMPLE_JWT["ACCESS_TOKEN_LIFETIME"]
+        refresh = settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"]
+        self.assertLessEqual(acces, timedelta(hours=1))
+        self.assertLess(acces, refresh)
+        self.assertTrue(settings.SIMPLE_JWT["ROTATE_REFRESH_TOKENS"])
+        self.assertTrue(settings.SIMPLE_JWT["BLACKLIST_AFTER_ROTATION"])

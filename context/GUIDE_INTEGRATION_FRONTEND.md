@@ -142,4 +142,4 @@ A = Administrateur (support informatique), D = Directeur (directeur des opérati
 5. Une mise en stock n'est pas modifiable en pratique (refus dès qu'elle a des mouvements) : ne pas proposer de modification.
 6. La sortie de stock à finalité `VENTE` n'existe pas : un lot en stock « vente » ne sort pas.
 7. Les routes d'authentification sont aussi exposées sous `/api/v1/auth/auth/…` (inclusion en double) : utiliser `/api/auth/…`.
-8. Durée de vie du jeton d'accès (15 jours) supérieure à celle du refresh (7 jours) : réglage à corriger côté backend.
+8. Jetons (depuis le 2026-11-26) : accès **30 minutes**, refresh 7 jours renouvelé à chaque usage (rotation, ancien en liste noire). Le frontend doit renouveler l'accès sur 401 puis rejouer la requête (fait par `src/lib/apiClient.ts`) ; sans activité pendant 7 jours, l'utilisateur se reconnecte.

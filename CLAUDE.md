@@ -3,7 +3,7 @@
 Backend de gestion d'une pisciculture (carpe, tilapia) : reproduction → ponte → éclosion → lot → traitement (hapas) → mise en stock → sortie de stock → grossissement.
 
 ## Stack
-- Django 5.2, Django REST Framework, SimpleJWT (rotation + blacklist), django-cors-headers (front sur `http://localhost:3000`).
+- Django 5.2, Django REST Framework, SimpleJWT (accès 30 min, refresh 7 j, rotation + blacklist), django-cors-headers (front sur `http://localhost:3000`).
 - PostgreSQL 16 via Docker Compose (services `backend` et `db`, variables DB dans `.env`).
 - `AUTH_USER_MODEL = "core.Utilisateur"` (AbstractUser + FK `Role` + `statut`). Rôles : `Administrateur` (support), `Directeur` (production), `Gestionnaire` (comptes, lecture), `Employé` (saisies de terrain), et le rôle technique `Service IA` (hors `TOUS`, seule action `contexte_ia` ; compte créé par `manage.py creer_compte_service_ia`, invisible dans `/api/users/` et `/api/roles/`) ; libellés dans `apps/core/roles.py`. Droits : matrice unique `MATRICE` + `PermissionMatrice` (`apps/core/permissions.py`), chaque viewset déclare sa `ressource` ; refus par défaut ; test de couverture `apps/core/tests/test_matrice_couverture.py`. Garde-fou : seul l'Administrateur attribue le rôle Administrateur ou agit sur un compte Administrateur, `is_superuser` ou `is_staff`. Filet : `DEFAULT_PERMISSION_CLASSES` = `UtilisateurActif`.
 - Routes : `config/urls.py`, un préfixe par app sous `/api/v1/<app>/` ; login JWT `/api/auth/login/`, refresh `/api/auth/refresh/`.
@@ -100,7 +100,7 @@ Index : `context/README.md`. Règles métier de référence : `context/REGLES_DE
 - `supprimer_mise_en_stock` (suppression physique, outil de test) : conservée côté backend, rendue inaccessible côté frontend.
 
 ## Points connus à corriger
-- `config/settings.py` : `SECRET_KEY` en dur, `DEBUG=True`, `ALLOWED_HOSTS=[]` ; durée de vie du jeton d'accès JWT (15 j) supérieure à celle du refresh (7 j).
+- `config/settings.py` : `SECRET_KEY` en dur, `DEBUG=True`, `ALLOWED_HOSTS=[]`.
 - `apps.core.urls` est inclus deux fois (`/api/` et `/api/v1/auth/`).
 - `PATCH /api/v1/lots/{id}/cloturer/` bloquée (commentée, 404) : elle forçait `CLOTUREE` sans contrôle. Seule `cloturer_lot_grossissement` clôture un lot ; la fin de vie d'un lot perdu avant le grossissement reste à concevoir.
 - Comptes existants : après le `migrate` (migration `core` 0002 qui crée le rôle `Directeur`), réaffecter le compte du directeur au rôle `Directeur` ; `gestionnaire_demo` n'a plus d'écriture en production.

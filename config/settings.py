@@ -139,7 +139,11 @@ REST_FRAMEWORK = {
 }
 
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(days=15),
+    # Jeton d'accès court : volé, il ne sert que 30 minutes (il n'est pas
+    # révocable). Le frontend le renouvelle seul sur 401 (src/lib/apiClient.ts).
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
+    # Refresh : 7 jours, renouvelé à chaque usage (rotation) ; l'ancien va en
+    # liste noire. Sans activité pendant 7 jours, il faut se reconnecter.
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "ROTATE_REFRESH_TOKENS": True,
     "BLACKLIST_AFTER_ROTATION": True,
