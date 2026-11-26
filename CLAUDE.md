@@ -70,7 +70,8 @@ Index : `context/README.md`. Règles métier de référence : `context/REGLES_DE
 
 ## Suivi de cycle (`GET lots-grossissement/{id}/suivi/?date_reference=`)
 - `apps/grossissement/suivi.py` (`suivi_lot`) assemble le contrat en **lecture seule** : il lit `IndicateurLot` sans rien recalculer. Tout est vu à `date_reference` (défaut : aujourd'hui) ; pour un lot clôturé, jour de cycle et calendrier s'arrêtent à `date_cloture`, sans prochaine pesée ni alerte.
-- Format (`SuiviLotSerializer`) : décimaux en nombres JSON, valeurs non calculables à `null`, toutes les clés toujours présentes, noms et valeurs du code (`ACTIF`, `code`, `CARPE`…). Alertes `PESEE_EN_RETARD` (attention) et `POIDS_VENTE_ATTEINT` (info), calculées à la volée.
+- Format (`SuiviLotSerializer`) : décimaux en nombres JSON, valeurs non calculables à `null`, toutes les clés toujours présentes, noms et valeurs du code (`ACTIF`, `code`, `CARPE`…). Alertes `PESEE_EN_RETARD` (attention) et `POIDS_VENTE_ATTEINT` (info), calculées à la volée par `calculs.alertes_suivi`.
+- **Catalogue unique des alertes** : `apps/grossissement/alertes.py` (`CATALOGUE`, `construire_alerte`). Forme commune `{code, niveau, message, seuil: {valeur, unite}, valeurs: {…}}` ; une nouvelle alerte se déclare d'abord au catalogue (tests `tests/test_alertes.py`).
 - Exemples pour le frontend : `docs/contrats/*.exemple.json`, générés par `GENERER_EXEMPLES=1 python manage.py test apps.grossissement.tests.test_suivi` et contrôlés par ce test.
 
 ## Clôture d'un lot de grossissement (voir `context/CONTEXTE_CLOTURE_LOT.md`)

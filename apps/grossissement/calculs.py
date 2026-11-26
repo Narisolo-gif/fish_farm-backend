@@ -10,6 +10,8 @@ from datetime import date, timedelta
 from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 from typing import Callable, Optional
 
+from .alertes import construire_alerte
+
 
 ZERO = Decimal("0")
 MILLE = Decimal("1000")
@@ -219,35 +221,45 @@ def _nombre_fr(valeur):
     return texte.replace(".", ",")
 
 
-def alertes_suivi(*, actif, prochaine_pesee, seuil, seuil_g):
-    """Alertes du suivi, calculées à la volée, seulement pour un lot actif."""
+def alertes_suivi(
+    *,
+    actif,
+    prochaine_pesee,
+    seuil,
+    seuil_g,
+    tolerance_jours=TOLERANCE_RETARD_PESEE_JOURS,
+):
+    """Alertes du suivi, calculées à la volée, seulement pour un lot actif.
+
+    Format et définitions : `alertes.CATALOGUE` (même forme pour toutes).
+    """
     if not actif:
         return []
     alertes = []
     if prochaine_pesee is not None and prochaine_pesee["en_retard"]:
         date_prevue = prochaine_pesee["date_prevue"]
-        alertes.append({
-            "code": "PESEE_EN_RETARD",
-            "niveau": "attention",
-            "message": (
+        alertes.append(construire_alerte(
+            "PESEE_EN_RETARD",
+            message=(
                 f"La pesée prévue le {date_prevue.isoformat()} n'a pas été saisie."
             ),
-            "date_prevue": date_prevue,
-            "jours_de_retard": prochaine_pesee["jours_de_retard"],
-        })
+            seuil=tolerance_jours,
+            valeurs={
+                "date_prevue": date_prevue,
+                "jours_de_retard": prochaine_pesee["jours_de_retard"],
+            },
+        ))
     pesee = seuil["pesee_au_seuil"]
     if pesee is not None:
-        alertes.append({
-            "code": "POIDS_VENTE_ATTEINT",
-            "niveau": "info",
-            "message": (
+        alertes.append(construire_alerte(
+            "POIDS_VENTE_ATTEINT",
+            message=(
                 f"Le poids moyen a atteint {_nombre_fr(pesee.poids_moyen)} g, "
                 f"au-delà du seuil de {seuil_g} g : fin de cycle possible."
             ),
-            "poids_moyen": pesee.poids_moyen,
-            "seuil_g": seuil_g,
-            "date_pesee": pesee.date,
-        })
+            seuil=seuil_g,
+            valeurs={"poids_moyen_g": pesee.poids_moyen, "date_pesee": pesee.date},
+        ))
     return alertes
 
 

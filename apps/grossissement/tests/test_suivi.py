@@ -305,8 +305,8 @@ class SuiviLotTests(OutilsLotGrossissement, TestCase):
             "code": "PESEE_EN_RETARD",
             "niveau": "attention",
             "message": "La pesée prévue le 2026-03-17 n'a pas été saisie.",
-            "date_prevue": "2026-03-17",
-            "jours_de_retard": 8,
+            "seuil": {"valeur": 0, "unite": "jour"},
+            "valeurs": {"date_prevue": "2026-03-17", "jours_de_retard": 8},
         }])
         # Échéance J75 sautée, pesée rattrapée le 2026-03-24 : prochaine J90, plus de retard.
         self._peser(date(2026, 3, 24), 95, "8550")
@@ -343,9 +343,8 @@ class SuiviLotTests(OutilsLotGrossissement, TestCase):
                 "Le poids moyen a atteint 320 g, au-delà du seuil de 300 g : "
                 "fin de cycle possible."
             ),
-            "poids_moyen": 320.0,
-            "seuil_g": 300,
-            "date_pesee": "2026-04-10",
+            "seuil": {"valeur": 300, "unite": "g"},
+            "valeurs": {"poids_moyen_g": 320.0, "date_pesee": "2026-04-10"},
         }])
 
     def test_lot_cloture_sans_alerte_ni_prochaine_pesee(self):
