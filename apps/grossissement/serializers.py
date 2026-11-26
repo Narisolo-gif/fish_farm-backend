@@ -596,6 +596,16 @@ class SuiviLotSerializer(serializers.Serializer):
         return _en_json(contexte)
 
 
+class ExpliquerAlerteSerializer(serializers.Serializer):
+    """Corps de POST …/expliquer-alerte/ : le code d'une alerte du catalogue."""
+
+    code_alerte = serializers.RegexField(
+        r"^[A-Z0-9_]+$",
+        max_length=50,
+        error_messages={"invalid": "Code d'alerte invalide : lettres majuscules, chiffres et « _ »."},
+    )
+
+
 class ContexteIASerializer(serializers.Serializer):
     """Contexte d'élevage agrégé pour le service IA : mêmes conventions que le suivi."""
 

@@ -3,8 +3,9 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import Throttled, ValidationError
 from rest_framework.response import Response
+from rest_framework.throttling import UserRateThrottle
 
 from apps.core.permissions import PermissionMatrice
 from apps.lots.models import Lot
@@ -20,6 +21,7 @@ from .serializers import (
     ApercuClotureSerializer,
     ApercuPeseeSerializer,
     ContexteIASerializer,
+    ExpliquerAlerteSerializer,
     PeseeEcritureSerializer,
     PeseeSerializer,
     SortieGrossissementSerializer,
@@ -37,8 +39,28 @@ from .services import (
     preparer_cloture,
     valider_sortie_grossissement,
 )
+from . import service_ia
 from .contexte_ia import contexte_ia_lot
 from .suivi import suivi_lot
+
+
+MESSAGE_IA_INDISPONIBLE = "L'analyse IA n'est pas disponible pour le moment. Réessayez plus tard."
+MESSAGE_ALERTE_INTROUVABLE = (
+    "Cette alerte n'existe plus pour ce lot : elle a peut-être disparu depuis "
+    "l'affichage. Rechargez le suivi du lot."
+)
+
+
+class ExplicationAlerteThrottle(UserRateThrottle):
+    """Débit par utilisateur des explications d'alerte (chaque appel coûte un appel au LLM)."""
+
+    scope = "expliquer_alerte"
+
+
+class ExplicationsTropFrequentes(Throttled):
+    default_detail = "Trop de demandes d'explication."
+    extra_detail_singular = "Réessayez dans {wait} seconde."
+    extra_detail_plural = "Réessayez dans {wait} secondes."
 
 
 class LotGrossissementViewSet(viewsets.ModelViewSet):
@@ -243,6 +265,41 @@ class LotGrossissementViewSet(viewsets.ModelViewSet):
         date_reference = _date_reference(request)
         lot = self.get_object()
         return Response(ContexteIASerializer(contexte_ia_lot(lot, date_reference)).data)
+
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path="expliquer-alerte",
+        throttle_classes=[ExplicationAlerteThrottle],
+    )
+    def expliquer_alerte(self, request, pk=None):
+        """Explication d'une alerte du lot par le service IA (aide à la décision).
+
+        Les droits sont vérifiés ici (matrice), puis le lot (404 sans appeler
+        l'IA). Seuls l'id du lot et le code de l'alerte partent vers le service
+        IA. S'il est absent ou en erreur : 503 avec un message simple ; le reste
+        de la plateforme fonctionne sans lui.
+        """
+        lot = self.get_object()
+        serializer = ExpliquerAlerteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        code_alerte = serializer.validated_data["code_alerte"]
+        try:
+            analyse = service_ia.expliquer_alerte(lot.pk, code_alerte)
+        except service_ia.AnalyseIntrouvable:
+            return Response({"detail": MESSAGE_ALERTE_INTROUVABLE}, status=status.HTTP_404_NOT_FOUND)
+        except service_ia.ServiceIAIndisponible:
+            return Response(
+                {"detail": MESSAGE_IA_INDISPONIBLE}, status=status.HTTP_503_SERVICE_UNAVAILABLE
+            )
+        return Response({
+            "id_lot_grossissement": lot.pk,
+            "code_alerte": code_alerte,
+            "analyse": analyse,
+        })
+
+    def throttled(self, request, wait):
+        raise ExplicationsTropFrequentes(wait)
 
     @action(detail=True, methods=["get"], url_path="origine")
     def origine(self, request, pk=None):

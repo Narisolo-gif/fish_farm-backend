@@ -113,6 +113,9 @@ MATRICE = {
         "suivi": TOUS,
         # Seule action ouverte au compte du service IA (agrégats, lecture seule).
         "contexte_ia": TOUS | {SERVICE_IA},
+        # Explication d'une alerte par le service IA : les personnes qui voient le
+        # suivi ; jamais le compte Service IA (il serait appelé par lui-même).
+        "expliquer_alerte": TOUS,
         "origine": TOUS,
         "apercu_cloture": TOUS,
         "historique_clotures": TOUS,
