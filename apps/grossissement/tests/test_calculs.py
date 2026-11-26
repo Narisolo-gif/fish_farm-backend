@@ -227,7 +227,10 @@ class SeuilEtAlertesTests(unittest.TestCase):
         retard, vente = alertes
         self.assertEqual(retard["niveau"], "attention")
         self.assertEqual(retard["message"], "La pesée prévue le 2026-01-31 n'a pas été saisie.")
-        self.assertEqual(retard["seuil"], {"valeur": 0, "unite": "jour"})
+        self.assertEqual(
+            (retard["seuil"]["valeur"], retard["seuil"]["unite"], retard["seuil"]["statut"]),
+            (0, "jour", "PROVISOIRE"),
+        )
         self.assertEqual(
             retard["valeurs"], {"date_prevue": date(2026, 1, 31), "jours_de_retard": 5}
         )
@@ -236,7 +239,10 @@ class SeuilEtAlertesTests(unittest.TestCase):
             vente["message"],
             "Le poids moyen a atteint 260 g, au-delà du seuil de 250 g : fin de cycle possible.",
         )
-        self.assertEqual(vente["seuil"], {"valeur": 250, "unite": "g"})
+        self.assertEqual(
+            (vente["seuil"]["valeur"], vente["seuil"]["unite"], vente["seuil"]["statut"]),
+            (250, "g", "PROVISOIRE"),
+        )
         self.assertEqual(
             vente["valeurs"], {"poids_moyen_g": D("260.00"), "date_pesee": date(2026, 1, 31)}
         )

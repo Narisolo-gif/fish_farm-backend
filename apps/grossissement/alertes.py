@@ -1,19 +1,22 @@
 """Catalogue unique des alertes du suivi de cycle.
 
 Chaque alerte produite par Django est déclarée ici une seule fois : code,
-niveau, libellé, règle de déclenchement et unité du seuil, et liste des
-valeurs qui l'accompagnent. Toutes les alertes ont la même forme JSON :
+niveaux possibles, libellé, règle de déclenchement, unité du seuil et liste
+des valeurs qui l'accompagnent. Toutes les alertes ont la même forme JSON :
 
     {
         "code": "PESEE_EN_RETARD",
         "niveau": "attention",
         "message": "La pesée prévue le 2026-03-17 n'a pas été saisie.",
-        "seuil": {"valeur": 0, "unite": "jour"},
+        "seuil": {"valeur": 0, "unite": "jour",
+                  "statut": "PROVISOIRE", "source": "..."},
         "valeurs": {"date_prevue": "2026-03-17", "jours_de_retard": 8},
     }
 
-- `seuil` : la limite explicite qui a déclenché l'alerte (le service IA la
-  cite, il ne l'invente jamais) ;
+- `niveau` : `info`, `attention` ou `critique` ;
+- `seuil` : la limite explicite franchie, avec son unité, son statut
+  (`PROVISOIRE` tant que l'exploitation ne l'a pas validée, ou `VALIDE`) et
+  sa source (le service IA la cite, il ne l'invente jamais) ;
 - `valeurs` : les faits mesurés ou calculés par Django, toujours les mêmes
   clés pour un code donné (unité dans le nom quand elle n'est pas évidente).
 
@@ -25,16 +28,25 @@ from dataclasses import dataclass
 
 INFO = "info"
 ATTENTION = "attention"
-NIVEAUX = (INFO, ATTENTION)
+CRITIQUE = "critique"
+NIVEAUX = (INFO, ATTENTION, CRITIQUE)
+# Ordre d'affichage : la plus grave d'abord.
+GRAVITE = {INFO: 0, ATTENTION: 1, CRITIQUE: 2}
+
+PROVISOIRE = "PROVISOIRE"
+VALIDE = "VALIDE"
+STATUTS_SEUIL = (PROVISOIRE, VALIDE)
 
 # Clés présentes dans chaque alerte, quel que soit son code.
 CLES_ALERTE = {"code", "niveau", "message", "seuil", "valeurs"}
+CLES_SEUIL = {"valeur", "unite", "statut", "source"}
 
 
 @dataclass(frozen=True)
 class DefinitionAlerte:
     code: str
-    niveau: str
+    # Niveaux que cette alerte peut prendre (le premier est le niveau par défaut).
+    niveaux: tuple
     libelle: str
     # Condition de déclenchement, en clair (documentation, consignes de l'IA).
     regle: str
@@ -45,7 +57,7 @@ class DefinitionAlerte:
 
 PESEE_EN_RETARD = DefinitionAlerte(
     code="PESEE_EN_RETARD",
-    niveau=ATTENTION,
+    niveaux=(ATTENTION,),
     libelle="Pesée en retard",
     regle=(
         "La date de référence dépasse la date de la prochaine pesée prévue "
@@ -57,7 +69,7 @@ PESEE_EN_RETARD = DefinitionAlerte(
 
 POIDS_VENTE_ATTEINT = DefinitionAlerte(
     code="POIDS_VENTE_ATTEINT",
-    niveau=INFO,
+    niveaux=(INFO,),
     libelle="Poids de vente atteint",
     regle=(
         "Le poids moyen de la dernière pesée valide est supérieur ou égal au "
@@ -73,14 +85,21 @@ CATALOGUE = {
 }
 
 
-def construire_alerte(code, *, message, seuil, valeurs):
-    """Alerte au format commun ; refuse un code inconnu ou des valeurs non déclarées.
+def construire_alerte(code, *, message, seuil, valeurs, niveau=None):
+    """Alerte au format commun ; refuse ce que le catalogue ne déclare pas.
 
-    KeyError si le code n'est pas au catalogue, ValueError si les clés de
-    `valeurs` ne sont pas exactement celles de la définition : une erreur de
+    `seuil` : {"valeur", "statut", "source"} (l'unité vient du catalogue).
+    `niveau` : facultatif si l'alerte n'a qu'un niveau possible.
+    KeyError si le code est inconnu, ValueError si le niveau, le seuil ou les
+    clés de `valeurs` ne correspondent pas à la définition : une erreur de
     programmation se voit dans les tests, pas dans la réponse de l'API.
     """
     definition = CATALOGUE[code]
+    niveau = niveau or definition.niveaux[0]
+    if niveau not in definition.niveaux:
+        raise ValueError(f"Alerte {code} : niveau {niveau!r} non prévu {definition.niveaux}.")
+    if set(seuil) != CLES_SEUIL - {"unite"} or seuil["statut"] not in STATUTS_SEUIL:
+        raise ValueError(f"Alerte {code} : seuil incomplet ou statut inconnu ({seuil}).")
     if set(valeurs) != set(definition.valeurs):
         raise ValueError(
             f"Alerte {code} : valeurs attendues {definition.valeurs}, "
@@ -88,9 +107,19 @@ def construire_alerte(code, *, message, seuil, valeurs):
         )
     return {
         "code": definition.code,
-        "niveau": definition.niveau,
+        "niveau": niveau,
         "message": message,
-        "seuil": {"valeur": seuil, "unite": definition.unite_seuil},
+        "seuil": {
+            "valeur": seuil["valeur"],
+            "unite": definition.unite_seuil,
+            "statut": seuil["statut"],
+            "source": seuil["source"],
+        },
         # Ordre du catalogue, quel que soit l'ordre fourni.
         "valeurs": {nom: valeurs[nom] for nom in definition.valeurs},
     }
+
+
+def trier_par_gravite(alertes):
+    """La plus grave d'abord ; à gravité égale, l'ordre de production est gardé."""
+    return sorted(alertes, key=lambda alerte: -GRAVITE[alerte["niveau"]])

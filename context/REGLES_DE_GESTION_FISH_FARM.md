@@ -121,12 +121,14 @@ Détail : `CONTEXTE_INDICATEURS_GROSSISSEMENT.md` et `CONTEXTE_CLOTURE_LOT.md`.
 
 ## 10. Alertes
 
-- **Catalogue unique** : `apps/grossissement/alertes.py` (`CATALOGUE`). Toute alerte y est déclarée (code, niveau, libellé, règle, unité du seuil, valeurs) et produite par `construire_alerte`, qui refuse un code inconnu ou des valeurs non déclarées. Même forme pour toutes : `{code, niveau, message, seuil: {valeur, unite}, valeurs: {…}}`. Niveaux : `info`, `attention`.
+- **Catalogue unique** : `apps/grossissement/alertes.py` (`CATALOGUE`). Toute alerte y est déclarée (code, niveaux possibles, libellé, règle, unité du seuil, valeurs) et produite par `construire_alerte`, qui refuse un code, un niveau, un seuil ou des valeurs non déclarés. Même forme pour toutes : `{code, niveau, message, seuil: {valeur, unite, statut, source}, valeurs: {…}}`. Niveaux : `info`, `attention`, `critique` ; les alertes sont triées de la plus grave à la moins grave. `seuil.statut` vaut `PROVISOIRE` tant que l'exploitation n'a pas validé le seuil, puis `VALIDE`.
+- **Seuils configurables** : modèle `monitoring.SeuilAlerte`, une ligne par règle × groupe d'espèces (`TILAPIA` générique, `CARPE`) × stade (`ALEVINAGE`, `GROSSISSEMENT`, `GENITEURS`) × niveau (`attention`, `critique`), avec la comparaison (`<`, `≥`, `>`), la valeur, les paramètres de mortalité (`nombre_minimal`, `fenetre_jours`, `persistance_jours`), `source`, `justification`, `statut`, `valide_par`, `date_validation`, `date_revue`. Modifiables dans l'admin Django (sans suppression ; historique de l'admin = auteur, date, champs modifiés). Un seuil `VALIDE` exige `valide_par` et `date_validation` (contrainte en base). Valeurs initiales **PROVISOIRES** (migration `monitoring` 0002) : document « Validation seuils alerte - exploitant » et rapport « Seuils alerte ferme piscicole Anosy » (`fish-farm-ai/reports/`).
+- **Bassin mixte** (les deux espèces présentes) : aucun seuil stocké ; on prend, niveau par niveau, la valeur la plus prudente des deux espèces (`monitoring.seuils.combiner_groupes`).
 
 | Code | Niveau | Règle | Seuil | Valeurs |
 |---|---|---|---|---|
-| `PESEE_EN_RETARD` | attention | date de référence > prochaine pesée prévue + tolérance | `TOLERANCE_RETARD_PESEE_JOURS` (0), en `jour` | `date_prevue`, `jours_de_retard` |
-| `POIDS_VENTE_ATTEINT` | info | poids moyen de la dernière pesée valide ≥ seuil de l'espèce | `SEUIL_POIDS_VENTE_G` (TILAPIA 250, CARPE 300), en `g` | `poids_moyen_g`, `date_pesee` |
+| `PESEE_EN_RETARD` | attention | date de référence > prochaine pesée prévue + tolérance | `TOLERANCE_RETARD_PESEE_JOURS` (0), en `jour`, constante du code | `date_prevue`, `jours_de_retard` |
+| `POIDS_VENTE_ATTEINT` | info | poids moyen de la dernière pesée valide ≥ seuil de l'espèce | `SEUIL_POIDS_VENTE_G` (TILAPIA 250, CARPE 300), en `g`, constante du code | `poids_moyen_g`, `date_pesee` |
 
 - Calculées à la volée, jamais stockées, seulement pour un lot `ACTIF`. Le service IA les explique sans les recalculer.
 - Plus tard, seuils paramétrables : mortalité anormale, écart d'effectif entre deux étapes.

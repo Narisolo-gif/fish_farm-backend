@@ -92,16 +92,18 @@ Un lot clôturé n'apparaît pas avec `?statut=ACTIF` mais reste consultable par
 - `autres_lots_du_bassin` : autres lots `ACTIF` du bassin (`id`, `code`, `espece`).
 
 ### Alertes (calculées à la volée, lot `ACTIF` seulement)
-Même forme pour toutes les alertes (catalogue : `apps/grossissement/alertes.py`, règles : `REGLES_DE_GESTION_FISH_FARM.md` § 10) : `seuil` est la limite explicite qui a déclenché l'alerte, `valeurs` les faits calculés par Django (clés fixes par code).
+Même forme pour toutes les alertes (catalogue : `apps/grossissement/alertes.py`, règles : `REGLES_DE_GESTION_FISH_FARM.md` § 10) : `seuil` est la limite explicite qui a déclenché l'alerte (avec `statut` `PROVISOIRE`/`VALIDE` et `source`), `valeurs` les faits calculés par Django (clés fixes par code). `niveau` vaut `info`, `attention` ou `critique` ; les alertes arrivent triées de la plus grave à la moins grave. **Le frontend doit afficher `critique` comme une alerte (rouge), pas comme une information.**
 ```json
 [
   { "code": "PESEE_EN_RETARD", "niveau": "attention",
     "message": "La pesée prévue le 2026-03-17 n'a pas été saisie.",
-    "seuil": { "valeur": 0, "unite": "jour" },
+    "seuil": { "valeur": 0, "unite": "jour", "statut": "PROVISOIRE",
+               "source": "Règle interne du calendrier des pesées (TOLERANCE_RETARD_PESEE_JOURS)" },
     "valeurs": { "date_prevue": "2026-03-17", "jours_de_retard": 8 } },
   { "code": "POIDS_VENTE_ATTEINT", "niveau": "info",
     "message": "Le poids moyen a atteint 320 g, au-delà du seuil de 300 g : fin de cycle possible.",
-    "seuil": { "valeur": 300, "unite": "g" },
+    "seuil": { "valeur": 300, "unite": "g", "statut": "PROVISOIRE",
+               "source": "Seuil de vente à confirmer par l'exploitation (SEUIL_POIDS_VENTE_G)" },
     "valeurs": { "poids_moyen_g": 320.0, "date_pesee": "2026-04-10" } }
 ]
 ```

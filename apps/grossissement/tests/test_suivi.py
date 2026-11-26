@@ -25,6 +25,7 @@ from apps.core.models import Role
 from apps.effectifs.models import MouvementEffectif
 from apps.effectifs.services import enregistrer_mouvement
 from apps.environnement.models import ParametreEnvironnemental
+from apps.grossissement.calculs import SEUIL_TOLERANCE_RETARD, SEUIL_VENTE
 from apps.grossissement.models import LotGrossissement
 from apps.grossissement.services import (
     cloturer_lot_grossissement,
@@ -305,7 +306,12 @@ class SuiviLotTests(OutilsLotGrossissement, TestCase):
             "code": "PESEE_EN_RETARD",
             "niveau": "attention",
             "message": "La pesée prévue le 2026-03-17 n'a pas été saisie.",
-            "seuil": {"valeur": 0, "unite": "jour"},
+            "seuil": {
+                "valeur": 0,
+                "unite": "jour",
+                "statut": "PROVISOIRE",
+                "source": SEUIL_TOLERANCE_RETARD["source"],
+            },
             "valeurs": {"date_prevue": "2026-03-17", "jours_de_retard": 8},
         }])
         # Échéance J75 sautée, pesée rattrapée le 2026-03-24 : prochaine J90, plus de retard.
@@ -343,7 +349,12 @@ class SuiviLotTests(OutilsLotGrossissement, TestCase):
                 "Le poids moyen a atteint 320 g, au-delà du seuil de 300 g : "
                 "fin de cycle possible."
             ),
-            "seuil": {"valeur": 300, "unite": "g"},
+            "seuil": {
+                "valeur": 300,
+                "unite": "g",
+                "statut": "PROVISOIRE",
+                "source": SEUIL_VENTE["source"],
+            },
             "valeurs": {"poids_moyen_g": 320.0, "date_pesee": "2026-04-10"},
         }])
 

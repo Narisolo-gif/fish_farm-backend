@@ -10,7 +10,7 @@ from datetime import date, timedelta
 from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 from typing import Callable, Optional
 
-from .alertes import construire_alerte
+from .alertes import PROVISOIRE, construire_alerte, trier_par_gravite
 
 
 ZERO = Decimal("0")
@@ -24,6 +24,15 @@ TOLERANCE_RETARD_PESEE_JOURS = 0
 # Poids moyen de vente (g) par espèce : seuil de fin de cycle, exigé à la
 # dernière pesée pour clôturer. Seuil CARPE à faire valider par l'exploitant.
 SEUIL_POIDS_VENTE_G = {"TILAPIA": 250, "CARPE": 300}
+# Traçabilité de ces deux seuils dans les alertes (format commun du catalogue).
+SEUIL_TOLERANCE_RETARD = {
+    "statut": PROVISOIRE,
+    "source": "Règle interne du calendrier des pesées (TOLERANCE_RETARD_PESEE_JOURS)",
+}
+SEUIL_VENTE = {
+    "statut": PROVISOIRE,
+    "source": "Seuil de vente à confirmer par l'exploitation (SEUIL_POIDS_VENTE_G)",
+}
 
 
 def seuil_poids_vente(espece):
@@ -243,7 +252,7 @@ def alertes_suivi(
             message=(
                 f"La pesée prévue le {date_prevue.isoformat()} n'a pas été saisie."
             ),
-            seuil=tolerance_jours,
+            seuil={"valeur": tolerance_jours, **SEUIL_TOLERANCE_RETARD},
             valeurs={
                 "date_prevue": date_prevue,
                 "jours_de_retard": prochaine_pesee["jours_de_retard"],
@@ -257,10 +266,10 @@ def alertes_suivi(
                 f"Le poids moyen a atteint {_nombre_fr(pesee.poids_moyen)} g, "
                 f"au-delà du seuil de {seuil_g} g : fin de cycle possible."
             ),
-            seuil=seuil_g,
+            seuil={"valeur": seuil_g, **SEUIL_VENTE},
             valeurs={"poids_moyen_g": pesee.poids_moyen, "date_pesee": pesee.date},
         ))
-    return alertes
+    return trier_par_gravite(alertes)
 
 
 @dataclass(frozen=True)
