@@ -13,8 +13,8 @@ from django.utils import timezone
 from apps.effectifs.calculs import effectif_vivant
 from apps.environnement.models import ParametreEnvironnemental
 
+from .alertes_lot import alertes_du_lot
 from .calculs import (
-    alertes_suivi,
     biomasse_kg,
     etat_calendrier,
     etat_seuil,
@@ -178,7 +178,9 @@ def suivi_lot(lot, date_reference):
             "fin_cycle_possible": seuil["atteint"] and actif,
             "date_premiere_pesee_au_seuil": seuil["date_premiere_pesee_au_seuil"],
         },
-        "alertes": alertes_suivi(
+        "alertes": alertes_du_lot(
+            lot,
+            date_reference,
             actif=actif,
             prochaine_pesee=prochaine_pesee,
             seuil=seuil,

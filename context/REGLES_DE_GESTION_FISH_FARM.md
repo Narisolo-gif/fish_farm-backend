@@ -129,6 +129,14 @@ Détail : `CONTEXTE_INDICATEURS_GROSSISSEMENT.md` et `CONTEXTE_CLOTURE_LOT.md`.
 |---|---|---|---|---|
 | `PESEE_EN_RETARD` | attention | date de référence > prochaine pesée prévue + tolérance | `TOLERANCE_RETARD_PESEE_JOURS` (0), en `jour`, constante du code | `date_prevue`, `jours_de_retard` |
 | `POIDS_VENTE_ATTEINT` | info | poids moyen de la dernière pesée valide ≥ seuil de l'espèce | `SEUIL_POIDS_VENTE_G` (TILAPIA 250, CARPE 300), en `g`, constante du code | `poids_moyen_g`, `date_pesee` |
+| `OXYGENE_BAS` | attention, critique | dernière mesure du bassin < seuil (règles d'heure ci-dessous) | `SeuilAlerte` `OXYGENE`, en `mg/L` | `valeur_mg_l`, `date_heure_mesure`, `moment`, `age_heures`, `groupe_especes`, `stade`, `niveau_releve` |
+| `TEMPERATURE_ELEVEE` | attention, critique | dernière mesure ≥ ou > seuil ; critique à confirmer | `SeuilAlerte` `TEMPERATURE_HAUTE`, en `°C` | `valeur_c`, `date_heure_mesure`, `moment`, `age_heures`, `groupe_especes`, `stade`, `a_confirmer` |
+| `TEMPERATURE_BASSE` | attention, critique | dernière mesure < seuil, à toute heure | `SeuilAlerte` `TEMPERATURE_BASSE`, en `°C` | mêmes valeurs (`a_confirmer` toujours `false`) |
+
+- **Qualité de l'eau** (`calculs.alerte_oxygene`, `calculs.alertes_temperature`, données lues par `alertes_lot.py`) : mesures du bassin du lot prises **depuis sa mise en place** et au plus tard à la date de référence ; stade `GROSSISSEMENT` ; groupe `MIXTE` si le registre montre les deux espèces dans le bassin. Moments en heure locale : `AUBE` de 04:00 à 07:00 incluses, `APRES_MIDI` de 12:00 à 18:00 exclue, `AUTRE` sinon (comparé directement). `age_heures` : âge de la mesure à la fin du jour de référence (ou maintenant).
+  - Oxygène : une mesure de l'après-midi sous le seuil d'attention passe en critique (`niveau_releve`, le seuil indiqué reste celui franchi) ; si la dernière mesure est d'un autre moment, la dernière mesure de l'aube du même jour est aussi jugée et la plus grave l'emporte (une mesure normale l'après-midi n'efface pas une alerte de l'aube).
+  - Chaleur : le niveau critique exige une confirmation (mesure précédente aussi au-dessus du seuil critique, ou mesure prise avant 12:00) ; sinon alerte « attention » avec `a_confirmer = true`. Froid : jugé à toute heure.
+  - Pas de limite d'âge de la mesure (l'alerte `MESURE_MANQUANTE` n'est pas encore implémentée ; l'âge est fourni).
 
 - Calculées à la volée, jamais stockées, seulement pour un lot `ACTIF`. Le service IA les explique sans les recalculer.
 - Plus tard, seuils paramétrables : mortalité anormale, écart d'effectif entre deux étapes.

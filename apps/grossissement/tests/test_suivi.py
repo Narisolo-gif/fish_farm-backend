@@ -358,6 +358,35 @@ class SuiviLotTests(OutilsLotGrossissement, TestCase):
             "valeurs": {"poids_moyen_g": 320.0, "date_pesee": "2026-04-10"},
         }])
 
+    def test_alertes_de_l_eau_dans_le_suivi(self):
+        # Lot S1 : carpe seule dans le bassin → seuils de la carpe.
+        self._scenario_s1()
+        self._environnement(date(2026, 3, 9), heure=5, oxygene="1.50", temperature_eau="31.00")
+        data = self._ok(date(2026, 3, 10))
+        self.assertEqual(
+            [(a["code"], a["niveau"]) for a in data["alertes"]],
+            [("OXYGENE_BAS", "critique"), ("TEMPERATURE_ELEVEE", "attention")],
+        )
+        oxygene = data["alertes"][0]
+        self.assertEqual(oxygene["seuil"]["valeur"], 2.0)
+        self.assertEqual(oxygene["seuil"]["unite"], "mg/L")
+        self.assertEqual(oxygene["seuil"]["statut"], "PROVISOIRE")
+        self.assertIn("Svobodová", oxygene["seuil"]["source"])
+        self.assertEqual(oxygene["valeurs"]["valeur_mg_l"], 1.5)
+        self.assertEqual(oxygene["valeurs"]["date_heure_mesure"], "2026-03-09T05:00:00+03:00")
+        self.assertEqual(oxygene["valeurs"]["moment"], "AUBE")
+        self.assertEqual(oxygene["valeurs"]["age_heures"], 43.0)  # fin du 2026-03-10
+        self.assertEqual(oxygene["valeurs"]["groupe_especes"], "CARPE")
+        # Vu à une date antérieure à la mesure : pas d'alerte.
+        self.assertEqual(self._ok(date(2026, 3, 8))["alertes"], [])
+
+    def test_mesure_anterieure_a_la_mise_en_place_ignoree(self):
+        self._environnement(ENTREE - timedelta(days=3), heure=5, oxygene="0.50")
+        data = self._ok(ENTREE + timedelta(days=5))
+        self.assertEqual(data["alertes"], [])
+        # Elle reste affichée comme dernière mesure connue du bassin.
+        self.assertEqual(data["parametres_environnementaux"]["oxygene"], 0.5)
+
     def test_lot_cloture_sans_alerte_ni_prochaine_pesee(self):
         self._scenario_s1()
         self._peser(date(2026, 3, 17), 95, "28500")  # 300 g

@@ -6,11 +6,20 @@ qu'au résultat final, jamais aux valeurs intermédiaires. Les valeurs non
 calculables valent None, jamais zéro.
 """
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 from typing import Callable, Optional
 
-from .alertes import PROVISOIRE, construire_alerte, trier_par_gravite
+from apps.monitoring.seuils import niveau_atteint
+
+from .alertes import (
+    ATTENTION,
+    CRITIQUE,
+    GRAVITE as GRAVITE_NIVEAU,
+    PROVISOIRE,
+    construire_alerte,
+    trier_par_gravite,
+)
 
 
 ZERO = Decimal("0")
@@ -270,6 +279,180 @@ def alertes_suivi(
             valeurs={"poids_moyen_g": pesee.poids_moyen, "date_pesee": pesee.date},
         ))
     return trier_par_gravite(alertes)
+
+
+# --- Alertes sur la qualité de l'eau (oxygène, température) ----------------------
+#
+# Règles d'heure de mesure (rapport « Seuils alerte ferme piscicole Anosy ») :
+# l'oxygène est au plus bas à l'aube et au plus haut l'après-midi ; la surface
+# est la plus chaude l'après-midi. Heures locales (TIME_ZONE du projet).
+AUBE = "AUBE"
+APRES_MIDI = "APRES_MIDI"
+AUTRE = "AUTRE"
+HEURES_AUBE = (time(4, 0), time(7, 0))         # bornes incluses
+HEURES_APRES_MIDI = (time(12, 0), time(18, 0))  # [12:00, 18:00[
+# Une chaleur critique est confirmée par une mesure prise avant cette heure.
+HEURE_LIMITE_CONFIRMATION_CHALEUR = time(12, 0)
+
+LIBELLES_MOMENT = {AUBE: "à l'aube", APRES_MIDI: "l'après-midi", AUTRE: ""}
+LIBELLES_SEUIL = {ATTENTION: "d'attention", CRITIQUE: "critique"}
+
+
+@dataclass(frozen=True)
+class MesureEau:
+    """Une mesure d'eau du bassin ; `date_heure` en heure locale (aware)."""
+
+    date_heure: datetime
+    oxygene: Decimal
+    temperature_eau: Decimal
+
+
+def moment_mesure(date_heure):
+    heure = date_heure.time()
+    if HEURES_AUBE[0] <= heure <= HEURES_AUBE[1]:
+        return AUBE
+    if HEURES_APRES_MIDI[0] <= heure < HEURES_APRES_MIDI[1]:
+        return APRES_MIDI
+    return AUTRE
+
+
+def age_heures(date_heure, instant_reference):
+    """Âge de la mesure (heures, 1 décimale), jamais négatif."""
+    secondes = max(0, (instant_reference - date_heure).total_seconds())
+    return _arrondir(Decimal(secondes) / Decimal(3600), 1)
+
+
+def _quand(mesure):
+    """« à l'aube le 2026-11-26 à 05:40 » (messages destinés à l'affichage)."""
+    moment = LIBELLES_MOMENT[moment_mesure(mesure.date_heure)]
+    horodatage = f"le {mesure.date_heure:%Y-%m-%d} à {mesure.date_heure:%H:%M}"
+    return f"{moment} {horodatage}" if moment else horodatage
+
+
+def _valeurs_mesure(mesure, instant_reference, groupe, stade):
+    return {
+        "date_heure_mesure": mesure.date_heure,
+        "moment": moment_mesure(mesure.date_heure),
+        "age_heures": age_heures(mesure.date_heure, instant_reference),
+        "groupe_especes": groupe,
+        "stade": stade,
+    }
+
+
+def _evaluer_oxygene(mesure, seuils):
+    """(niveau, seuil franchi, niveau relevé ?) pour une mesure, ou None."""
+    niveau, seuil = niveau_atteint(mesure.oxygene, seuils)
+    if niveau is None:
+        return None
+    if niveau == ATTENTION and moment_mesure(mesure.date_heure) == APRES_MIDI:
+        return CRITIQUE, seuil, True
+    return niveau, seuil, False
+
+
+def alerte_oxygene(mesures, seuils, *, instant_reference, groupe, stade):
+    """Alerte OXYGENE_BAS (liste de 0 ou 1 alerte).
+
+    `mesures` : MesureEau du bassin depuis la mise en place, ordre chronologique.
+    On juge la dernière mesure et, si elle est d'un autre moment, la dernière
+    mesure de l'aube du même jour : une mesure normale l'après-midi n'efface
+    pas une alerte de l'aube. La plus grave l'emporte (à égalité : la dernière).
+    """
+    if not mesures or not seuils:
+        return []
+    derniere = mesures[-1]
+    candidates = [
+        mesure for mesure in mesures[:-1]
+        if mesure.date_heure.date() == derniere.date_heure.date()
+        and moment_mesure(mesure.date_heure) == AUBE
+    ][-1:] + [derniere]
+    retenue = None
+    for mesure in candidates:
+        evaluation = _evaluer_oxygene(mesure, seuils)
+        if evaluation is None:
+            continue
+        if retenue is None or GRAVITE_NIVEAU[evaluation[0]] >= GRAVITE_NIVEAU[retenue[1][0]]:
+            retenue = (mesure, evaluation)
+    if retenue is None:
+        return []
+    mesure, (niveau, seuil, releve) = retenue
+    message = (
+        f"Oxygène dissous mesuré à {_nombre_fr(mesure.oxygene)} mg/L {_quand(mesure)}, "
+        f"sous le seuil {LIBELLES_SEUIL[seuil.niveau]} de {_nombre_fr(seuil.valeur)} mg/L."
+    )
+    if releve:
+        message += " Niveau relevé à critique : l'oxygène sera plus bas à l'aube."
+    return [construire_alerte(
+        "OXYGENE_BAS",
+        niveau=niveau,
+        message=message,
+        seuil=seuil.pour_alerte(),
+        valeurs={
+            "valeur_mg_l": mesure.oxygene,
+            **_valeurs_mesure(mesure, instant_reference, groupe, stade),
+            "niveau_releve": releve,
+        },
+    )]
+
+
+def alertes_temperature(mesures, seuils_haut, seuils_bas, *, instant_reference, groupe, stade):
+    """Alertes TEMPERATURE_ELEVEE ou TEMPERATURE_BASSE sur la dernière mesure.
+
+    Chaleur critique confirmée si la mesure précédente est aussi au-dessus du
+    seuil critique, ou si la mesure est prise avant midi ; sinon elle reste en
+    attention avec `a_confirmer` (la surface est plus chaude l'après-midi).
+    Froid : jugé à toute heure.
+    """
+    if not mesures:
+        return []
+    derniere = mesures[-1]
+    valeurs_mesure = _valeurs_mesure(derniere, instant_reference, groupe, stade)
+
+    niveau, seuil = niveau_atteint(derniere.temperature_eau, seuils_haut)
+    if niveau is not None:
+        a_confirmer = False
+        if niveau == CRITIQUE:
+            precedente = mesures[-2] if len(mesures) > 1 else None
+            confirmee = (
+                derniere.date_heure.time() < HEURE_LIMITE_CONFIRMATION_CHALEUR
+                or (precedente is not None and seuil.franchi(precedente.temperature_eau))
+            )
+            if not confirmee:
+                a_confirmer = True
+                niveau = ATTENTION
+                seuil = seuils_haut.get(ATTENTION, seuil)
+        message = (
+            f"Température de l'eau mesurée à {_nombre_fr(derniere.temperature_eau)} °C "
+            f"{_quand(derniere)}, seuil {LIBELLES_SEUIL[seuil.niveau]} : {seuil.symbole} "
+            f"{_nombre_fr(seuil.valeur)} °C."
+        )
+        if a_confirmer:
+            message += " Seuil critique atteint : à confirmer par une seconde mesure."
+        return [construire_alerte(
+            "TEMPERATURE_ELEVEE",
+            niveau=niveau,
+            message=message,
+            seuil=seuil.pour_alerte(),
+            valeurs={
+                "valeur_c": derniere.temperature_eau,
+                **valeurs_mesure,
+                "a_confirmer": a_confirmer,
+            },
+        )]
+
+    niveau, seuil = niveau_atteint(derniere.temperature_eau, seuils_bas)
+    if niveau is None:
+        return []
+    return [construire_alerte(
+        "TEMPERATURE_BASSE",
+        niveau=niveau,
+        message=(
+            f"Température de l'eau mesurée à {_nombre_fr(derniere.temperature_eau)} °C "
+            f"{_quand(derniere)}, sous le seuil {LIBELLES_SEUIL[seuil.niveau]} de "
+            f"{_nombre_fr(seuil.valeur)} °C."
+        ),
+        seuil=seuil.pour_alerte(),
+        valeurs={"valeur_c": derniere.temperature_eau, **valeurs_mesure, "a_confirmer": False},
+    )]
 
 
 @dataclass(frozen=True)

@@ -79,9 +79,57 @@ POIDS_VENTE_ATTEINT = DefinitionAlerte(
     valeurs=("poids_moyen_g", "date_pesee"),
 )
 
+# Valeurs communes aux alertes sur une mesure d'eau.
+VALEURS_MESURE = ("date_heure_mesure", "moment", "age_heures", "groupe_especes", "stade")
+
+OXYGENE_BAS = DefinitionAlerte(
+    code="OXYGENE_BAS",
+    niveaux=(ATTENTION, CRITIQUE),
+    libelle="Oxygène dissous bas",
+    regle=(
+        "Dernière mesure du bassin (depuis la mise en place) strictement sous le "
+        "seuil (SeuilAlerte OXYGENE). Mesure de l'après-midi sous le seuil "
+        "d'attention : niveau relevé à critique (l'aube sera plus basse). Une "
+        "mesure normale n'efface pas une alerte de l'aube du même jour."
+    ),
+    unite_seuil="mg/L",
+    valeurs=("valeur_mg_l", *VALEURS_MESURE, "niveau_releve"),
+)
+
+TEMPERATURE_ELEVEE = DefinitionAlerte(
+    code="TEMPERATURE_ELEVEE",
+    niveaux=(ATTENTION, CRITIQUE),
+    libelle="Température de l'eau élevée",
+    regle=(
+        "Dernière mesure au-dessus du seuil (SeuilAlerte TEMPERATURE_HAUTE). "
+        "Le niveau critique exige une confirmation (mesure précédente aussi "
+        "critique, ou mesure prise avant midi) ; sinon attention « à confirmer »."
+    ),
+    unite_seuil="°C",
+    valeurs=("valeur_c", *VALEURS_MESURE, "a_confirmer"),
+)
+
+TEMPERATURE_BASSE = DefinitionAlerte(
+    code="TEMPERATURE_BASSE",
+    niveaux=(ATTENTION, CRITIQUE),
+    libelle="Température de l'eau basse",
+    regle=(
+        "Dernière mesure strictement sous le seuil (SeuilAlerte "
+        "TEMPERATURE_BASSE), quelle que soit l'heure."
+    ),
+    unite_seuil="°C",
+    valeurs=("valeur_c", *VALEURS_MESURE, "a_confirmer"),
+)
+
 CATALOGUE = {
     definition.code: definition
-    for definition in (PESEE_EN_RETARD, POIDS_VENTE_ATTEINT)
+    for definition in (
+        PESEE_EN_RETARD,
+        POIDS_VENTE_ATTEINT,
+        OXYGENE_BAS,
+        TEMPERATURE_ELEVEE,
+        TEMPERATURE_BASSE,
+    )
 }
 
 
