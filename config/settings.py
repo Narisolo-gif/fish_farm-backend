@@ -27,7 +27,17 @@ SECRET_KEY = 'django-insecure-v^+bbk5f#s&3z8=htclz6$egcfyu*pygd6(sj+z&=3jj-dkt#9
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+def liste_depuis_env(nom, defaut):
+    """Variable d'environnement « a,b,c » → ["a", "b", "c"] (défaut si absente ou vide)."""
+    valeur = os.environ.get(nom) or defaut
+    return [element.strip() for element in valeur.split(",") if element.strip()]
+
+
+# Noms d'hôte acceptés dans l'en-tête Host. « host.docker.internal » et
+# « backend » : appels du service IA depuis son conteneur Docker.
+ALLOWED_HOSTS = liste_depuis_env(
+    "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,host.docker.internal,backend"
+)
 
 
 # Application definition

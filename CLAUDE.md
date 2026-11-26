@@ -100,7 +100,7 @@ Index : `context/README.md`. Règles métier de référence : `context/REGLES_DE
 - `supprimer_mise_en_stock` (suppression physique, outil de test) : conservée côté backend, rendue inaccessible côté frontend.
 
 ## Points connus à corriger
-- `config/settings.py` : `SECRET_KEY` en dur, `DEBUG=True`, `ALLOWED_HOSTS=[]`.
+- `config/settings.py` : `SECRET_KEY` en dur, `DEBUG=True`. (`ALLOWED_HOSTS` se lit dans `DJANGO_ALLOWED_HOSTS`, défaut `localhost,127.0.0.1,host.docker.internal,backend`.)
 - `apps.core.urls` est inclus deux fois (`/api/` et `/api/v1/auth/`).
 - `PATCH /api/v1/lots/{id}/cloturer/` bloquée (commentée, 404) : elle forçait `CLOTUREE` sans contrôle. Seule `cloturer_lot_grossissement` clôture un lot ; la fin de vie d'un lot perdu avant le grossissement reste à concevoir.
 - Comptes existants : après le `migrate` (migration `core` 0002 qui crée le rôle `Directeur`), réaffecter le compte du directeur au rôle `Directeur` ; `gestionnaire_demo` n'a plus d'écriture en production.
