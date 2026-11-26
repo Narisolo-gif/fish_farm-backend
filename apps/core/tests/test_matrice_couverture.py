@@ -49,7 +49,7 @@ ATTENDU = {
     },
     "sorties_stock": {**LECTURE, "annuler": PILOTAGE},
     "lots_grossissement": {
-        **LECTURE, "suivi": TOUS, "origine": TOUS, "apercu_cloture": TOUS, "historique_clotures": TOUS,
+        **LECTURE, "suivi": TOUS, "contexte_ia": TOUS, "origine": TOUS, "apercu_cloture": TOUS, "historique_clotures": TOUS,
         "apercu_sortie": PILOTAGE, "create": PILOTAGE, "partial_update": PILOTAGE,
         "cloturer": PILOTAGE, "evacuer": PILOTAGE,
     },

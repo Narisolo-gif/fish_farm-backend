@@ -77,7 +77,9 @@ def _structure(valeur):
     return type(valeur).__name__
 
 
-class SuiviLotTests(OutilsLotGrossissement, TestCase):
+class ScenarioSuivi(OutilsLotGrossissement):
+    """Lot S1 et outils de saisie, partagés avec `test_contexte_ia`."""
+
     def setUp(self):
         super().setUp()
         il_y_a = (self.today - ENTREE).days
@@ -147,6 +149,8 @@ class SuiviLotTests(OutilsLotGrossissement, TestCase):
             **{champ: Decimal(valeur) for champ, valeur in mesures.items()},
         )
 
+
+class SuiviLotTests(ScenarioSuivi, TestCase):
     def _suivi(self, date_reference=None, lot=None, client=None):
         url = f"{URL_LOTS}{(lot or self.gross).pk}/suivi/"
         params = {"date_reference": date_reference.isoformat()} if date_reference else {}

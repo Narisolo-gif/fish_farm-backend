@@ -110,6 +110,7 @@ MATRICE = {
     "lots_grossissement": {
         **LECTURE,
         "suivi": TOUS,
+        "contexte_ia": TOUS,  # service IA ; compte de service en lecture seule : tâche 3.1
         "origine": TOUS,
         "apercu_cloture": TOUS,
         "historique_clotures": TOUS,

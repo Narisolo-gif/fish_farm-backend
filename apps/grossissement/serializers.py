@@ -596,6 +596,13 @@ class SuiviLotSerializer(serializers.Serializer):
         return _en_json(contexte)
 
 
+class ContexteIASerializer(serializers.Serializer):
+    """Contexte d'élevage agrégé pour le service IA : mêmes conventions que le suivi."""
+
+    def to_representation(self, contexte):
+        return _en_json(contexte)
+
+
 # --- Clôture --------------------------------------------------------------------
 
 class ApercuClotureSerializer(serializers.Serializer):

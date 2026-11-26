@@ -19,6 +19,7 @@ from .serializers import (
     AnnulationPeseeSerializer,
     ApercuClotureSerializer,
     ApercuPeseeSerializer,
+    ContexteIASerializer,
     PeseeEcritureSerializer,
     PeseeSerializer,
     SortieGrossissementSerializer,
@@ -36,6 +37,7 @@ from .services import (
     preparer_cloture,
     valider_sortie_grossissement,
 )
+from .contexte_ia import contexte_ia_lot
 from .suivi import suivi_lot
 
 
@@ -226,25 +228,41 @@ class LotGrossissementViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["get"], url_path="suivi")
     def suivi(self, request, pk=None):
         """Suivi de cycle du lot à `date_reference` (YYYY-MM-DD, défaut : aujourd'hui)."""
-        valeur = request.query_params.get("date_reference")
-        date_reference = timezone.localdate()
-        if valeur:
-            try:
-                date_reference = parse_date(valeur)
-            except ValueError:
-                date_reference = None
-            if date_reference is None:
-                raise ValidationError({
-                    "date_reference": "Format invalide. Utilisez YYYY-MM-DD."
-                })
+        date_reference = _date_reference(request)
         lot = self.get_object()
         return Response(SuiviLotSerializer(suivi_lot(lot, date_reference)).data)
+
+    @action(detail=True, methods=["get"], url_path="contexte-ia")
+    def contexte_ia(self, request, pk=None):
+        """Contexte d'élevage agrégé pour le service IA, à `date_reference`.
+
+        Lecture seule ; agrégats uniquement (aucune donnée brute, aucun texte
+        libre, aucune identité). Mêmes droits que le suivi pour l'instant ;
+        compte de service en lecture seule : tâche 3.1.
+        """
+        date_reference = _date_reference(request)
+        lot = self.get_object()
+        return Response(ContexteIASerializer(contexte_ia_lot(lot, date_reference)).data)
 
     @action(detail=True, methods=["get"], url_path="origine")
     def origine(self, request, pk=None):
         lot = self.get_object()
         serializer = OrigineLotGrossissementSerializer(lot)
         return Response(serializer.data)
+
+def _date_reference(request):
+    """`?date_reference=YYYY-MM-DD` (défaut : aujourd'hui) ; 400 si le format est invalide."""
+    valeur = request.query_params.get("date_reference")
+    if not valeur:
+        return timezone.localdate()
+    try:
+        date_reference = parse_date(valeur)
+    except ValueError:
+        date_reference = None
+    if date_reference is None:
+        raise ValidationError({"date_reference": "Format invalide. Utilisez YYYY-MM-DD."})
+    return date_reference
+
 
 def _reponse_echantillon_non_conforme(exc):
     return Response(
