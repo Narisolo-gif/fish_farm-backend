@@ -8,10 +8,11 @@
 | `CONTEXTE_INDICATEURS_GROSSISSEMENT.md` | backend, frontend | Grossissement : modèle de données, sortie et création du lot, pesées, formules des indicateurs, répartition de la provende. |
 | `CONTEXTE_CLOTURE_LOT.md` | backend, frontend | Clôture d'un lot de grossissement, évacuation, registre et provende figés, historique, contrats JSON. |
 | `CONTEXTE_PHASE4_PAGE_SUIVI.md` | frontend | Page de suivi de cycle : contrat JSON, correspondance page ↔ contrat, normes d'affichage. |
+| `EXPLICATION_ALERTE_IA.md` | backend, frontend | Route `expliquer-alerte` : Django appelle le service IA, traduction des erreurs, configuration, plateforme utilisable sans l'IA. |
 | `CONTEXTE_IA_DONNEES.md` | backend, service IA | Route `contexte-ia` : agrégats transmis au service IA, champs exclus et pourquoi. |
 | `BENCHMARK_SEUILS_AZOTE.md` | backend, exploitant, service IA | Seuils d'ammoniac, de nitrite et de nitrate : règle demandée, valeurs des sources, valeurs retenues. |
 | `GUIDE_INTEGRATION_FRONTEND.md` | frontend | Authentification, conventions de l'API, matrice des droits, parcours écran par écran, points d'attention. |
-| `../docs/contrats/*.exemple.json` | frontend, service IA | Réponses réelles de l'API (suivi, liste des lots, contexte IA), contrôlées par les tests : données factices. |
+| `../docs/contrats/*.exemple.json` | frontend, service IA | Réponses réelles de l'API (suivi, liste des lots, contexte IA, explication d'alerte), contrôlées par les tests : données factices. |
 | `../tests/postman/README_TEST.md` | backend, recette | Collections Postman et commandes newman. |
 | `CONCEPTION_POSTMAN_FLUX_COMPLET.md` | backend, recette | Conception de la collection « flux complet » (scénario, rôles, base de démonstration). |
 | `archives/` | historique | Prompts exécutés et anciens plans, **obsolètes** : ne pas s'en servir comme référence. |

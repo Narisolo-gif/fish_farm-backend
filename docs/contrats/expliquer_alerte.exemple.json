@@ -1,0 +1,31 @@
+{
+  "requete": {
+    "methode": "POST",
+    "url": "/api/v1/grossissement/lots-grossissement/{id}/expliquer-alerte/",
+    "corps": {
+      "code_alerte": "AMMONIAC_ELEVE"
+    }
+  },
+  "reponses": {
+    "200": {
+      "id_lot_grossissement": 1,
+      "code_alerte": "AMMONIAC_ELEVE",
+      "analyse": {
+        "constat": "L'ammoniac total est à 0,5 mg/L.",
+        "explication": "Suralimentation probable.",
+        "action_proposee": "Réduire la ration et renouveler l'eau."
+      }
+    },
+    "400": {
+      "code_alerte": [
+        "Code d'alerte invalide : lettres majuscules, chiffres et « _ »."
+      ]
+    },
+    "404": {
+      "detail": "Cette alerte n'existe plus pour ce lot : elle a peut-être disparu depuis l'affichage. Rechargez le suivi du lot."
+    },
+    "503": {
+      "detail": "L'analyse IA n'est pas disponible pour le moment. Réessayez plus tard."
+    }
+  }
+}

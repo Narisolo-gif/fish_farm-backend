@@ -149,3 +149,32 @@ class ExpliquerAlerteTests(OutilsLotGrossissement, TestCase):
             # Un autre utilisateur n'est pas bloqué.
             self.assertEqual(self._expliquer(client=self._client(EMPLOYE)).status_code, 200)
         self.assertEqual(len(recues), 11)
+
+    # --- Exemple du contrat (docs/contrats) --------------------------------
+
+    def test_exemple_du_contrat_a_jour(self):
+        with service_simule(_reponse_ok):
+            succes = self._expliquer()
+        with service_simule(_erreur(404, "ALERTE_INTROUVABLE")):
+            introuvable = self._expliquer()
+        with service_simule(_erreur(503, "LLM_INDISPONIBLE")), self.assertLogs("apps.grossissement.service_ia"):
+            indisponible = self._expliquer()
+        exemple = {
+            "requete": {
+                "methode": "POST",
+                "url": "/api/v1/grossissement/lots-grossissement/{id}/expliquer-alerte/",
+                "corps": {"code_alerte": "AMMONIAC_ELEVE"},
+            },
+            "reponses": {
+                "200": succes.json(),
+                "400": self._expliquer("minuscules").json(),
+                "404": introuvable.json(),
+                "503": indisponible.json(),
+            },
+        }
+        chemin = DOSSIER_EXEMPLES / "expliquer_alerte.exemple.json"
+        if os.environ.get("GENERER_EXEMPLES") == "1":
+            chemin.write_text(json.dumps(exemple, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            return
+        self.assertTrue(chemin.exists(), f"Exemple absent : {chemin}")
+        self.assertEqual(_structure(json.loads(chemin.read_text(encoding="utf-8"))), _structure(exemple))

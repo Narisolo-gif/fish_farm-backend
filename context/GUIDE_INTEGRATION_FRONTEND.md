@@ -143,3 +143,12 @@ A = Administrateur (support informatique), D = Directeur (directeur des opérati
 6. La sortie de stock à finalité `VENTE` n'existe pas : un lot en stock « vente » ne sort pas.
 7. Les routes d'authentification sont aussi exposées sous `/api/v1/auth/auth/…` (inclusion en double) : utiliser `/api/auth/…`.
 8. Jetons (depuis le 2026-11-26) : accès **30 minutes**, refresh 7 jours renouvelé à chaque usage (rotation, ancien en liste noire). Le frontend doit renouveler l'accès sur 401 puis rejouer la requête (fait par `src/lib/apiClient.ts`) ; sans activité pendant 7 jours, l'utilisateur se reconnecte.
+
+## Explication d'une alerte par l'IA
+
+Bouton « Expliquer » sur une alerte du suivi : `POST /api/v1/grossissement/lots-grossissement/{id}/expliquer-alerte/` avec `{"code_alerte": alerte.code}`.
+- **200** : afficher `analyse.constat`, `analyse.explication` et `analyse.action_proposee`.
+- **404** ou **503** : afficher `detail` tel quel. Le reste de la page reste utilisable.
+- **429** : trop de demandes ; afficher `detail`.
+
+La réponse peut prendre jusqu'à environ 45 s : affichez un indicateur de chargement et désactivez le bouton pendant l'attente. Le frontend n'appelle jamais le service IA directement. Détail : `EXPLICATION_ALERTE_IA.md`.

@@ -21,6 +21,12 @@ Tests Postman : `tests/postman/` ; collection en vigueur `flux_complet.postman_c
 - **Django est la source de vérité** : il calcule les indicateurs et produit les alertes, chacune sur un **seuil ou une règle explicite défini ici**. Le service IA ne calcule rien, ne détecte rien et ne lit jamais la base : il passe par l'API Django (compte de service en lecture seule, JWT) et ne reçoit que des agrégats.
 - Contrat partagé : `GET /api/v1/grossissement/lots-grossissement/{id}/suivi/` ; il est reflété côté IA par `app/schemas/suivi.py`. Toute modification de ce contrat (en particulier `alertes`) se reporte dans ce schéma et dans les données simulées `app/mock_data.py` (tâche 2.4 de la feuille de route).
 - Contexte d'élevage (tâche 2.3) : `GET …/lots-grossissement/{id}/contexte-ia/?date_reference=`, en lecture seule. Il reprend les blocs `lot`, `dernieres_valeurs`, `alertes`, `seuil` et `calendrier.prochaine_pesee` du suivi, et ajoute `contexte_elevage` : agrégats sur 7 jours (`FENETRE_CONTEXTE_JOURS`), fonctions pures dans `agregats.py`, lecture de la base dans `contexte_ia.py`. **Aucune donnée brute, aucun texte libre, aucune identité** (test `test_aucune_donnee_brute`). Exemple : `docs/contrats/contexte_ia.exemple.json` ; justification des champs : `context/CONTEXTE_IA_DONNEES.md`.
+- Explication d'une alerte (tâche 3.4) : `POST …/lots-grossissement/{id}/expliquer-alerte/` `{code_alerte}`.
+  - Droits : `MATRICE` `expliquer_alerte` = `TOUS`, sans `Service IA`.
+  - Django appelle `{AI_SERVICE_URL}/api/v1/ai/analyze` avec `X-Service-Token` (`AI_SERVICE_TOKEN`) et seulement `{lot_id, code_alerte}`. Le client est dans `apps/grossissement/service_ia.py` (httpx, délai `AI_SERVICE_TIMEOUT_S` de 45 s).
+  - Réponses : 404 si l'alerte a disparu, 503 avec un message simple sinon, sans aucun détail technique du service IA.
+  - Débit : 10 par minute et par utilisateur.
+  - Voir `context/EXPLICATION_ALERTE_IA.md` et `docs/contrats/expliquer_alerte.exemple.json`.
 - La plateforme reste utilisable sans le service IA.
 - Feuille de route côté Django (étape 2) : 2.1 catalogue unique des alertes, 2.2 alertes de mortalité, d'oxygène et de température à seuils explicites et configurables, 2.3 contexte d'élevage agrégé pour le service IA.
 
