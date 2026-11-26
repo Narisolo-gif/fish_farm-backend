@@ -1,6 +1,6 @@
 # Seuils d'alerte des composés azotés (ammoniac, nitrite, nitrate)
 
-État au 2026-11-26. Seuils **PROVISOIRES**, chargés par la migration `monitoring` 0004 et modifiables dans l'admin (`/admin/monitoring/seuilalerte/`). Ce document reprend la démarche du rapport « Seuils alerte ferme piscicole Anosy » (`fish-farm-ai/reports/`) : il compare la règle demandée aux sources et explique les valeurs retenues.
+État au 2026-11-26. Seuils **PROVISOIRES**, chargés par les migrations `monitoring` 0004 et 0006 (NH3 toxique) et modifiables dans l'admin (`/admin/monitoring/seuilalerte/`). Ce document reprend la démarche du rapport « Seuils alerte ferme piscicole Anosy » (`fish-farm-ai/reports/`) : il compare la règle demandée aux sources et explique les valeurs retenues.
 
 ## 1. Demande de l'exploitation
 
@@ -35,6 +35,21 @@ L'ammoniac, le nitrite et le nitrate doivent toujours avoisiner 0 : une valeur s
 | `NITRITE` | > 0 mg/L | > 0,25 mg/L | Règle demandée, **confirmée**. La valeur normale est 0 ; 0,1 est la limite recommandée ; l'effet chronique apparaît vers 0,3. |
 | `NITRATE` | ≥ 20 mg/L | ≥ 100 mg/L | Règle demandée **non retenue** : le nitrate est peu toxique et toute eau de bassin en contient. Avec 0 / 0,25, l'alerte serait critique en permanence (1 à 5 mg/L dans les données actuelles). Les seuils retenus viennent des sources. |
 
+| `AMMONIAC_TOXIQUE` (NH3 estimé) | ≥ 0,02 mg/L | ≥ 0,05 mg/L | Le NH3 n'est pas mesuré : Django l'estime à partir de l'ammoniac total, du pH et de la température de l'eau de la même mesure (section 3 bis). 0,05 est le plafond recommandé (GSA ; MSD : « non nocif » en dessous). 0,02 laisse une marge : la croissance du tilapia est encore à 97 % de la normale à 0,01, à 93 % à 0,05. |
+
+### 3 bis. Estimation du NH3 (Emerson et al. 1975, tables FAO)
+
+pKa = 0,09018 + 2729,92 / (T + 273,15), avec T la température de l'eau en °C ; part de NH3 = 1 / (10^(pKa − pH) + 1) ; NH3 = ammoniac total × part. Exemples pour 0,25 mg/L d'ammoniac total :
+
+| Eau | Part de NH3 | NH3 | Alerte `AMMONIAC_TOXIQUE` |
+|---|---|---|---|
+| pH 7, 28 °C | 0,69 % | 0,0017 mg/L | aucune |
+| pH 8, 20 °C | 3,81 % | 0,0095 mg/L | aucune |
+| pH 8, 30 °C | 7,43 % | 0,0186 mg/L | aucune |
+| pH 9, 28 °C | 41,16 % | 0,1029 mg/L | critique |
+
+`AMMONIAC_ELEVE` (règle de l'exploitation sur le total) reste en place : les deux alertes se complètent. La première signale toute présence d'ammoniac, la seconde son danger réel du moment. Une donnée manquante (ammoniac, pH ou température) empêche l'estimation : rien n'est deviné.
+
 - **Espèces.** Les valeurs sont les mêmes pour la carpe et le tilapia. La carpe est plus sensible, mais la règle demandée est déjà plus prudente que les sources pour les deux espèces.
 - **Format de l'alerte.** Codes `AMMONIAC_ELEVE`, `NITRITE_ELEVE` et `NITRATE_ELEVE`, une alerte par composé, jugée sur la dernière mesure du bassin depuis la mise en place du lot. `valeurs` : `valeur_mg_l`, `date_heure_mesure`, `moment`, `age_heures`, `groupe_especes`, `stade`.
 
@@ -43,7 +58,8 @@ L'ammoniac, le nitrite et le nitrate doivent toujours avoisiner 0 : une valeur s
 1. **Forme lue sur les bandelettes** : ion (NO2-, NO3-) ou azote (NO2-N, NO3-N) ? Les seuils des sources sont souvent exprimés en azote ; 1 mg/L de NO3-N correspond à 4,4 mg/L de NO3-. Les seuils retenus s'appliquent à la valeur saisie telle quelle, ce qui est prudent si la bandelette donne l'ion.
 2. **Niveau « attention » inatteignable depuis le formulaire.** Le formulaire du frontend propose ammoniac 0 / 0,5 / 1…, nitrite 0 / 1 / 5… et nitrate 0 / 10 / 20 / 25 / 50 / 100 / 250 mg/L. Pour l'ammoniac et le nitrite, toute valeur non nulle choisie est donc critique, et l'attention (de 0 à 0,25) ne peut pas être saisie. Il faut ajouter des graduations fines (0,1 ; 0,25) si la bandelette les propose (dépôt frontend).
 3. **Traces permanentes.** Les données de démonstration (nitrite 0,05, ammoniac 0,02) déclenchent une alerte « attention » sur chaque lot. C'est voulu (« doit avoisiner 0 ») ; à revoir si l'exploitant juge ces traces normales.
-4. **Suite possible.** Calculer l'ammoniac toxique NH3 à partir du total, du pH et de la température (tables FAO), et alerter sur le NH3 lui-même : on éviterait ainsi de fausses alertes à pH neutre.
+4. **Mesures du pH et de la température** : prises au même moment que l'ammoniac (même prélèvement) ; le pH monte l'après-midi (photosynthèse), une mesure du matin sous-estime alors le NH3 de l'après-midi.
+5. **Les deux alertes ammoniac** : faut-il garder `AMMONIAC_ELEVE` sur le total une fois le NH3 estimé ? Gardée pour l'instant (règle demandée).
 
 ## Sources
 

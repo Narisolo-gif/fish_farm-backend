@@ -14,10 +14,13 @@ from apps.grossissement.alertes import CATALOGUE, CLES_ALERTE
 from apps.grossissement.calculs import (
     MesureEau,
     age_heures,
+    alerte_ammoniac_toxique,
+    ammoniac_toxique,
     alerte_oxygene,
     alertes_azote,
     alertes_temperature,
     moment_mesure,
+    part_nh3,
 )
 from apps.monitoring.seuils import Seuil
 
@@ -245,3 +248,63 @@ class AzoteTests(unittest.TestCase):
         self.assertEqual(_azote(_eau(26, 6, ammoniac=None, nitrite="0.1"), seuils={}), [])
         (alerte,) = _azote(_eau(26, 6, ammoniac=None, nitrite="0.1"))
         self.assertEqual(alerte["code"], "NITRITE_ELEVE")
+
+
+NH3 = _seuils("AMMONIAC_TOXIQUE", {"attention": ("GE", "0.02"), "critique": ("GE", "0.05")})
+
+
+def _toxique(ammoniac, ph, temperature, heure=15):
+    mesure = MesureEau(
+        _quand(26, heure), D("6"), None if temperature is None else D(temperature),
+        ammoniac=None if ammoniac is None else D(ammoniac),
+        ph=None if ph is None else D(ph),
+    )
+    return alerte_ammoniac_toxique([mesure], NH3, **CONTEXTE)
+
+
+class AmmoniacToxiqueTests(unittest.TestCase):
+    def test_part_toxique_selon_ph_et_temperature_de_l_eau(self):
+        # Tables d'Emerson (1975) : pH 8 → 3,8 % à 20 °C, 7,4 % à 30 °C ; pH 9, 28 °C → 41 %.
+        for ph, temperature, attendu in ((7, 28, 0.69), (8, 20, 3.81), (8, 30, 7.43), (9, 28, 41.16)):
+            with self.subTest(ph=ph, temperature=temperature):
+                self.assertAlmostEqual(part_nh3(ph, temperature) * 100, attendu, places=2)
+        self.assertEqual(ammoniac_toxique(D("0.25"), D("9"), D("28")), D("0.1029"))
+        self.assertIsNone(ammoniac_toxique(D("0.25"), None, D("28")))
+
+    def test_meme_ammoniac_total_niveaux_differents(self):
+        # 0,25 mg/L total : 0,0017 de NH3 à pH 7 et 0,0186 à pH 8 / 30 °C (sous 0,02),
+        # mais 0,1029 à pH 9 / 28 °C (critique).
+        self.assertEqual(_toxique("0.25", "7", "28"), [])
+        self.assertEqual(_toxique("0.25", "8", "30"), [])
+        self.assertEqual(_toxique("0.5", "8", "30")[0]["niveau"], "attention")  # 0,0372
+        self.assertEqual(_toxique("0.25", "9", "28")[0]["niveau"], "critique")  # 0,1029
+
+    def test_donnee_manquante_non_jugee(self):
+        self.assertEqual(_toxique(None, "9", "30"), [])
+        self.assertEqual(_toxique("1", None, "30"), [])
+        self.assertEqual(_toxique("1", "9", None), [])
+        self.assertEqual(alerte_ammoniac_toxique([], NH3, **CONTEXTE), [])
+
+    def test_format_et_message(self):
+        (alerte,) = _toxique("0.25", "9", "28")
+        self.assertEqual(set(alerte), CLES_ALERTE)
+        self.assertEqual(tuple(alerte["valeurs"]), CATALOGUE["AMMONIAC_TOXIQUE"].valeurs)
+        self.assertEqual(alerte["code"], "AMMONIAC_TOXIQUE")
+        self.assertEqual(
+            {k: alerte["valeurs"][k] for k in ("valeur_mg_l", "ammoniac_total_mg_l", "ph", "temperature_c", "part_nh3_pct", "moment")},
+            {
+                "valeur_mg_l": D("0.1029"),
+                "ammoniac_total_mg_l": D("0.25"),
+                "ph": D("9"),
+                "temperature_c": D("28"),
+                "part_nh3_pct": D("41.16"),
+                "moment": "APRES_MIDI",
+            },
+        )
+        self.assertEqual(alerte["seuil"]["valeur"], D("0.05"))
+        self.assertEqual(
+            alerte["message"],
+            "Ammoniac toxique (NH3) estimé à 0,1029 mg/L l'après-midi le 2026-11-26 à 15:00 "
+            "(ammoniac total 0,25 mg/L, pH 9, eau à 28 °C : 41,16 % sous forme toxique), "
+            "seuil critique : ≥ 0,05 mg/L.",
+        )

@@ -33,6 +33,7 @@ UNITES = {
     "MORTALITE_CYCLE": "%",
     "MORTALITE_APRES_TRANSFERT": "%",
     "AMMONIAC": "mg/L",
+    "AMMONIAC_TOXIQUE": "mg/L",
     "NITRITE": "mg/L",
     "NITRATE": "mg/L",
 }

@@ -26,6 +26,7 @@ class SeuilAlerte(models.Model):
             "MORTALITE_APRES_TRANSFERT", "Mortalité après la mise en place"
         )
         AMMONIAC = "AMMONIAC", "Ammoniac (azote ammoniacal total) élevé"
+        AMMONIAC_TOXIQUE = "AMMONIAC_TOXIQUE", "Ammoniac toxique (NH3 estimé) élevé"
         NITRITE = "NITRITE", "Nitrite élevé"
         NITRATE = "NITRATE", "Nitrate élevé"
 

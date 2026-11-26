@@ -69,8 +69,8 @@ class SeuilsProvisoiresTests(TestCase):
         return {niveau: (s.comparaison, s.valeur) for niveau, s in seuils.items()}
 
     def test_toutes_provisoires_et_sourcees(self):
-        # 52 (migration 0002) + 36 composés azotés (migration 0004).
-        self.assertEqual(SeuilAlerte.objects.count(), 88)
+        # 52 (migration 0002) + 36 composés azotés (0004) + 12 NH3 toxique (0006).
+        self.assertEqual(SeuilAlerte.objects.count(), 100)
         self.assertFalse(SeuilAlerte.objects.exclude(statut="PROVISOIRE").exists())
         self.assertFalse(SeuilAlerte.objects.filter(source="").exists())
 
@@ -131,6 +131,11 @@ class SeuilsProvisoiresTests(TestCase):
         )
         self.assertEqual(ligne.unite, "mg/L")
         ligne.full_clean()  # cohérent pour l'admin (comparaison, ordre des niveaux)
+        # NH3 toxique estimé (ammoniac total, pH, température de l'eau).
+        self.assertEqual(
+            self._valeurs("AMMONIAC_TOXIQUE", "MIXTE", "ALEVINAGE"),
+            {"attention": ("GE", D("0.02")), "critique": ("GE", D("0.05"))},
+        )
 
     def test_aucun_seuil_defini(self):
         self.assertEqual(seuils_applicables("MORTALITE_JOUR", "TILAPIA", "ALEVINAGE"), {})

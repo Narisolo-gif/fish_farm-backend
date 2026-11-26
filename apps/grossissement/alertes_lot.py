@@ -21,6 +21,7 @@ from .calculs import (
     REGLES_AZOTE,
     REGLES_MORTALITE,
     MesureEau,
+    alerte_ammoniac_toxique,
     alerte_mortalite,
     alerte_oxygene,
     alertes_azote,
@@ -78,6 +79,7 @@ def mesures_eau(lot, date_reference):
             ammoniac=mesure.ammoniac,
             nitrite=mesure.nitrite,
             nitrate=mesure.nitrate,
+            ph=mesure.ph,
         )
         for mesure in sorted(retenues, key=lambda m: (m.date_heure_prelevement, m.pk))
     ]
@@ -158,6 +160,9 @@ def alertes_du_lot(lot, date_reference, *, actif, prochaine_pesee, seuil, seuil_
         mesures,
         {regle: seuils_applicables(regle, groupe, STADE) for regle in REGLES_AZOTE},
         **contexte,
+    )
+    alertes += alerte_ammoniac_toxique(
+        mesures, seuils_applicables("AMMONIAC_TOXIQUE", groupe, STADE), **contexte
     )
     # Mortalité : propre au lot, donc seuils de son espèce (pas du bassin).
     alertes += alerte_mortalite(constats_mortalite(

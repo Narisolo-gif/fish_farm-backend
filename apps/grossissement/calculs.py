@@ -308,6 +308,7 @@ class MesureEau:
     ammoniac: Optional[Decimal] = None
     nitrite: Optional[Decimal] = None
     nitrate: Optional[Decimal] = None
+    ph: Optional[Decimal] = None
 
 
 def moment_mesure(date_heure):
@@ -499,6 +500,63 @@ def alertes_azote(mesures, seuils_par_regle, *, instant_reference, groupe, stade
             },
         ))
     return alertes
+
+
+# Ammoniac toxique (NH3 libre) : il n'est pas mesuré, on l'estime à partir de
+# l'azote ammoniacal total, du pH et de la température de l'eau de la même
+# mesure (Emerson et al. 1975, tables FAO) :
+#   pKa = 0,09018 + 2729,92 / T(K) ;  part de NH3 = 1 / (10^(pKa − pH) + 1).
+# NH3 est exprimé dans l'unité de l'ammoniac saisi (mg/L).
+DECIMALES_NH3 = 4
+
+
+def part_nh3(ph, temperature_c):
+    """Part de l'ammoniac total sous forme toxique NH3 (entre 0 et 1, float)."""
+    pka = 0.09018 + 2729.92 / (float(temperature_c) + 273.15)
+    return 1 / (10 ** (pka - float(ph)) + 1)
+
+
+def ammoniac_toxique(ammoniac_total, ph, temperature_c):
+    """NH3 estimé (mg/L, Decimal à 4 décimales), ou None si une donnée manque."""
+    if ammoniac_total is None or ph is None or temperature_c is None:
+        return None
+    return _arrondir(
+        Decimal(str(float(ammoniac_total) * part_nh3(ph, temperature_c))), DECIMALES_NH3
+    )
+
+
+def alerte_ammoniac_toxique(mesures, seuils, *, instant_reference, groupe, stade):
+    """Alerte AMMONIAC_TOXIQUE sur la dernière mesure (liste de 0 ou 1 alerte)."""
+    if not mesures or not seuils:
+        return []
+    derniere = mesures[-1]
+    nh3 = ammoniac_toxique(derniere.ammoniac, derniere.ph, derniere.temperature_eau)
+    if nh3 is None:
+        return []
+    niveau, seuil = niveau_atteint(nh3, seuils)
+    if niveau is None:
+        return []
+    part_pct = _arrondir(Decimal(str(part_nh3(derniere.ph, derniere.temperature_eau) * 100)), 2)
+    return [construire_alerte(
+        "AMMONIAC_TOXIQUE",
+        niveau=niveau,
+        message=(
+            f"Ammoniac toxique (NH3) estimé à {_nombre_fr(nh3)} mg/L {_quand(derniere)} "
+            f"(ammoniac total {_nombre_fr(derniere.ammoniac)} mg/L, pH {_nombre_fr(derniere.ph)}, "
+            f"eau à {_nombre_fr(derniere.temperature_eau)} °C : {_nombre_fr(part_pct)} % "
+            f"sous forme toxique), seuil {LIBELLES_SEUIL[seuil.niveau]} : {seuil.symbole} "
+            f"{_nombre_fr(seuil.valeur)} mg/L."
+        ),
+        seuil=seuil.pour_alerte(),
+        valeurs={
+            "valeur_mg_l": nh3,
+            "ammoniac_total_mg_l": derniere.ammoniac,
+            "ph": derniere.ph,
+            "temperature_c": derniere.temperature_eau,
+            "part_nh3_pct": part_pct,
+            **_valeurs_mesure(derniere, instant_reference, groupe, stade),
+        },
+    )]
 
 
 # --- Alertes de mortalité --------------------------------------------------------

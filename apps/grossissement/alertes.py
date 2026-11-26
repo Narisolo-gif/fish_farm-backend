@@ -124,6 +124,7 @@ TEMPERATURE_BASSE = DefinitionAlerte(
 # Composés azotés : dernière mesure comparée au seuil, quelle que soit l'heure.
 # L'ammoniac saisi est l'azote ammoniacal total (bandelette) : sans correction
 # par le pH et la température, ses seuils couvrent le cas le plus défavorable.
+# AMMONIAC_TOXIQUE juge en plus le NH3 estimé avec le pH et la température.
 AMMONIAC_ELEVE = DefinitionAlerte(
     code="AMMONIAC_ELEVE",
     niveaux=(ATTENTION, CRITIQUE),
@@ -131,6 +132,22 @@ AMMONIAC_ELEVE = DefinitionAlerte(
     regle="Dernière mesure au-dessus du seuil (SeuilAlerte AMMONIAC).",
     unite_seuil="mg/L",
     valeurs=("valeur_mg_l", *VALEURS_MESURE),
+)
+
+AMMONIAC_TOXIQUE = DefinitionAlerte(
+    code="AMMONIAC_TOXIQUE",
+    niveaux=(ATTENTION, CRITIQUE),
+    libelle="Ammoniac toxique (NH3) élevé",
+    regle=(
+        "NH3 estimé sur la dernière mesure (ammoniac total × part toxique selon le pH "
+        "et la température de l'eau, Emerson 1975) au-dessus du seuil (SeuilAlerte "
+        "AMMONIAC_TOXIQUE). Non jugé si l'une des trois valeurs manque."
+    ),
+    unite_seuil="mg/L",
+    valeurs=(
+        "valeur_mg_l", "ammoniac_total_mg_l", "ph", "temperature_c", "part_nh3_pct",
+        *VALEURS_MESURE,
+    ),
 )
 
 NITRITE_ELEVE = DefinitionAlerte(
@@ -189,6 +206,7 @@ CATALOGUE = {
         TEMPERATURE_ELEVEE,
         TEMPERATURE_BASSE,
         AMMONIAC_ELEVE,
+        AMMONIAC_TOXIQUE,
         NITRITE_ELEVE,
         NITRATE_ELEVE,
         MORTALITE_ELEVEE,

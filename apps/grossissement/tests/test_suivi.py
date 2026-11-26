@@ -385,7 +385,7 @@ class SuiviLotTests(OutilsLotGrossissement, TestCase):
         self._scenario_s1()
         self._environnement(
             date(2026, 3, 9), heure=5, oxygene="1.50", temperature_eau="31.00",
-            ammoniac="0.50", nitrite="0.00", nitrate="120.00",
+            ammoniac="0.50", nitrite="0.00", nitrate="120.00", ph="9.00",
         )
         data = self._ok(date(2026, 3, 10))
         self.assertEqual(
@@ -394,8 +394,15 @@ class SuiviLotTests(OutilsLotGrossissement, TestCase):
                 ("OXYGENE_BAS", "critique"),
                 ("AMMONIAC_ELEVE", "critique"),
                 ("NITRATE_ELEVE", "critique"),
+                ("AMMONIAC_TOXIQUE", "critique"),
                 ("TEMPERATURE_ELEVEE", "attention"),
             ],
+        )
+        # NH3 estimé : 0,50 mg/L total à pH 9 et 31 °C → 46,22 % toxique = 0,2311 mg/L.
+        toxique = data["alertes"][3]["valeurs"]
+        self.assertEqual(
+            (toxique["valeur_mg_l"], toxique["ph"], toxique["temperature_c"], toxique["part_nh3_pct"]),
+            (0.2311, 9.0, 31.0, 46.22),
         )
         oxygene = data["alertes"][0]
         self.assertEqual(oxygene["seuil"]["valeur"], 2.0)
