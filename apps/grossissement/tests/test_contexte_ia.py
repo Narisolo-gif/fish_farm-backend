@@ -261,3 +261,9 @@ class ContexteIATests(ScenarioSuivi, TestCase):
         self.assertEqual(
             LotGrossissement.objects.get(pk=self.gross.pk).statut, LotGrossissement.Statut.CLOTURE
         )
+
+    # --- Exemple du contrat (docs/contrats) ------------------------------
+
+    def test_exemple_du_contrat_a_jour(self):
+        self._scenario_fenetre()
+        self._exemple("contexte_ia.exemple.json", self._ok())

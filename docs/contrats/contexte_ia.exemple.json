@@ -1,0 +1,218 @@
+{
+  "lot": {
+    "id": 1,
+    "code": "GR-2026-0001",
+    "espece": "CARPE",
+    "id_bassin": 2,
+    "reference_bassin": "GROSS-DEST",
+    "statut": "ACTIF",
+    "date_entree": "2026-01-01",
+    "jour_de_cycle": 68,
+    "effectif_initial": 1000,
+    "poids_moyen_initial": 20.0,
+    "effectif_vivant_actuel": 930,
+    "evacuation_requise": false
+  },
+  "dernieres_valeurs": {
+    "date_pesee": "2026-03-02",
+    "jour_de_cycle": 60,
+    "effectif_vivant": 950,
+    "poids_moyen": 80.0,
+    "biomasse_kg": 76.0,
+    "gmq_periode": 1.17,
+    "gmq_cumule": 1.0,
+    "ic_periode": 2.82,
+    "ic_cumule": 2.5,
+    "provende_periode_kg": 90.0,
+    "nature": {
+      "poids_moyen": "mesuré sur échantillon",
+      "biomasse_kg": "estimée"
+    }
+  },
+  "alertes": [
+    {
+      "code": "MORTALITE_ELEVEE",
+      "niveau": "critique",
+      "message": "Mortalité élevée : 12 morts le 2026-03-06, soit 1,26 % de l'effectif au début du jour (950) ; seuil critique : ≥ 1 %.",
+      "seuil": {
+        "valeur": 1.0,
+        "unite": "%",
+        "statut": "PROVISOIRE",
+        "source": "Rapport seuils Anosy (nov. 2026) : MPO Pacifique (1 %/24 h, saumon) ; conversion de la survie par cycle (Rakocy & McGinty)"
+      },
+      "valeurs": {
+        "regle": "JOURNALIERE",
+        "morts": 12,
+        "taux_pct": 1.26,
+        "date_debut": "2026-03-06",
+        "date_fin": "2026-03-06",
+        "fenetre_jours": 1,
+        "jours_avec_saisie": 1,
+        "denominateur": {
+          "valeur": 950,
+          "type": "effectif_debut_jour"
+        },
+        "nombre_minimal_morts": null
+      }
+    },
+    {
+      "code": "AMMONIAC_ELEVE",
+      "niveau": "attention",
+      "message": "Ammoniac (azote ammoniacal total) mesuré à 0,02 mg/L le 2026-03-09 à 08:00, seuil d'attention : > 0 mg/L.",
+      "seuil": {
+        "valeur": 0.0,
+        "unite": "mg/L",
+        "statut": "PROVISOIRE",
+        "source": "Exploitation (règle « avoisiner 0 ») ; Kubitza 2026 (GSA) ; MSD Vet Manual ; FAO AC175E"
+      },
+      "valeurs": {
+        "valeur_mg_l": 0.02,
+        "date_heure_mesure": "2026-03-09T08:00:00+03:00",
+        "moment": "AUTRE",
+        "age_heures": 40.0,
+        "groupe_especes": "CARPE",
+        "stade": "GROSSISSEMENT"
+      }
+    },
+    {
+      "code": "NITRITE_ELEVE",
+      "niveau": "attention",
+      "message": "Nitrite mesuré à 0,05 mg/L le 2026-03-09 à 08:00, seuil d'attention : > 0 mg/L.",
+      "seuil": {
+        "valeur": 0.0,
+        "unite": "mg/L",
+        "statut": "PROVISOIRE",
+        "source": "Exploitation (règle « avoisiner 0 ») ; FAO AC175E (Wickins 1982) ; UF/IFAS ; Kubitza 2026 (GSA)"
+      },
+      "valeurs": {
+        "valeur_mg_l": 0.05,
+        "date_heure_mesure": "2026-03-09T08:00:00+03:00",
+        "moment": "AUTRE",
+        "age_heures": 40.0,
+        "groupe_especes": "CARPE",
+        "stade": "GROSSISSEMENT"
+      }
+    }
+  ],
+  "seuil": {
+    "poids_vente_g": 300,
+    "atteint": false,
+    "fin_cycle_possible": false,
+    "date_premiere_pesee_au_seuil": null
+  },
+  "calendrier": {
+    "prochaine_pesee": {
+      "numero": 3,
+      "jour_cible": 75,
+      "date_prevue": "2026-03-17",
+      "jours_restants": 7,
+      "en_retard": false,
+      "jours_de_retard": 0
+    }
+  },
+  "contexte_elevage": {
+    "fenetre_jours": 7,
+    "date_debut": "2026-03-04",
+    "date_fin": "2026-03-10",
+    "bassin": {
+      "reference": "GROSS-DEST",
+      "categorie": "GROSSISSEMENT",
+      "capacite_poissons": 2000,
+      "effectif_vivant_total": 930,
+      "taux_occupation_pct": 46.5,
+      "especes_presentes": [
+        "CARPE"
+      ],
+      "bassin_mixte": false,
+      "autres_lots": []
+    },
+    "eau": {
+      "date_debut": "2026-03-04",
+      "date_fin": "2026-03-10",
+      "nombre_mesures": 3,
+      "oxygene_mg_l": {
+        "min": 3.0,
+        "moyenne": 5.37,
+        "max": 7.0,
+        "nombre": 3
+      },
+      "temperature_eau_c": {
+        "min": 26.0,
+        "moyenne": 27.83,
+        "max": 30.0,
+        "nombre": 3
+      },
+      "oxygene_aube_min": {
+        "valeur_mg_l": 3.0,
+        "date_heure_mesure": "2026-03-05T05:00:00+03:00",
+        "nombre_mesures_aube": 1
+      },
+      "derniere_mesure": {
+        "date_heure_mesure": "2026-03-09T08:00:00+03:00",
+        "ph": 7.2,
+        "ammoniac_mg_l": 0.02,
+        "ammoniac_toxique_estime_mg_l": 0.0002,
+        "nitrite_mg_l": 0.05,
+        "nitrate_mg_l": 1.2
+      }
+    },
+    "alimentation": {
+      "date_debut": "2026-03-04",
+      "date_fin": "2026-03-10",
+      "perimetre": "BASSIN",
+      "bassin_mixte": false,
+      "nombre_distributions": 3,
+      "types_provende": [
+        "CROISSANCE"
+      ],
+      "quantite_totale_kg": 45.0,
+      "jours_nourris": 3,
+      "moyenne_kg_par_jour_nourri": 15.0
+    },
+    "mortalite_pertes": {
+      "date_debut": "2026-03-04",
+      "date_fin": "2026-03-10",
+      "morts": {
+        "total": 17,
+        "jours_avec_saisie": 2,
+        "par_cause": [
+          {
+            "libelle": "Maladie",
+            "quantite": 12
+          }
+        ],
+        "sans_cause": 5
+      },
+      "pertes": {
+        "total": 3,
+        "jours_avec_saisie": 1,
+        "par_categorie": [
+          {
+            "libelle": "Prédation",
+            "quantite": 3
+          }
+        ],
+        "sans_categorie": 0
+      }
+    },
+    "tendance_croissance": {
+      "date_debut": "2026-01-31",
+      "date_fin": "2026-03-02",
+      "nombre_pesees_valides": 2,
+      "points": [
+        {
+          "date": "2026-01-31",
+          "jour_de_cycle": 30,
+          "poids_moyen_g": 45.0,
+          "gmq_periode": 0.83
+        },
+        {
+          "date": "2026-03-02",
+          "jour_de_cycle": 60,
+          "poids_moyen_g": 80.0,
+          "gmq_periode": 1.17
+        }
+      ]
+    }
+  }
+}
