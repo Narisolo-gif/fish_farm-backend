@@ -20,6 +20,7 @@ Organisation réelle (petite exploitation) :
 | `Directeur` | directeur des opérations | **à créer** |
 | `Gestionnaire` | gérante | existant, change de sens |
 | `Employé` | personnel de terrain | existant, conservé |
+| `Service IA` | compte technique du service IA (FastAPI), **jamais une personne** | migration `core` 0003 ; section 10 |
 
 Les libellés sont gardés tels quels : renommer un rôle toucherait toutes les permissions et les comptes existants. Les libellés affichés à l'écran peuvent différer (« Directeur des opérations », « Responsable administrative », « Technicien »), c'est le choix du frontend.
 
@@ -43,7 +44,7 @@ Règles transverses :
 
 ## 4. Détail par route (ce que l'implémentation applique)
 
-Groupes : `TOUS` = {A, D, G, E} ; `PILOTAGE` = {A, D} ; `TERRAIN` = {A, D, E} ; `COMPTES` = {A, G}.
+Groupes : `TOUS` = {A, D, G, E} (les personnes ; **sans** `Service IA`) ; `PILOTAGE` = {A, D} ; `TERRAIN` = {A, D, E} ; `COMPTES` = {A, G}.
 
 | Ressource (routes) | Lecture | Écriture |
 |---|---|---|
@@ -63,7 +64,7 @@ Groupes : `TOUS` = {A, D, G, E} ; `PILOTAGE` = {A, D} ; `TERRAIN` = {A, D, E} ; 
 | `consommations-provende` (dont `totaux-journaliers`, `jours-manquants`) | TOUS | création : TERRAIN ; `annuler` : PILOTAGE |
 | `environnement` (dont `bassin/{id}`, `bassin/{id}/latest`, `latest`) | TOUS | création : TERRAIN ; modification, suppression : PILOTAGE |
 | `sorties-stock` | TOUS | `annuler` : PILOTAGE |
-| `lots-grossissement` (dont `suivi`, `origine`, `apercu-cloture`, `historique-clotures`) | TOUS | `apercu-sortie`, création (sortie), modification, `cloturer`, `evacuer` : PILOTAGE |
+| `lots-grossissement` (dont `suivi`, `origine`, `apercu-cloture`, `historique-clotures`) | TOUS ; `contexte-ia` : TOUS et `Service IA` | `apercu-sortie`, création (sortie), modification, `cloturer`, `evacuer` : PILOTAGE |
 | `pesees` (dont `apercu`) | TOUS | création, `apercu` : TERRAIN ; modification, `annuler` : PILOTAGE |
 
 \* `roles` en lecture pour tous : le frontend affiche le libellé du rôle.
@@ -116,3 +117,42 @@ Groupes : `TOUS` = {A, D, G, E} ; `PILOTAGE` = {A, D} ; `TERRAIN` = {A, D, E} ; 
 ## 9. Choix laissés à l'implémentation
 
 Nom exact du module de constantes, organisation des tests (un fichier par app ou un test central), ordre de migration des viewsets.
+
+## 10. Rôle technique « Service IA » (tâche 3.1)
+
+**Pourquoi.** Le service IA (FastAPI, dépôt `fish-farm-ai`) explique les alertes. Il se connecte à Django avec son propre compte et lit uniquement la route `contexte-ia`, qui ne renvoie que des agrégats (`CONTEXTE_IA_DONNEES.md`). Le manuel veut que la plateforme reste maîtresse des données. On applique donc le moindre privilège : ses identifiants seront dans le `.env` du service IA, et s'ils fuient, ils ne doivent permettre ni d'écrire, ni de lire une donnée brute.
+
+**Ce que le compte peut faire :**
+- se connecter et renouveler son jeton : `POST /api/auth/login/`, puis `/api/auth/refresh/` ;
+- lire `GET /api/v1/grossissement/lots-grossissement/{id}/contexte-ia/?date_reference=` ;
+- utiliser `me` et `logout` : ils ne montrent que le compte lui-même, et `logout` révoque son jeton de renouvellement.
+
+**Ce qu'il ne peut pas faire.** Tout le reste répond 403 :
+- toutes les lectures, y compris `suivi`, les listes et les registres ;
+- toutes les écritures ;
+- `change-password`.
+
+Il n'a pas accès à l'admin Django (`is_staff` faux).
+
+**Comment c'est garanti :**
+- **Matrice.** `SERVICE_IA` est dans `ROLES` mais pas dans `TOUS` : il n'hérite donc d'aucune lecture. Il n'apparaît que dans `lots_grossissement.contexte_ia`. Le test `test_droits_service_ia` parcourt toute la `MATRICE` pour le vérifier, et contrôle un échantillon de routes réelles en lecture et en écriture.
+- **Personne ne reçoit ce rôle par l'API.** Il est exclu de `role_id`, ce qui donne 400 à la création comme à la modification d'un compte. Il est aussi exclu de `/api/roles/` : il n'est jamais proposé, et la route répond 404 pour le lire, le modifier ou le supprimer.
+- **Le compte ne se gère pas par l'API.** Il est exclu de `/api/users/`, qui répond 404. Sinon, une gérante pourrait changer son rôle ou réinitialiser son mot de passe, et des identifiants volés gagneraient des droits.
+- **Désactivation.** Un compte désactivé ou au statut `INACTIF` est refusé partout : connexion et renouvellement en 401, jeton déjà émis en 403.
+
+**Créer, faire tourner le mot de passe, désactiver.** Commande `creer_compte_service_ia`, lancée dans le conteneur :
+```powershell
+docker compose exec backend python manage.py creer_compte_service_ia                # création ou mise à jour
+docker compose exec backend python manage.py creer_compte_service_ia --rotation     # nouveau mot de passe
+docker compose exec backend python manage.py creer_compte_service_ia --desactiver   # coupe l'accès
+```
+- **Nom du compte.** `--username`, sinon la variable `SERVICE_IA_USERNAME`, sinon `service-ia`.
+- **Mot de passe.**
+  - Si la variable `SERVICE_IA_PASSWORD` existe, son contenu est validé par les règles Django et n'est jamais affiché.
+  - Sinon, un mot de passe aléatoire est généré (`secrets.token_urlsafe`) et affiché **une seule fois**. Recopiez-le aussitôt dans le `.env` du service IA, qui n'est jamais versionné.
+- **Relancer sans option.** La commande remet le rôle, le statut `ACTIF` et les drapeaux (`is_staff`, `is_superuser` et `must_change_password` à faux). Le mot de passe ne change pas. Un compte désactivé est ainsi réactivé.
+- **Révocation.** `--rotation` et `--desactiver` révoquent les jetons de renouvellement en cours (liste noire SimpleJWT).
+- **Garde-fou.** La commande refuse de toucher un compte du même nom qui n'est pas un compte Service IA.
+- **Aucun identifiant en dur.** Le code, les migrations, les tests et la documentation n'en contiennent aucun.
+
+**Point ouvert : durée des jetons (`config/settings.py`, non modifié).** Le jeton d'accès vit 15 jours, plus que le refresh (7 jours). Un jeton d'accès volé reste donc valable 15 jours, même après une rotation : la révocation ne touche que les refresh. Le statut `INACTIF` le bloque malgré tout, car `role_actif` est relu à chaque requête. Proposition, à valider car elle touche aussi les personnes : accès 30 à 60 minutes, refresh 7 jours (rotation et liste noire conservées).
