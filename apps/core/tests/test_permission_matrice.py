@@ -118,4 +118,5 @@ class PermissionMatriceTests(TestCase):
         self.assertIn("access", reponse.data)
 
     def test_roles_metier_crees(self):
-        self.assertEqual(Role.objects.filter(libelle__in=ROLES).count(), 4)
+        # Quatre rôles humains (0002) et le rôle technique Service IA (0003).
+        self.assertEqual(Role.objects.filter(libelle__in=ROLES).count(), 5)

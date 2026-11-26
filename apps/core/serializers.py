@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from .models import Role, Utilisateur
+from .roles import SERVICE_IA
 from .utils import generate_default_password
 
 
@@ -16,9 +17,11 @@ class RoleSerializer(serializers.ModelSerializer):
 
 class UtilisateurSerializer(serializers.ModelSerializer):
     role = RoleSerializer(read_only=True)
+    # Le rôle technique du service IA n'est jamais attribuable à une personne
+    # (il se pose uniquement par `manage.py creer_compte_service_ia`).
     role_id = serializers.PrimaryKeyRelatedField(
         source="role",
-        queryset=Role.objects.all(),
+        queryset=Role.objects.exclude(libelle=SERVICE_IA),
         write_only=True,
         required=False,
         allow_null=True,

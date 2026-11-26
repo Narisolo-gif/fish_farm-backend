@@ -12,18 +12,21 @@ from .serializers import (
     UtilisateurSerializer,
 )
 from .permissions import PermissionMatrice, UtilisateurActif, role_actif
-from .roles import ADMINISTRATEUR
+from .roles import ADMINISTRATEUR, SERVICE_IA
 from .utils import generate_default_password
 
 class RoleViewSet(viewsets.ModelViewSet):
-    queryset = Role.objects.all()
+    # Le rôle technique du service IA n'est ni proposé, ni modifiable par l'API.
+    queryset = Role.objects.exclude(libelle=SERVICE_IA)
     serializer_class = RoleSerializer
     ressource = "roles"
     permission_classes = [PermissionMatrice]
 
 
 class UtilisateurViewSet(viewsets.ModelViewSet):
-    queryset = Utilisateur.objects.all()
+    # Le compte du service IA ne se gère pas par l'API (rôle, mot de passe,
+    # suppression) : seulement par `manage.py creer_compte_service_ia`.
+    queryset = Utilisateur.objects.exclude(role__libelle=SERVICE_IA)
     serializer_class = UtilisateurSerializer
     ressource = "utilisateurs"
     permission_classes = [PermissionMatrice]

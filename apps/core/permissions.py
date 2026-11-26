@@ -6,6 +6,7 @@ from .roles import (
     DIRECTEUR,
     GESTIONNAIRE,
     PILOTAGE,
+    SERVICE_IA,
     TERRAIN,
     TOUS,
 )
@@ -110,7 +111,8 @@ MATRICE = {
     "lots_grossissement": {
         **LECTURE,
         "suivi": TOUS,
-        "contexte_ia": TOUS,  # service IA ; compte de service en lecture seule : tâche 3.1
+        # Seule action ouverte au compte du service IA (agrégats, lecture seule).
+        "contexte_ia": TOUS | {SERVICE_IA},
         "origine": TOUS,
         "apercu_cloture": TOUS,
         "historique_clotures": TOUS,

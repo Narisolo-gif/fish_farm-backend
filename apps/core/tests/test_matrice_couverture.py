@@ -15,6 +15,7 @@ from apps.core.permissions import MATRICE, PermissionMatrice
 User = get_user_model()
 
 A, D, G, E = "Administrateur", "Directeur", "Gestionnaire", "Employé"
+S = "Service IA"  # rôle technique : uniquement contexte_ia
 TOUS = {A, D, G, E}
 PILOTAGE = {A, D}
 TERRAIN = {A, D, E}
@@ -49,7 +50,7 @@ ATTENDU = {
     },
     "sorties_stock": {**LECTURE, "annuler": PILOTAGE},
     "lots_grossissement": {
-        **LECTURE, "suivi": TOUS, "contexte_ia": TOUS, "origine": TOUS, "apercu_cloture": TOUS, "historique_clotures": TOUS,
+        **LECTURE, "suivi": TOUS, "contexte_ia": TOUS | {S}, "origine": TOUS, "apercu_cloture": TOUS, "historique_clotures": TOUS,
         "apercu_sortie": PILOTAGE, "create": PILOTAGE, "partial_update": PILOTAGE,
         "cloturer": PILOTAGE, "evacuer": PILOTAGE,
     },
@@ -110,7 +111,7 @@ class CouvertureMatriceTests(TestCase):
     def test_chaque_role_sur_chaque_action(self):
         factory = APIRequestFactory()
         utilisateurs = {}
-        for i, libelle in enumerate((A, D, G, E)):
+        for i, libelle in enumerate((A, D, G, E, S)):
             role = Role.objects.get_or_create(libelle=libelle)[0]
             utilisateurs[libelle] = User.objects.create_user(username=f"couv-{i}", password="x", role=role)
             utilisateurs[f"inactif-{libelle}"] = User.objects.create_user(
@@ -119,7 +120,7 @@ class CouvertureMatriceTests(TestCase):
         for ressource, actions in ATTENDU.items():
             for action, roles in actions.items():
                 vue = type("VueFactice", (), {"ressource": ressource, "action": action})()
-                for libelle in (A, D, G, E):
+                for libelle in (A, D, G, E, S):
                     with self.subTest(ressource=ressource, action=action, role=libelle):
                         requete = factory.get("/")
                         requete.user = utilisateurs[libelle]
