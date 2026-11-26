@@ -92,7 +92,46 @@
     "fin_cycle_possible": false,
     "date_premiere_pesee_au_seuil": null
   },
-  "alertes": [],
+  "alertes": [
+    {
+      "code": "AMMONIAC_ELEVE",
+      "niveau": "attention",
+      "message": "Ammoniac (azote ammoniacal total) mesuré à 0,02 mg/L le 2026-03-09 à 08:00, seuil d'attention : > 0 mg/L.",
+      "seuil": {
+        "valeur": 0.0,
+        "unite": "mg/L",
+        "statut": "PROVISOIRE",
+        "source": "Exploitation (règle « avoisiner 0 ») ; Kubitza 2026 (GSA) ; MSD Vet Manual ; FAO AC175E"
+      },
+      "valeurs": {
+        "valeur_mg_l": 0.02,
+        "date_heure_mesure": "2026-03-09T08:00:00+03:00",
+        "moment": "AUTRE",
+        "age_heures": 40.0,
+        "groupe_especes": "CARPE",
+        "stade": "GROSSISSEMENT"
+      }
+    },
+    {
+      "code": "NITRITE_ELEVE",
+      "niveau": "attention",
+      "message": "Nitrite mesuré à 0,05 mg/L le 2026-03-09 à 08:00, seuil d'attention : > 0 mg/L.",
+      "seuil": {
+        "valeur": 0.0,
+        "unite": "mg/L",
+        "statut": "PROVISOIRE",
+        "source": "Exploitation (règle « avoisiner 0 ») ; FAO AC175E (Wickins 1982) ; UF/IFAS ; Kubitza 2026 (GSA)"
+      },
+      "valeurs": {
+        "valeur_mg_l": 0.05,
+        "date_heure_mesure": "2026-03-09T08:00:00+03:00",
+        "moment": "AUTRE",
+        "age_heures": 40.0,
+        "groupe_especes": "CARPE",
+        "stade": "GROSSISSEMENT"
+      }
+    }
+  ],
   "parametres_environnementaux": {
     "date_heure_prelevement": "2026-03-09T08:00:00+03:00",
     "temperature_eau": 27.5,

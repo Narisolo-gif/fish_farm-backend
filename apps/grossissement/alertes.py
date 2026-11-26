@@ -121,6 +121,36 @@ TEMPERATURE_BASSE = DefinitionAlerte(
     valeurs=("valeur_c", *VALEURS_MESURE, "a_confirmer"),
 )
 
+# Composés azotés : dernière mesure comparée au seuil, quelle que soit l'heure.
+# L'ammoniac saisi est l'azote ammoniacal total (bandelette) : sans correction
+# par le pH et la température, ses seuils couvrent le cas le plus défavorable.
+AMMONIAC_ELEVE = DefinitionAlerte(
+    code="AMMONIAC_ELEVE",
+    niveaux=(ATTENTION, CRITIQUE),
+    libelle="Ammoniac (azote ammoniacal total) élevé",
+    regle="Dernière mesure au-dessus du seuil (SeuilAlerte AMMONIAC).",
+    unite_seuil="mg/L",
+    valeurs=("valeur_mg_l", *VALEURS_MESURE),
+)
+
+NITRITE_ELEVE = DefinitionAlerte(
+    code="NITRITE_ELEVE",
+    niveaux=(ATTENTION, CRITIQUE),
+    libelle="Nitrite élevé",
+    regle="Dernière mesure au-dessus du seuil (SeuilAlerte NITRITE).",
+    unite_seuil="mg/L",
+    valeurs=("valeur_mg_l", *VALEURS_MESURE),
+)
+
+NITRATE_ELEVE = DefinitionAlerte(
+    code="NITRATE_ELEVE",
+    niveaux=(ATTENTION, CRITIQUE),
+    libelle="Nitrate élevé",
+    regle="Dernière mesure au-dessus du seuil (SeuilAlerte NITRATE).",
+    unite_seuil="mg/L",
+    valeurs=("valeur_mg_l", *VALEURS_MESURE),
+)
+
 MORTALITE_ELEVEE = DefinitionAlerte(
     code="MORTALITE_ELEVEE",
     niveaux=(ATTENTION, CRITIQUE),
@@ -158,6 +188,9 @@ CATALOGUE = {
         OXYGENE_BAS,
         TEMPERATURE_ELEVEE,
         TEMPERATURE_BASSE,
+        AMMONIAC_ELEVE,
+        NITRITE_ELEVE,
+        NITRATE_ELEVE,
         MORTALITE_ELEVEE,
     )
 }

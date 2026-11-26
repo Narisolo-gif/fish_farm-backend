@@ -18,10 +18,12 @@ from apps.monitoring.seuils import groupe_especes
 
 from .alertes import trier_par_gravite
 from .calculs import (
+    REGLES_AZOTE,
     REGLES_MORTALITE,
     MesureEau,
     alerte_mortalite,
     alerte_oxygene,
+    alertes_azote,
     alertes_suivi,
     alertes_temperature,
     constats_mortalite,
@@ -73,6 +75,9 @@ def mesures_eau(lot, date_reference):
             date_heure=timezone.localtime(mesure.date_heure_prelevement),
             oxygene=mesure.oxygene,
             temperature_eau=mesure.temperature_eau,
+            ammoniac=mesure.ammoniac,
+            nitrite=mesure.nitrite,
+            nitrate=mesure.nitrate,
         )
         for mesure in sorted(retenues, key=lambda m: (m.date_heure_prelevement, m.pk))
     ]
@@ -147,6 +152,11 @@ def alertes_du_lot(lot, date_reference, *, actif, prochaine_pesee, seuil, seuil_
         mesures,
         seuils_applicables("TEMPERATURE_HAUTE", groupe, STADE),
         seuils_applicables("TEMPERATURE_BASSE", groupe, STADE),
+        **contexte,
+    )
+    alertes += alertes_azote(
+        mesures,
+        {regle: seuils_applicables(regle, groupe, STADE) for regle in REGLES_AZOTE},
         **contexte,
     )
     # Mortalité : propre au lot, donc seuils de son espèce (pas du bassin).

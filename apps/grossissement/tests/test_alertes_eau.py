@@ -15,6 +15,7 @@ from apps.grossissement.calculs import (
     MesureEau,
     age_heures,
     alerte_oxygene,
+    alertes_azote,
     alertes_temperature,
     moment_mesure,
 )
@@ -176,3 +177,71 @@ class TemperatureTests(unittest.TestCase):
     def test_temperature_normale_ou_sans_mesure(self):
         self.assertEqual(_temperature(_mesure(26, 15, temperature="27")), [])
         self.assertEqual(_temperature(), [])
+
+
+AZOTE = {
+    "AMMONIAC": _seuils("AMMONIAC", {"attention": ("GT", "0"), "critique": ("GT", "0.25")}),
+    "NITRITE": _seuils("NITRITE", {"attention": ("GT", "0"), "critique": ("GT", "0.25")}),
+    "NITRATE": _seuils("NITRATE", {"attention": ("GE", "20"), "critique": ("GE", "100")}),
+}
+
+
+def _azote(*mesures, seuils=AZOTE):
+    return alertes_azote(list(mesures), seuils, **CONTEXTE)
+
+
+def _eau(jour, heure, ammoniac="0", nitrite="0", nitrate="0"):
+    return MesureEau(
+        _quand(jour, heure), D("6"), D("27"),
+        ammoniac=None if ammoniac is None else D(ammoniac),
+        nitrite=None if nitrite is None else D(nitrite),
+        nitrate=None if nitrate is None else D(nitrate),
+    )
+
+
+class AzoteTests(unittest.TestCase):
+    def test_zero_aucune_alerte(self):
+        self.assertEqual(_azote(_eau(26, 6)), [])
+        self.assertEqual(_azote(), [])
+
+    def test_ammoniac_et_nitrite_bornes(self):
+        cas = (("0.01", "attention"), ("0.25", "attention"), ("0.26", "critique"), ("1", "critique"))
+        for valeur, niveau in cas:
+            with self.subTest(valeur=valeur):
+                (ammoniac,) = _azote(_eau(26, 6, ammoniac=valeur))
+                self.assertEqual((ammoniac["code"], ammoniac["niveau"]), ("AMMONIAC_ELEVE", niveau))
+                (nitrite,) = _azote(_eau(26, 6, nitrite=valeur))
+                self.assertEqual((nitrite["code"], nitrite["niveau"]), ("NITRITE_ELEVE", niveau))
+
+    def test_nitrate_bornes(self):
+        self.assertEqual(_azote(_eau(26, 6, nitrate="19.99")), [])
+        self.assertEqual(_azote(_eau(26, 6, nitrate="20"))[0]["niveau"], "attention")
+        self.assertEqual(_azote(_eau(26, 6, nitrate="100"))[0]["niveau"], "critique")
+
+    def test_format_et_message(self):
+        (alerte,) = _azote(_eau(26, 6, nitrite="0.5"))
+        self.assertEqual(set(alerte), CLES_ALERTE)
+        self.assertEqual(tuple(alerte["valeurs"]), CATALOGUE["NITRITE_ELEVE"].valeurs)
+        self.assertEqual(alerte["valeurs"]["valeur_mg_l"], D("0.5"))
+        self.assertEqual(alerte["valeurs"]["moment"], "AUBE")
+        self.assertEqual(alerte["valeurs"]["age_heures"], D("2.0"))
+        self.assertEqual(
+            alerte["seuil"],
+            {"valeur": D("0.25"), "unite": "mg/L", "statut": "PROVISOIRE", "source": "Source NITRITE"},
+        )
+        self.assertEqual(
+            alerte["message"],
+            "Nitrite mesuré à 0,5 mg/L à l'aube le 2026-11-26 à 06:00, seuil critique : > 0,25 mg/L.",
+        )
+
+    def test_une_alerte_par_compose_sur_la_derniere_mesure(self):
+        alertes = _azote(_eau(25, 8, nitrate="150"), _eau(26, 6, ammoniac="0.1", nitrite="0.3"))
+        self.assertEqual(
+            [(a["code"], a["niveau"]) for a in alertes],
+            [("AMMONIAC_ELEVE", "attention"), ("NITRITE_ELEVE", "critique")],
+        )
+
+    def test_valeur_absente_ou_seuil_absent_non_juges(self):
+        self.assertEqual(_azote(_eau(26, 6, ammoniac=None, nitrite="0.1"), seuils={}), [])
+        (alerte,) = _azote(_eau(26, 6, ammoniac=None, nitrite="0.1"))
+        self.assertEqual(alerte["code"], "NITRITE_ELEVE")

@@ -69,7 +69,8 @@ class SeuilsProvisoiresTests(TestCase):
         return {niveau: (s.comparaison, s.valeur) for niveau, s in seuils.items()}
 
     def test_toutes_provisoires_et_sourcees(self):
-        self.assertEqual(SeuilAlerte.objects.count(), 52)
+        # 52 (migration 0002) + 36 composés azotés (migration 0004).
+        self.assertEqual(SeuilAlerte.objects.count(), 88)
         self.assertFalse(SeuilAlerte.objects.exclude(statut="PROVISOIRE").exists())
         self.assertFalse(SeuilAlerte.objects.filter(source="").exists())
 
@@ -109,6 +110,27 @@ class SeuilsProvisoiresTests(TestCase):
         self.assertEqual((glissante["critique"].valeur, glissante["critique"].fenetre_jours), (D("2.5"), 5))
         transfert = seuils_applicables("MORTALITE_APRES_TRANSFERT", "MIXTE", "GROSSISSEMENT")
         self.assertEqual((transfert["attention"].valeur, transfert["attention"].fenetre_jours), (D("3"), 7))
+
+    def test_composes_azotes(self):
+        # Règle de l'exploitation : avoisiner 0 ; > 0 attention, > 0,25 mg/L critique.
+        for regle in ("AMMONIAC", "NITRITE"):
+            for groupe in ("TILAPIA", "CARPE", "MIXTE"):
+                for stade in ("ALEVINAGE", "GROSSISSEMENT", "GENITEURS"):
+                    with self.subTest(regle=regle, groupe=groupe, stade=stade):
+                        self.assertEqual(
+                            self._valeurs(regle, groupe, stade),
+                            {"attention": ("GT", D("0")), "critique": ("GT", D("0.25"))},
+                        )
+        # Nitrate : seuils des sources (peu toxique).
+        self.assertEqual(
+            self._valeurs("NITRATE", "MIXTE"),
+            {"attention": ("GE", D("20")), "critique": ("GE", D("100"))},
+        )
+        ligne = SeuilAlerte.objects.get(
+            regle="NITRATE", groupe_especes="CARPE", stade="GROSSISSEMENT", niveau="critique"
+        )
+        self.assertEqual(ligne.unite, "mg/L")
+        ligne.full_clean()  # cohérent pour l'admin (comparaison, ordre des niveaux)
 
     def test_aucun_seuil_defini(self):
         self.assertEqual(seuils_applicables("MORTALITE_JOUR", "TILAPIA", "ALEVINAGE"), {})

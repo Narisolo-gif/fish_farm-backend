@@ -32,6 +32,9 @@ UNITES = {
     "MORTALITE_GLISSANTE": "%",
     "MORTALITE_CYCLE": "%",
     "MORTALITE_APRES_TRANSFERT": "%",
+    "AMMONIAC": "mg/L",
+    "NITRITE": "mg/L",
+    "NITRATE": "mg/L",
 }
 # Règles « minimum » (alerte quand la mesure descend sous le seuil).
 REGLES_MINIMUM = {"OXYGENE", "TEMPERATURE_BASSE"}

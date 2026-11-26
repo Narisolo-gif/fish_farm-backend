@@ -247,7 +247,29 @@ class SuiviLotTests(OutilsLotGrossissement, TestCase):
             "fin_cycle_possible": False,
             "date_premiere_pesee_au_seuil": None,
         })
-        self.assertEqual(data["alertes"], [])
+        # Eau « normale » du scénario : traces d'ammoniac (0,02) et de nitrite
+        # (0,05) au-dessus de 0 → attention ; nitrate 1,2 < 20 → rien.
+        self.assertEqual(
+            [(a["code"], a["niveau"]) for a in data["alertes"]],
+            [("AMMONIAC_ELEVE", "attention"), ("NITRITE_ELEVE", "attention")],
+        )
+        nitrite = data["alertes"][1]
+        self.assertEqual(
+            nitrite["message"],
+            "Nitrite mesuré à 0,05 mg/L le 2026-03-09 à 08:00, seuil d'attention : > 0 mg/L.",
+        )
+        self.assertEqual(
+            (nitrite["seuil"]["valeur"], nitrite["seuil"]["unite"], nitrite["seuil"]["statut"]),
+            (0.0, "mg/L", "PROVISOIRE"),
+        )
+        self.assertEqual(nitrite["valeurs"], {
+            "valeur_mg_l": 0.05,
+            "date_heure_mesure": "2026-03-09T08:00:00+03:00",
+            "moment": "AUTRE",
+            "age_heures": 40.0,
+            "groupe_especes": "CARPE",
+            "stade": "GROSSISSEMENT",
+        })
         self.assertEqual(data["parametres_environnementaux"], {
             "date_heure_prelevement": "2026-03-09T08:00:00+03:00",
             "temperature_eau": 27.5,
@@ -361,11 +383,19 @@ class SuiviLotTests(OutilsLotGrossissement, TestCase):
     def test_alertes_de_l_eau_dans_le_suivi(self):
         # Lot S1 : carpe seule dans le bassin → seuils de la carpe.
         self._scenario_s1()
-        self._environnement(date(2026, 3, 9), heure=5, oxygene="1.50", temperature_eau="31.00")
+        self._environnement(
+            date(2026, 3, 9), heure=5, oxygene="1.50", temperature_eau="31.00",
+            ammoniac="0.50", nitrite="0.00", nitrate="120.00",
+        )
         data = self._ok(date(2026, 3, 10))
         self.assertEqual(
             [(a["code"], a["niveau"]) for a in data["alertes"]],
-            [("OXYGENE_BAS", "critique"), ("TEMPERATURE_ELEVEE", "attention")],
+            [
+                ("OXYGENE_BAS", "critique"),
+                ("AMMONIAC_ELEVE", "critique"),
+                ("NITRATE_ELEVE", "critique"),
+                ("TEMPERATURE_ELEVEE", "attention"),
+            ],
         )
         oxygene = data["alertes"][0]
         self.assertEqual(oxygene["seuil"]["valeur"], 2.0)

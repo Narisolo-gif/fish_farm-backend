@@ -25,6 +25,9 @@ class SeuilAlerte(models.Model):
         MORTALITE_APRES_TRANSFERT = (
             "MORTALITE_APRES_TRANSFERT", "Mortalité après la mise en place"
         )
+        AMMONIAC = "AMMONIAC", "Ammoniac (azote ammoniacal total) élevé"
+        NITRITE = "NITRITE", "Nitrite élevé"
+        NITRATE = "NITRATE", "Nitrate élevé"
 
     class GroupeEspeces(models.TextChoices):
         TILAPIA = regles_seuils.TILAPIA, "Tilapia (générique)"

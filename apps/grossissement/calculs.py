@@ -305,6 +305,9 @@ class MesureEau:
     date_heure: datetime
     oxygene: Decimal
     temperature_eau: Decimal
+    ammoniac: Optional[Decimal] = None
+    nitrite: Optional[Decimal] = None
+    nitrate: Optional[Decimal] = None
 
 
 def moment_mesure(date_heure):
@@ -453,6 +456,49 @@ def alertes_temperature(mesures, seuils_haut, seuils_bas, *, instant_reference, 
         seuil=seuil.pour_alerte(),
         valeurs={"valeur_c": derniere.temperature_eau, **valeurs_mesure, "a_confirmer": False},
     )]
+
+
+# Composés azotés : (code d'alerte, champ de MesureEau, libellé du message),
+# indexés par la règle de SeuilAlerte. Valeurs saisies en mg/L (= ppm).
+REGLES_AZOTE = {
+    "AMMONIAC": ("AMMONIAC_ELEVE", "ammoniac", "Ammoniac (azote ammoniacal total)"),
+    "NITRITE": ("NITRITE_ELEVE", "nitrite", "Nitrite"),
+    "NITRATE": ("NITRATE_ELEVE", "nitrate", "Nitrate"),
+}
+
+
+def alertes_azote(mesures, seuils_par_regle, *, instant_reference, groupe, stade):
+    """Alertes AMMONIAC_ELEVE, NITRITE_ELEVE et NITRATE_ELEVE sur la dernière mesure.
+
+    `seuils_par_regle` : {"AMMONIAC": {niveau: Seuil}, ...}. Jugé à toute
+    heure ; une valeur absente n'est pas jugée (jamais lue comme zéro).
+    """
+    if not mesures:
+        return []
+    derniere = mesures[-1]
+    alertes = []
+    for regle, (code, champ, libelle) in REGLES_AZOTE.items():
+        valeur = getattr(derniere, champ)
+        if valeur is None:
+            continue
+        niveau, seuil = niveau_atteint(valeur, seuils_par_regle.get(regle, {}))
+        if niveau is None:
+            continue
+        alertes.append(construire_alerte(
+            code,
+            niveau=niveau,
+            message=(
+                f"{libelle} mesuré à {_nombre_fr(valeur)} mg/L {_quand(derniere)}, "
+                f"seuil {LIBELLES_SEUIL[seuil.niveau]} : {seuil.symbole} "
+                f"{_nombre_fr(seuil.valeur)} mg/L."
+            ),
+            seuil=seuil.pour_alerte(),
+            valeurs={
+                "valeur_mg_l": valeur,
+                **_valeurs_mesure(derniere, instant_reference, groupe, stade),
+            },
+        ))
+    return alertes
 
 
 # --- Alertes de mortalité --------------------------------------------------------
