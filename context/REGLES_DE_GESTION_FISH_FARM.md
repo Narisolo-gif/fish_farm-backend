@@ -132,14 +132,24 @@ Détail : `CONTEXTE_INDICATEURS_GROSSISSEMENT.md` et `CONTEXTE_CLOTURE_LOT.md`.
 | `OXYGENE_BAS` | attention, critique | dernière mesure du bassin < seuil (règles d'heure ci-dessous) | `SeuilAlerte` `OXYGENE`, en `mg/L` | `valeur_mg_l`, `date_heure_mesure`, `moment`, `age_heures`, `groupe_especes`, `stade`, `niveau_releve` |
 | `TEMPERATURE_ELEVEE` | attention, critique | dernière mesure ≥ ou > seuil ; critique à confirmer | `SeuilAlerte` `TEMPERATURE_HAUTE`, en `°C` | `valeur_c`, `date_heure_mesure`, `moment`, `age_heures`, `groupe_especes`, `stade`, `a_confirmer` |
 | `TEMPERATURE_BASSE` | attention, critique | dernière mesure < seuil, à toute heure | `SeuilAlerte` `TEMPERATURE_BASSE`, en `°C` | mêmes valeurs (`a_confirmer` toujours `false`) |
+| `MORTALITE_ELEVEE` | attention, critique | taux de mortalité ≥ seuil, selon quatre règles (ci-dessous) ; une seule alerte, la plus grave | `SeuilAlerte` `MORTALITE_*`, en `%` | `regle`, `morts`, `taux_pct`, `date_debut`, `date_fin`, `fenetre_jours`, `jours_avec_saisie`, `denominateur` `{valeur, type}`, `nombre_minimal_morts` |
 
 - **Qualité de l'eau** (`calculs.alerte_oxygene`, `calculs.alertes_temperature`, données lues par `alertes_lot.py`) : mesures du bassin du lot prises **depuis sa mise en place** et au plus tard à la date de référence ; stade `GROSSISSEMENT` ; groupe `MIXTE` si le registre montre les deux espèces dans le bassin. Moments en heure locale : `AUBE` de 04:00 à 07:00 incluses, `APRES_MIDI` de 12:00 à 18:00 exclue, `AUTRE` sinon (comparé directement). `age_heures` : âge de la mesure à la fin du jour de référence (ou maintenant).
   - Oxygène : une mesure de l'après-midi sous le seuil d'attention passe en critique (`niveau_releve`, le seuil indiqué reste celui franchi) ; si la dernière mesure est d'un autre moment, la dernière mesure de l'aube du même jour est aussi jugée et la plus grave l'emporte (une mesure normale l'après-midi n'efface pas une alerte de l'aube).
   - Chaleur : le niveau critique exige une confirmation (mesure précédente aussi au-dessus du seuil critique, ou mesure prise avant 12:00) ; sinon alerte « attention » avec `a_confirmer = true`. Froid : jugé à toute heure.
   - Pas de limite d'âge de la mesure (l'alerte `MESURE_MANQUANTE` n'est pas encore implémentée ; l'âge est fourni).
+- **Mortalité** (`calculs.constats_mortalite`, `calculs.alerte_mortalite`, données lues par `alertes_lot.donnees_mortalite`) : morts = mouvements `MORTALITE` **non annulés** du compartiment bassin + espèce du lot, depuis la date de mise en place ; les `PERTE` ne sont pas des morts mais diminuent l'effectif. Seuils de l'espèce du lot, stade `GROSSISSEMENT`.
+  - `JOURNALIERE` : morts du jour J / effectif au début de J (fin de J−1 ; effectif initial le jour de la mise en place), avec `nombre_minimal` de morts (5 pour « attention »). Seuils PROVISOIRES 0,2 % / 1 %.
+  - `GLISSANTE` : morts de J−4 à J / effectif au début de la fenêtre (coupée à la mise en place). 1 % / 2,5 %.
+  - `CYCLE` : morts depuis la mise en place / effectif initial. 10 % / 20 % (tilapia monosexe ou sexe inconnu ; le cas « sexes mélangés », 20 % / 30 %, n'est pas géré : aucune donnée sur le sexe).
+  - `APRES_TRANSFERT` : morts du jour de mise en place et des 7 jours suivants / poissons transférés (effectif initial). 3 % / 10 % ; visible pendant cette fenêtre.
+  - **Persistance** (`persistance_jours` = 7, règles `JOURNALIERE` et `GLISSANTE`) : l'alerte reste affichée tant qu'un des 7 derniers jours (ou une fenêtre finissant dans ces 7 jours) franchit le seuil ; elle disparaît après 7 jours de suite sous le seuil (document exploitant, règle MPO).
+  - Plusieurs règles franchies : une seule alerte, au niveau le plus grave ; à égalité, `JOURNALIERE`, `GLISSANTE`, `CYCLE`, `APRES_TRANSFERT`.
+  - **Un jour sans saisie n'est jamais « zéro mort »** : il n'est pas jugé (règle journalière) ; `jours_avec_saisie` indique combien de jours de la période ont une saisie.
+  - Non implémentées : « hausse brutale » (comparaison à la moyenne des 7 jours précédents, inconnue quand des jours ne sont pas saisis), règles d'alevinage et de géniteurs.
 
 - Calculées à la volée, jamais stockées, seulement pour un lot `ACTIF`. Le service IA les explique sans les recalculer.
-- Plus tard, seuils paramétrables : mortalité anormale, écart d'effectif entre deux étapes.
+- Plus tard : alerte `MESURE_MANQUANTE` (oxygène de l'aube non saisi, mesure trop ancienne, mortalité du jour non saisie), écart d'effectif entre deux étapes, alertes des stades alevinage et géniteurs.
 
 ## 11. Décisions : ne pas implémenter sans nouvelle demande
 
@@ -150,6 +160,7 @@ Détail : `CONTEXTE_INDICATEURS_GROSSISSEMENT.md` et `CONTEXTE_CLOTURE_LOT.md`.
 ## 12. Points ouverts
 
 - Seuil de vente de la carpe (300 g).
+- Seuils d'alerte d'oxygène, de température et de mortalité : **PROVISOIRES**, en attente du retour de l'exploitant (heure et profondeur des mesures, aérateurs, étangs mixtes, tilapias monosexes ou non).
 - Biais de l'ICA calculé sur les poissons vivants seulement : accepté ou non.
 - Âge maximal de la dernière pesée pour clôturer un lot de grossissement.
 - Unités des paramètres environnementaux (°C, mg/L…), non enregistrées en base. (Droits tranchés : les trois rôles lisent, saisissent et modifient ; seul l'Administrateur supprime une mesure.)

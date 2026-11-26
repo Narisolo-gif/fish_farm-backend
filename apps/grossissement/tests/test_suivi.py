@@ -23,7 +23,7 @@ from rest_framework.test import APIClient
 
 from apps.core.models import Role
 from apps.effectifs.models import MouvementEffectif
-from apps.effectifs.services import enregistrer_mouvement
+from apps.effectifs.services import annuler_mouvement, enregistrer_mouvement
 from apps.environnement.models import ParametreEnvironnemental
 from apps.grossissement.calculs import SEUIL_TOLERANCE_RETARD, SEUIL_VENTE
 from apps.grossissement.models import LotGrossissement
@@ -379,6 +379,56 @@ class SuiviLotTests(OutilsLotGrossissement, TestCase):
         self.assertEqual(oxygene["valeurs"]["groupe_especes"], "CARPE")
         # Vu à une date antérieure à la mesure : pas d'alerte.
         self.assertEqual(self._ok(date(2026, 3, 8))["alertes"], [])
+
+    def test_alerte_de_mortalite_dans_le_suivi(self):
+        # Lot de 1 000 : 20 morts le 2026-01-20 = 2 % → critique (jour ≥ 1 %).
+        self._mortalite(20, date(2026, 1, 20))
+        (alerte,) = self._ok(date(2026, 1, 22))["alertes"]
+        self.assertEqual((alerte["code"], alerte["niveau"]), ("MORTALITE_ELEVEE", "critique"))
+        self.assertEqual(alerte["valeurs"]["regle"], "JOURNALIERE")
+        self.assertEqual(alerte["valeurs"]["morts"], 20)
+        self.assertEqual(alerte["valeurs"]["taux_pct"], 2.0)
+        self.assertEqual(alerte["valeurs"]["date_fin"], "2026-01-20")
+        self.assertEqual(
+            alerte["valeurs"]["denominateur"], {"valeur": 1000, "type": "effectif_debut_jour"}
+        )
+        self.assertEqual(
+            (alerte["seuil"]["valeur"], alerte["seuil"]["unite"], alerte["seuil"]["statut"]),
+            (1.0, "%", "PROVISOIRE"),
+        )
+        # Persistance de 7 jours : le jour critique reste visible jusqu'au 26.
+        self.assertEqual(self._ok(date(2026, 1, 26))["alertes"][0]["niveau"], "critique")
+        # Ensuite, la fenêtre de 5 jours (20 au 24 : 2 % ≥ 1 %) reste en attention
+        # jusqu'à 7 jours de suite sous le seuil.
+        (alerte,) = self._ok(date(2026, 1, 30))["alertes"]
+        self.assertEqual((alerte["niveau"], alerte["valeurs"]["regle"]), ("attention", "GLISSANTE"))
+        self.assertEqual(self._ok(date(2026, 1, 31))["alertes"], [])
+
+    def test_pertes_et_mortalites_annulees_ne_comptent_pas_comme_morts(self):
+        commun = {
+            "bassin": self.bassin_destination,
+            "espece": Lot.Espece.CARPE,
+            "quantite": 40,
+            "saisi_par": self.user,
+        }
+        enregistrer_mouvement(
+            type_mouvement=MouvementEffectif.TypeMouvement.PERTE,
+            date_evenement=date(2026, 1, 10),
+            **commun,
+        )
+        erreur = enregistrer_mouvement(
+            type_mouvement=MouvementEffectif.TypeMouvement.MORTALITE,
+            date_evenement=date(2026, 1, 12),
+            **commun,
+        )
+        annuler_mouvement(erreur.pk, motif_annulation="Erreur de saisie", saisi_par=self.user)
+        self.assertEqual(self._ok(date(2026, 1, 13))["alertes"], [])
+        # La perte réduit quand même l'effectif : 6 morts sur 960 vivants = 0,63 %.
+        self._mortalite(6, date(2026, 1, 14))
+        (alerte,) = self._ok(date(2026, 1, 14))["alertes"]
+        self.assertEqual((alerte["niveau"], alerte["valeurs"]["regle"]), ("attention", "JOURNALIERE"))
+        self.assertEqual(alerte["valeurs"]["denominateur"]["valeur"], 960)
+        self.assertEqual(alerte["valeurs"]["nombre_minimal_morts"], 5)
 
     def test_mesure_anterieure_a_la_mise_en_place_ignoree(self):
         self._environnement(ENTREE - timedelta(days=3), heure=5, oxygene="0.50")

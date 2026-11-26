@@ -455,6 +455,209 @@ def alertes_temperature(mesures, seuils_haut, seuils_bas, *, instant_reference, 
     )]
 
 
+# --- Alertes de mortalité --------------------------------------------------------
+#
+# Dénominateurs (rapport « Seuils alerte ferme piscicole Anosy ») :
+# - JOURNALIERE : morts du jour J / effectif au début du jour J ;
+# - GLISSANTE : morts des jours J−N+1 à J / effectif au début du jour J−N+1 ;
+# - CYCLE : morts depuis la mise en place / effectif initial ;
+# - APRES_TRANSFERT : morts du jour de mise en place et des N jours suivants /
+#   poissons transférés (effectif initial).
+# Seuls les jours saisis comptent : un jour sans saisie n'est jamais « zéro
+# mort », il n'est simplement pas jugé (règle journalière).
+JOURNALIERE = "JOURNALIERE"
+GLISSANTE = "GLISSANTE"
+CYCLE = "CYCLE"
+APRES_TRANSFERT = "APRES_TRANSFERT"
+# Règle de SeuilAlerte de chaque règle de mortalité, dans l'ordre de priorité
+# (à niveau égal, la première l'emporte).
+REGLES_MORTALITE = {
+    JOURNALIERE: "MORTALITE_JOUR",
+    GLISSANTE: "MORTALITE_GLISSANTE",
+    CYCLE: "MORTALITE_CYCLE",
+    APRES_TRANSFERT: "MORTALITE_APRES_TRANSFERT",
+}
+TYPES_DENOMINATEUR = {
+    JOURNALIERE: "effectif_debut_jour",
+    GLISSANTE: "effectif_debut_fenetre",
+    CYCLE: "nombre_initial",
+    APRES_TRANSFERT: "poissons_manipules",
+}
+
+
+@dataclass(frozen=True)
+class ConstatMortalite:
+    """Une règle franchie : de quoi construire l'alerte sans rien recalculer."""
+
+    regle: str
+    niveau: str
+    seuil: object
+    morts: int
+    taux: Decimal  # exact (l'arrondi n'est fait que pour l'affichage)
+    date_debut: date
+    date_fin: date
+    jours_avec_saisie: int
+    denominateur: int
+
+
+def taux_pourcentage(morts, denominateur):
+    """Morts / dénominateur × 100 (exact) ; None si le dénominateur est nul."""
+    if denominateur <= 0:
+        return None
+    return Decimal(morts) * 100 / Decimal(denominateur)
+
+
+def _jours(debut, fin):
+    jour = debut
+    while jour <= fin:
+        yield jour
+        jour += timedelta(days=1)
+
+
+def _constat(regle, seuil, morts_par_jour, debut, fin, denominateur, minimum_morts=0):
+    """ConstatMortalite si la période [debut, fin] franchit le seuil, sinon None."""
+    jours_saisis = [jour for jour in _jours(debut, fin) if jour in morts_par_jour]
+    morts = sum(morts_par_jour[jour] for jour in jours_saisis)
+    taux = taux_pourcentage(morts, denominateur)
+    if not jours_saisis or taux is None or morts < minimum_morts or not seuil.franchi(taux):
+        return None
+    return ConstatMortalite(
+        regle=regle, niveau=seuil.niveau, seuil=seuil, morts=morts, taux=taux,
+        date_debut=debut, date_fin=fin, jours_avec_saisie=len(jours_saisis),
+        denominateur=denominateur,
+    )
+
+
+def _jours_de_persistance(seuil, date_entree, date_reference):
+    """Jours jugés, du plus récent au plus ancien (le jour de référence seul par défaut)."""
+    persistance = seuil.persistance_jours or 1
+    premier = max(date_entree, date_reference - timedelta(days=persistance - 1))
+    return reversed(list(_jours(premier, date_reference)))
+
+
+def constats_mortalite(
+    *,
+    morts_par_jour,
+    effectif_fin_du_jour: Callable[[date], int],
+    effectif_initial,
+    date_entree,
+    date_reference,
+    seuils,
+):
+    """Règles de mortalité franchies à la date de référence, une par règle au plus.
+
+    `morts_par_jour` : {jour: morts saisis} depuis la mise en place (jours
+    saisis seulement). `effectif_fin_du_jour(jour)` : effectif vivant du lot
+    à la fin du jour (registre). `seuils` : {règle SeuilAlerte: {niveau: Seuil}}.
+    Pour chaque règle, on garde le niveau le plus grave ; pour la persistance,
+    le jour (ou la fenêtre) le plus récent qui franchit ce niveau.
+    """
+    if date_reference < date_entree:
+        return []
+
+    def effectif_debut(jour):
+        return effectif_initial if jour <= date_entree else effectif_fin_du_jour(jour - timedelta(days=1))
+
+    def premier_constat(regle, periodes):
+        for niveau in (CRITIQUE, ATTENTION):
+            seuil = seuils.get(REGLES_MORTALITE[regle], {}).get(niveau)
+            if seuil is None:
+                continue
+            for debut, fin, denominateur, minimum in periodes(seuil):
+                constat = _constat(regle, seuil, morts_par_jour, debut, fin, denominateur, minimum)
+                if constat is not None:
+                    return constat
+        return None
+
+    def journaliere(seuil):
+        for jour in _jours_de_persistance(seuil, date_entree, date_reference):
+            yield jour, jour, effectif_debut(jour), seuil.nombre_minimal or 0
+
+    def glissante(seuil):
+        fenetre = seuil.fenetre_jours or 1
+        for fin in _jours_de_persistance(seuil, date_entree, date_reference):
+            debut = max(date_entree, fin - timedelta(days=fenetre - 1))
+            yield debut, fin, effectif_debut(debut), seuil.nombre_minimal or 0
+
+    def cycle(seuil):
+        yield date_entree, date_reference, effectif_initial, seuil.nombre_minimal or 0
+
+    def apres_transfert(seuil):
+        fin = date_entree + timedelta(days=seuil.fenetre_jours or 0)
+        # Visible pendant la fenêtre, puis pendant la persistance éventuelle.
+        if date_reference <= fin + timedelta(days=seuil.persistance_jours or 0):
+            yield date_entree, min(fin, date_reference), effectif_initial, seuil.nombre_minimal or 0
+
+    periodes_par_regle = {
+        JOURNALIERE: journaliere,
+        GLISSANTE: glissante,
+        CYCLE: cycle,
+        APRES_TRANSFERT: apres_transfert,
+    }
+    constats = (premier_constat(regle, periodes) for regle, periodes in periodes_par_regle.items())
+    return [constat for constat in constats if constat is not None]
+
+
+def _message_mortalite(constat):
+    taux = _nombre_fr(_arrondir(constat.taux, 2))
+    seuil = (
+        f"seuil {LIBELLES_SEUIL[constat.niveau]} : {constat.seuil.symbole} "
+        f"{_nombre_fr(constat.seuil.valeur)} %"
+    )
+    periode = f"du {constat.date_debut.isoformat()} au {constat.date_fin.isoformat()}"
+    textes = {
+        JOURNALIERE: (
+            f"{constat.morts} morts le {constat.date_fin.isoformat()}, soit {taux} % de "
+            f"l'effectif au début du jour ({constat.denominateur})"
+        ),
+        GLISSANTE: (
+            f"{constat.morts} morts {periode}, soit {taux} % de l'effectif au début de "
+            f"la période ({constat.denominateur})"
+        ),
+        CYCLE: (
+            f"{constat.morts} morts depuis la mise en place le "
+            f"{constat.date_debut.isoformat()}, soit {taux} % de l'effectif initial "
+            f"({constat.denominateur})"
+        ),
+        APRES_TRANSFERT: (
+            f"{constat.morts} morts {periode} après la mise en place, soit {taux} % des "
+            f"poissons transférés ({constat.denominateur})"
+        ),
+    }
+    return f"Mortalité élevée : {textes[constat.regle]} ; {seuil}."
+
+
+def alerte_mortalite(constats):
+    """Alerte MORTALITE_ELEVEE (0 ou 1) : la règle la plus grave, puis la plus prioritaire."""
+    if not constats:
+        return []
+    ordre = list(REGLES_MORTALITE)
+    constat = min(
+        constats,
+        key=lambda c: (-GRAVITE_NIVEAU[c.niveau], ordre.index(c.regle)),
+    )
+    return [construire_alerte(
+        "MORTALITE_ELEVEE",
+        niveau=constat.niveau,
+        message=_message_mortalite(constat),
+        seuil=constat.seuil.pour_alerte(),
+        valeurs={
+            "regle": constat.regle,
+            "morts": constat.morts,
+            "taux_pct": _arrondir(constat.taux, 2),
+            "date_debut": constat.date_debut,
+            "date_fin": constat.date_fin,
+            "fenetre_jours": (constat.date_fin - constat.date_debut).days + 1,
+            "jours_avec_saisie": constat.jours_avec_saisie,
+            "denominateur": {
+                "valeur": constat.denominateur,
+                "type": TYPES_DENOMINATEUR[constat.regle],
+            },
+            "nombre_minimal_morts": constat.seuil.nombre_minimal,
+        },
+    )]
+
+
 @dataclass(frozen=True)
 class PeseeCalcul:
     id: object

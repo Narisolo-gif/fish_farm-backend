@@ -121,6 +121,35 @@ TEMPERATURE_BASSE = DefinitionAlerte(
     valeurs=("valeur_c", *VALEURS_MESURE, "a_confirmer"),
 )
 
+MORTALITE_ELEVEE = DefinitionAlerte(
+    code="MORTALITE_ELEVEE",
+    niveaux=(ATTENTION, CRITIQUE),
+    libelle="Mortalité élevée",
+    regle=(
+        "Mortalités enregistrées (non annulées) du lot, depuis sa mise en place, "
+        "rapportées à un dénominateur défini par règle : JOURNALIERE (effectif au "
+        "début du jour, avec un nombre minimal de morts), GLISSANTE (effectif au "
+        "début de la fenêtre), CYCLE (effectif initial), APRES_TRANSFERT (poissons "
+        "transférés à la mise en place). Seuils SeuilAlerte MORTALITE_*. Une "
+        "alerte JOURNALIERE ou GLISSANTE reste affichée tant qu'un des jours de "
+        "persistance a franchi le seuil. Si plusieurs règles se déclenchent, la "
+        "plus grave l'emporte (à égalité : JOURNALIERE, GLISSANTE, CYCLE, "
+        "APRES_TRANSFERT). Un jour sans saisie ne compte jamais pour zéro mort."
+    ),
+    unite_seuil="%",
+    valeurs=(
+        "regle",
+        "morts",
+        "taux_pct",
+        "date_debut",
+        "date_fin",
+        "fenetre_jours",
+        "jours_avec_saisie",
+        "denominateur",
+        "nombre_minimal_morts",
+    ),
+)
+
 CATALOGUE = {
     definition.code: definition
     for definition in (
@@ -129,6 +158,7 @@ CATALOGUE = {
         OXYGENE_BAS,
         TEMPERATURE_ELEVEE,
         TEMPERATURE_BASSE,
+        MORTALITE_ELEVEE,
     )
 }
 

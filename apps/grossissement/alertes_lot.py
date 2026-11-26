@@ -4,17 +4,28 @@ Ce module lit la base (mesures d'eau, registre des effectifs, seuils) et
 passe des valeurs simples aux fonctions pures de `calculs.py`, qui décident
 des alertes. Rien n'est écrit : les alertes sont calculées à chaque lecture.
 """
+from bisect import bisect_right
 from datetime import datetime, time, timedelta
 
+from django.db.models import ExpressionWrapper, F, IntegerField, Sum
 from django.utils import timezone
 
 from apps.effectifs.calculs import effectifs_du_bassin
+from apps.effectifs.models import MouvementEffectif
 from apps.environnement.models import ParametreEnvironnemental
 from apps.monitoring.services import seuils_applicables
 from apps.monitoring.seuils import groupe_especes
 
 from .alertes import trier_par_gravite
-from .calculs import MesureEau, alerte_oxygene, alertes_suivi, alertes_temperature
+from .calculs import (
+    REGLES_MORTALITE,
+    MesureEau,
+    alerte_mortalite,
+    alerte_oxygene,
+    alertes_suivi,
+    alertes_temperature,
+    constats_mortalite,
+)
 
 
 STADE = "GROSSISSEMENT"
@@ -67,6 +78,54 @@ def mesures_eau(lot, date_reference):
     ]
 
 
+def donnees_mortalite(lot, date_reference):
+    """Morts saisis par jour et effectif de fin de jour du lot (registre).
+
+    Compartiment du lot : son bassin et son espèce (un seul lot actif par
+    espèce et par bassin). Morts : mouvements MORTALITE non annulés depuis la
+    mise en place ; les PERTES ne comptent pas comme des morts mais diminuent
+    l'effectif, comme tous les mouvements.
+    """
+    date_entree = timezone.localtime(lot.date_mise_en_place).date()
+    mouvements = MouvementEffectif.objects.filter(
+        bassin_id=lot.bassin_id,
+        espece=lot.espece,
+        date_evenement__lte=date_reference,
+    )
+    morts_par_jour = {
+        ligne["date_evenement"]: ligne["morts"]
+        for ligne in mouvements.filter(
+            type_mouvement=MouvementEffectif.TypeMouvement.MORTALITE,
+            date_evenement__gte=date_entree,
+            annulations_associees__isnull=True,
+        )
+        .values("date_evenement")
+        .annotate(morts=Sum("quantite"))
+    }
+    jours, cumuls, cumul = [], [], 0
+    for ligne in (
+        mouvements.values("date_evenement")
+        .annotate(
+            delta=Sum(ExpressionWrapper(F("sens") * F("quantite"), output_field=IntegerField()))
+        )
+        .order_by("date_evenement")
+    ):
+        cumul += ligne["delta"]
+        jours.append(ligne["date_evenement"])
+        cumuls.append(cumul)
+
+    def effectif_fin_du_jour(jour):
+        rang = bisect_right(jours, jour)
+        return cumuls[rang - 1] if rang else 0
+
+    return {
+        "morts_par_jour": morts_par_jour,
+        "effectif_fin_du_jour": effectif_fin_du_jour,
+        "effectif_initial": lot.effectif_initial,
+        "date_entree": date_entree,
+    }
+
+
 def alertes_du_lot(lot, date_reference, *, actif, prochaine_pesee, seuil, seuil_g):
     """Toutes les alertes du suivi d'un lot, de la plus grave à la moins grave."""
     alertes = alertes_suivi(
@@ -90,4 +149,13 @@ def alertes_du_lot(lot, date_reference, *, actif, prochaine_pesee, seuil, seuil_
         seuils_applicables("TEMPERATURE_BASSE", groupe, STADE),
         **contexte,
     )
+    # Mortalité : propre au lot, donc seuils de son espèce (pas du bassin).
+    alertes += alerte_mortalite(constats_mortalite(
+        **donnees_mortalite(lot, date_reference),
+        date_reference=date_reference,
+        seuils={
+            regle: seuils_applicables(regle, lot.espece, STADE)
+            for regle in REGLES_MORTALITE.values()
+        },
+    ))
     return trier_par_gravite(alertes)
