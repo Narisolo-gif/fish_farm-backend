@@ -33,7 +33,9 @@ from apps.effectifs.tests.outils import enregistrer_mortalite_perte
 User = get_user_model()
 
 
-class MiseEnStockHapaTests(TestCase):
+class OutilsMiseEnStock:
+    """setUp et assistants partagés (bassins, hapas, lots, traitement, mise en stock)."""
+
     def setUp(self):
         self.user = User.objects.create_user(username="stocks-hapas")
         self.today = timezone.localdate()
@@ -219,6 +221,8 @@ class MiseEnStockHapaTests(TestCase):
             ),
         )
 
+
+class MiseEnStockHapaTests(OutilsMiseEnStock, TestCase):
     def test_mise_en_stock_avant_la_cloture_refusee(self):
         lot, _ = self._traitement()  # clôturé aujourd'hui
         with self.assertRaises(ValidationError) as ctx:
