@@ -1,0 +1,102 @@
+{
+  "saisie_par_periode": {
+    "methode": "POST",
+    "url": "/api/v1/provende/consommations-provende/periode/",
+    "corps": {
+      "id_bassin": "{id}",
+      "id_provende": "{id}",
+      "date_debut": "2026-11-22",
+      "date_fin": "2026-11-28",
+      "lignes": [
+        {
+          "id_hapa": "{id}",
+          "quantite_g": 700
+        },
+        {
+          "id_hapa": "{id}",
+          "quantite_g": 650
+        }
+      ],
+      "observation": "Appétit normal"
+    },
+    "reponse_201": [
+      {
+        "id": 1,
+        "id_bassin": 5,
+        "reference_bassin": "PER-TRAIT",
+        "id_hapa": 5,
+        "nom_hapa": "PER-A",
+        "id_provende": 1,
+        "reference_provende": "CONS-FEED-1",
+        "type_provende": "Traitement",
+        "date_debut": "2026-11-22",
+        "date_fin": "2026-11-28",
+        "nombre_jours": 7,
+        "date_distribution": "2026-11-28T23:59:00+03:00",
+        "quantite_kg": "0.700",
+        "quantite_g": 700,
+        "observation": "Appétit normal",
+        "statut": "VALIDE",
+        "motif_annulation": "",
+        "annulee_le": null,
+        "id_user": 1,
+        "created_at": "2026-11-29T18:14:25.932006+03:00"
+      },
+      {
+        "id": 2,
+        "id_bassin": 5,
+        "reference_bassin": "PER-TRAIT",
+        "id_hapa": 6,
+        "nom_hapa": "PER-B",
+        "id_provende": 1,
+        "reference_provende": "CONS-FEED-1",
+        "type_provende": "Traitement",
+        "date_debut": "2026-11-22",
+        "date_fin": "2026-11-28",
+        "nombre_jours": 7,
+        "date_distribution": "2026-11-28T23:59:00+03:00",
+        "quantite_kg": "0.650",
+        "quantite_g": 650,
+        "observation": "Appétit normal",
+        "statut": "VALIDE",
+        "motif_annulation": "",
+        "annulee_le": null,
+        "id_user": 1,
+        "created_at": "2026-11-29T18:14:25.934724+03:00"
+      }
+    ],
+    "reponse_400_chevauchement": {
+      "date_debut": "Une saisie de cette provende couvre déjà le hapa PER-A du 2026-11-22 au 2026-11-28 : les périodes ne peuvent pas se chevaucher."
+    }
+  },
+  "totaux_journaliers": {
+    "methode": "GET",
+    "url": "/api/v1/provende/consommations-provende/totaux-journaliers/?bassin=&hapa=&date_min=&date_max=",
+    "reponse_200": [
+      {
+        "date": "2026-11-27",
+        "total_kg": 0.1,
+        "nombre_distributions": 1,
+        "detail_par_type": [
+          {
+            "type_provende": "Traitement",
+            "total_kg": 0.1,
+            "nombre_distributions": 1
+          }
+        ]
+      },
+      {
+        "date": "2026-11-28",
+        "total_kg": 0.1,
+        "nombre_distributions": 1,
+        "detail_par_type": [
+          {
+            "type_provende": "Traitement",
+            "total_kg": 0.1,
+            "nombre_distributions": 1
+          }
+        ]
+      }
+    ]
+  }
+}

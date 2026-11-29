@@ -48,9 +48,25 @@ Les pesées récentes de G1 et G2 ne font **pas** partie de la collection : elle
 
 Les vérifications portent sur les codes HTTP, les identifiants et les champs dont le frontend a besoin (stade, statut, effectifs, calendrier, alerte, évacuation). Les valeurs exactes des indicateurs ne sont pas vérifiées.
 
+## Collection « retour 4 » (provende par période)
+
+`retour4_provende_periode.postman_collection.json` (38 requêtes) est **générée** par `generer_retour4.py`, avec les briques du flux complet, et rejouée par `apps.core.tests.test_collection_retour4`. Elle utilise les mêmes comptes et le même environnement, et peut être relancée (références uniques).
+
+| Dossier | Ce qui est vérifié |
+|---|---|
+| 01 Préparation | Provendes Traitement et Croissance ; un bassin de traitement avec deux hapas ; deux lots en traitement depuis le 2026-11-01. |
+| 02 Saisie par période | Gérante 403. Semaine du 3 au 9 (TRT-A 700 g, TRT-B 650 g, 7 jours), puis semaine du 10 au 16, qui touche la précédente. Refus 400 : chevauchement, provende Croissance en bassin de traitement, plus de 31 jours, fin dans le futur. |
+| 03 Ancienne saisie | Distribution datée du 20 novembre : période d'un jour. Une seconde le même jour avec la même provende est refusée (400). |
+| 04 Lecture | Totaux journaliers (0,1 kg par jour), jours manquants (1er et 2 novembre), cumul depuis l'ouverture du traitement (TRT-A 1,9 kg, TRT-B 1,3 kg). |
+| 05 Annulation | Employé 403 ; annulation par le Directeur ; le cumul de TRT-A passe à 1,2 kg ; la période annulée peut être ressaisie. |
+
+```powershell
+npx newman@6.1.3 run tests/postman/retour4_provende_periode.postman_collection.json -e tests/postman/pisciculture_local.postman_environment.json --env-var "base_url=http://localhost:8000"
+```
+
 ## Anciennes collections
 
-`pisciculture_e2e.postman_collection.json` (séquentielle, base vide) reste en place. `archives/grossissement_sortie_lot.postman_collection.json` est **archivée** : elle est remplacée par la collection « flux complet ». Les sections ci-dessous qui la mentionnent sont conservées pour mémoire.
+`pisciculture_e2e.postman_collection.json` (séquentielle, base vide) reste en place, mais elle est **obsolète pour la provende** depuis le retour 4 (2026-11-29). Ses étapes 04.08 à 04.10, 07.06 à 07.08 et 10.05 à 10.07 enregistrent plusieurs distributions le même jour, pour la même cible et la même provende, et attendent le refus d'une « quatrième distribution ». Ces saisies sont désormais refusées, car elles se chevauchent. Utilisez la collection « flux complet » et la collection « retour 4 ». `archives/grossissement_sortie_lot.postman_collection.json` est **archivée** : elle est remplacée par la collection « flux complet ». Les sections ci-dessous qui la mentionnent sont conservées pour mémoire.
 
 # Collection E2E (historique)
 

@@ -96,11 +96,21 @@ Documents liés (voir `context/README.md`) :
 ## 7. Journal de provende (app `provende`)
 
 - La consommation vit dans `provende.ConsommationProvende`, pas dans `effectifs`.
-- `date_distribution` : date-heure normalisée à la minute, pas dans le futur, pas antérieure à `Provende.date_creation` (date de production). Quantité en kg, ≥ 0.
-- Cible : hapa obligatoire en TRAITEMENT et en STOCKS ; bassin entier ailleurs. La cible doit contenir au moins un poisson vivant à la date.
-- Au plus **3 distributions valides par jour** et par cible, toutes provendes confondues ; doublon (même cible, même provende, même minute) refusé. Mode libre (pas de plan de ration).
+- **Saisie par période** (retour 4, 2026-11-29). Une saisie couvre une période, de `date_debut` au jour de `date_distribution` (sa fin), et enregistre la quantité **réellement donnée** sur toute la période, en grammes (stockée en kg, avec 3 décimales). Une ancienne saisie couvre un seul jour.
+  - Route : `POST consommations-provende/periode/` `{id_bassin, id_provende, date_debut, date_fin, lignes: [{id_hapa?, quantite_g}], observation?}`. Une ligne par hapa, toutes les lignes écrites dans une seule transaction.
+  - L'ancienne route `POST consommations-provende/` (`date_distribution` + `quantite_kg`) reste acceptée : c'est une période d'un jour, soumise aux mêmes règles.
+- Dates : fin ≤ aujourd'hui, début ≤ fin, au plus **31 jours**, début ≥ `Provende.date_creation`.
+- Type : la provende `TRAITEMENT` ne s'utilise qu'en bassin de traitement, et c'est la seule acceptée dans ce bassin.
+- Cible : hapa obligatoire en TRAITEMENT et en STOCKS ; bassin entier ailleurs, avec une seule ligne. La cible contient des poissons vivants au début et à la fin de la période. Pour un hapa, les **mêmes lots** doivent être présents pendant toute la période (lus dans le registre) ; sinon la saisie est refusée.
+- **Pas de chevauchement** avec une saisie valide de la même cible et de la **même provende**. Deux provendes différentes peuvent couvrir la même période. Il n'y a plus de plafond de distributions par jour, ni de ration.
+- **Répartition** (`provende/calculs.py`, `repartir_par_jour`) : la quantité d'une période est répartie à parts égales sur ses jours, au gramme près, et le reste va au dernier jour. Tous les lecteurs l'utilisent : l'ICA (`quantites_par_jour`), le contexte IA (clés inchangées), `totaux-journaliers` (sans `distributions_restantes`) et `jours-manquants` (un jour est couvert s'il appartient à une période). L'ICA cumulé est exact ; l'ICA entre deux pesées suppose une distribution régulière sur la période.
+- **Cumul** : `GET consommations-provende/cumul/?id_bassin=` donne, par hapa (ou pour le bassin), le total depuis **l'ouverture du stade du lot présent**, et la date de la dernière saisie. L'ouverture du stade est :
+  - pour un lot en traitement : l'ouverture du traitement ;
+  - pour un lot en stock : la mise en stock ;
+  - pour un lot en grossissement : la sortie vers le grossissement.
+  Une saisie qui se termine après l'ouverture compte en entier. Si plusieurs lots sont présents, `partage` vaut vrai et l'ouverture retenue est la plus ancienne.
 - Autorisée après la clôture d'un traitement.
-- En **grossissement** : saisie par bassin, jamais par lot (la répartition entre lots est calculée). Refusée si aucun lot `ACTIF` n'est en place à la date, ou si elle est datée de la période d'un lot clôturé (de sa mise en place à sa clôture) ; l'annulation d'une distribution de cette période est aussi refusée (chiffres biologiques figés).
+- En **grossissement** : saisie par bassin, jamais par lot (la répartition entre lots est calculée). Elle est refusée si aucun lot `ACTIF` n'est en place au **début** de la période, ou si la période touche celle d'un lot clôturé (de sa mise en place à sa clôture). L'annulation d'une saisie de cette période est aussi refusée (chiffres biologiques figés).
 - Correction par annulation (Administrateur, Directeur). L'Employé saisit et consulte ; la Gestionnaire consulte.
 
 ## 8. Sortie de stock
