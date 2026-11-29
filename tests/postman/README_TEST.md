@@ -50,13 +50,14 @@ Les vérifications portent sur les codes HTTP, les identifiants et les champs do
 
 ## Collection « retour 6 » (destination par hapa, sortie vente)
 
-`retour6_destination_vente.postman_collection.json` (48 requêtes) est **générée** par `generer_retour6.py`, avec les mêmes briques que le flux complet, et rejouée par `apps.core.tests.test_collection_retour6`. Elle utilise les mêmes comptes et le même environnement, crée ses propres bassins, hapas et lots (références uniques), et peut donc être relancée.
+`retour6_destination_vente.postman_collection.json` (54 requêtes) est **générée** par `generer_retour6.py`, avec les mêmes briques que le flux complet, et rejouée par `apps.core.tests.test_collection_retour6`. Elle utilise les mêmes comptes et le même environnement, crée ses propres bassins, hapas et lots (références uniques), et peut donc être relancée.
 
 | Dossier | Ce qui est vérifié |
 |---|---|
-| 02 Mise en stock | Lot M mixte (`HG` grossissement, `HV1` et `HV2` vente) → `finalite` `MIXTE`, `EN_STOCK`. Lot V 100 % vente dans `HV2` partagé → `CLOTUREE`. Refus : Gérante 403, finalité contradictoire 400, grossissement dans un hapa vente occupé 400. |
-| 03 Sortie vente | Aperçu limité au lot (HV2 : 150, et non 450). Refus : Employé 403, sans jeton 401, quantité trop grande 400, hapa grossissement 400. Vente partielle puis annulation (effectif rétabli), vente totale (hapa libéré), vente du lot V clôturé. |
-| 04 Sortie vers le grossissement | Seul `HG` part (600), lot `EN_GROSSISSEMENT`, `HV2` garde ses 150 poissons, puis vente de `HV2`, et liste filtrée `?type_sortie=VENTE`. |
+| 02 Mise en stock | Lot M mixte (`HG` grossissement, `HV1` et `HV2` vente) → `finalite` `MIXTE`, `EN_STOCK`. Lot V 100 % vente dans `HV2` partagé → reste `EN_STOCK`. Refus : Gérante 403, finalité contradictoire 400, grossissement dans un hapa vente occupé 400. |
+| 03 Sortie vente | Aperçu limité au lot (HV2 : 150, et non 450). Refus : Employé 403, sans jeton 401, quantité trop grande 400, hapa grossissement 400. Vente partielle puis annulation (effectif rétabli), vente totale (hapa libéré), vente partielle du lot V. |
+| 04 Clôture manuelle | Lot V : aperçu (180 restants, non clôturable), clôture refusée 400, vente du reste, Employé 403, clôture par le Directeur → `CLOTUREE`. |
+| 05 Sortie vers le grossissement | Seul `HG` part (600), lot `EN_GROSSISSEMENT`, `HV2` garde ses 150 poissons, puis vente de `HV2`, et liste filtrée `?type_sortie=VENTE`. |
 
 ```powershell
 npx newman@6.1.3 run tests/postman/retour6_destination_vente.postman_collection.json -e tests/postman/pisciculture_local.postman_environment.json --env-var "base_url=http://localhost:8000"

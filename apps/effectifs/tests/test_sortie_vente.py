@@ -93,9 +93,9 @@ class SortieVenteTests(OutilsLotMixte, TestCase):
         gross.refresh_from_db()
         self.assertEqual((gross.statut, gross.effectif_initial), (LotGrossissement.Statut.ACTIF, 60))
 
-    def test_vente_lot_cloture_tout_vente(self):
+    def test_vente_lot_tout_vente(self):
         lot = self._lot_en_stock("LOT-TOUT-VENTE", [(self._hapa(self.bassin_stock, "STOCK-V3"), 15, V)])
-        self.assertEqual(lot.stade, Lot.Stade.CLOTUREE)
+        self.assertEqual(lot.stade, Lot.Stade.EN_STOCK)
         hapa = lot.mise_en_stock.lignes_hapas.get().hapa
         sortie = self._vendre([(hapa, 15)], lot=lot)
         self.assertEqual(sortie.effectif_sortant, 15)

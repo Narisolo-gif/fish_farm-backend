@@ -77,7 +77,10 @@ A = Administrateur (support informatique), D = Directeur (directeur des opérati
 - `POST /` `{id_lot, id_bassin, date_mise_en_stock, justification_ecart, observation, hapas: [{id_hapa, effectif_entrant, destination: "GROSSISSEMENT" | "VENTE"}]}` (retour 6, 2026-11-29).
   - Le formulaire demande la **destination de chaque hapa** et ne demande plus la finalité. La réponse renvoie `finalite` calculée (`GROSSISSEMENT`, `VENTE` ou `MIXTE`) et `hapas[].destination`.
   - L'ancien corps `finalite` sans destination reste accepté.
-  - Si tous les hapas sont « vente », prévenir l'utilisateur que le lot sera **clôturé** dès l'enregistrement (aucun suivi biologique).
+  - Si tous les hapas sont « vente », indiquer qu'il n'y aura pas de suivi biologique. Le lot reste `EN_STOCK`.
+  - **Clôture manuelle d'un lot 100 % vente** (A, D) : bouton « Clôturer le lot » dans le détail de la mise en stock.
+    - Il est piloté par `GET /api/v1/stocks/{id}/apercu-cloture/`, qui renvoie `{cloturable, raison_refus, effectif_restant, lignes}`. Bouton désactivé, avec la raison affichée, tant que les hapas vente ne sont pas vides.
+    - La clôture elle-même : `POST /api/v1/stocks/{id}/cloturer/` → `{id_lot, reference_lot, stade: "CLOTUREE"}`.
 - `date_mise_en_stock` : ni future, ni antérieure à la date de clôture du traitement (400 sur la clé `date_mise_en_stock`) ; le formulaire prend la date de clôture comme date minimale.
 - Afficher la référence d'effectif (effectif final du traitement, ou quantité initiale du lot sans traitement) : l'effectif entrant ne la dépasse jamais ; tout écart exige `justification_ecart`.
 - Pas de modification ni de suppression depuis l'interface (section 6). Le stock est vidé par la sortie vers le grossissement (4.7), qui prend les hapas « grossissement », et par la sortie vente (ci-dessous), qui vide les hapas « vente ».
@@ -150,7 +153,7 @@ A = Administrateur (support informatique), D = Directeur (directeur des opérati
 3. `/api/v1/environnement/` exige depuis le 2026-11-17 un utilisateur connecté et actif (401 sans jeton) : les trois rôles lisent, saisissent et modifient ; seul l'Administrateur supprime une mesure (403 sinon). Envoyer le jeton sur tous ses appels.
 4. `DELETE /api/v1/stocks/{id}/` et `DELETE /api/v1/traitement/{id}/` sont des outils de test : ne pas les exposer.
 5. Une mise en stock n'est pas modifiable en pratique (refus dès qu'elle a des mouvements) : ne pas proposer de modification.
-6. Depuis le 2026-11-29 (retour 6), la destination se choisit par hapa à la mise en stock, et la sortie vente existe (4.3). Un lot 100 % vente est `CLOTUREE` dès sa mise en stock, mais ses hapas « vente » restent vendables.
+6. Depuis le 2026-11-29 (retour 6), la destination se choisit par hapa à la mise en stock, et la sortie vente existe (4.3). Un lot 100 % vente reste `EN_STOCK`. On le clôture à la main une fois ses hapas vente vides (4.3).
 7. Les routes d'authentification sont aussi exposées sous `/api/v1/auth/auth/…` (inclusion en double) : utiliser `/api/auth/…`.
 8. Jetons (depuis le 2026-11-26) : accès **30 minutes**, refresh 7 jours renouvelé à chaque usage (rotation, ancien en liste noire). Le frontend doit renouveler l'accès sur 401 puis rejouer la requête (fait par `src/lib/apiClient.ts`) ; sans activité pendant 7 jours, l'utilisateur se reconnecte.
 

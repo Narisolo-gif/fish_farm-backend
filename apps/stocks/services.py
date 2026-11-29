@@ -428,15 +428,68 @@ def creer_mise_en_stock(validated_data, utilisateur):
         )
 
     # Le changement de stade et la création sont dans la même transaction.
-    # Un lot entièrement destiné à la vente n'a plus de suivi : il est clôturé.
-    lot.stade = (
-        Lot.Stade.CLOTUREE
-        if finalite == MiseEnStock.Finalite.VENTE
-        else Lot.Stade.EN_STOCK
-    )
+    # Un lot 100 % vente reste EN_STOCK : sa clôture est manuelle (cloturer_lot_vente).
+    lot.stade = Lot.Stade.EN_STOCK
     lot.save(update_fields=["stade", "updated_at"])
 
     return mise_en_stock
+
+
+def preparer_cloture_vente(mise_en_stock):
+    """Aperçu de la clôture manuelle d'un lot 100 % vente ; rien n'est écrit.
+
+    La clôture n'est possible que si tous les poissons du lot ont quitté ses
+    hapas « vente » (vendus, ou morts saisis en mortalité).
+    """
+    from apps.effectifs.services import apercu_sortie_vente
+
+    lot = mise_en_stock.lot
+    lignes = [
+        {"id_hapa": ligne["hapa"].pk, "nom_hapa": ligne["hapa"].nom, "effectif": ligne["effectif"]}
+        for ligne in apercu_sortie_vente(lot, timezone.localdate())
+    ]
+    restant = sum(ligne["effectif"] for ligne in lignes)
+    raison = None
+    if mise_en_stock.finalite != MiseEnStock.Finalite.VENTE:
+        raison = (
+            "Seul un lot entièrement destiné à la vente se clôture ici ; un lot "
+            "avec des hapas grossissement se clôture avec son lot de grossissement."
+        )
+    elif lot.stade != Lot.Stade.EN_STOCK:
+        raison = f"Le lot est au stade {lot.get_stade_display()} : il ne peut pas être clôturé."
+    elif restant > 0:
+        raison = (
+            f"Il reste {restant} poissons dans les hapas vente : vendez-les ou "
+            "saisissez les mortalités avant de clôturer."
+        )
+    return {
+        "id_mise_en_stock": mise_en_stock.pk,
+        "id_lot": lot.pk,
+        "reference_lot": lot.reference,
+        "stade": lot.stade,
+        "finalite": mise_en_stock.finalite,
+        "lignes": lignes,
+        "effectif_restant": restant,
+        "cloturable": raison is None,
+        "raison_refus": raison,
+    }
+
+
+@transaction.atomic
+def cloturer_lot_vente(mise_en_stock_id):
+    """Clôture manuelle d'un lot 100 % vente dont les hapas vente sont vides.
+
+    Aucun mouvement : le lot passe seulement à CLOTUREE.
+    """
+    mise_en_stock = MiseEnStock.objects.select_related("lot").get(pk=mise_en_stock_id)
+    lot = Lot.objects.select_for_update().get(pk=mise_en_stock.lot_id)
+    mise_en_stock.lot = lot
+    apercu = preparer_cloture_vente(mise_en_stock)
+    if not apercu["cloturable"]:
+        raise ValidationError({"id_lot": apercu["raison_refus"]})
+    lot.stade = Lot.Stade.CLOTUREE
+    lot.save(update_fields=["stade", "updated_at"])
+    return lot
 
 
 @transaction.atomic

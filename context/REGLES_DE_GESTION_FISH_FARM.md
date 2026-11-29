@@ -82,7 +82,12 @@ Documents liés (voir `context/README.md`) :
   - Sa `finalite` est **calculée** : `GROSSISSEMENT` si tous ses hapas vont au grossissement, `VENTE` s'ils vont tous à la vente, `MIXTE` sinon.
   - Compatibilité : un corps qui ne donne que `finalite` (`GROSSISSEMENT` ou `VENTE`) applique cette destination à tous les hapas. Une finalité qui contredit les destinations est refusée (400 sur `finalite`).
   - Le mélange avec un lot déjà présent se juge hapa par hapa (section 3).
-- Stade après la mise en stock : `EN_STOCK`, ou `CLOTUREE` si le lot part **entièrement** à la vente. Les poissons « vente » ne font plus l'objet d'un suivi biologique.
+- Stade après la mise en stock : `EN_STOCK`, y compris pour un lot entièrement destiné à la vente. Les poissons « vente » ne font plus l'objet d'un suivi biologique.
+- **Clôture manuelle d'un lot 100 % vente** (décision du développeur, 2026-11-29) :
+  - `GET /api/v1/stocks/{id}/apercu-cloture/` (tous les rôles, rien n'est écrit) donne les hapas vente non vides, `effectif_restant`, `cloturable` et `raison_refus` ;
+  - `POST …/cloturer/` (Administrateur, Directeur) fait passer le lot à `CLOTUREE`, **sans mouvement** ;
+  - conditions : finalité `VENTE`, lot `EN_STOCK`, et hapas vente **vides** (tout vendu, ou morts saisis en mortalité) ;
+  - un lot `MIXTE` se clôture avec son lot de grossissement.
 - `effectif_entrant` (somme des hapas) > 0 et **jamais supérieur** à la référence : `effectif_final` du traitement, ou `quantite_initiale` du lot sans traitement. `ecart_effectif` = entrant − référence ; si non nul, `justification_ecart` obligatoire ; aucun mouvement de perte pour l'écart.
 - `date_mise_en_stock` : saisissable, pas dans le futur, et jamais antérieure à la clôture du traitement du lot.
 - Dans une transaction : `SORTIE` de chaque hapa de traitement (refusée si son effectif a bougé depuis la clôture), levée des blocages, `ENTREE` dans chaque hapa de stock, lot au stade `EN_STOCK`.

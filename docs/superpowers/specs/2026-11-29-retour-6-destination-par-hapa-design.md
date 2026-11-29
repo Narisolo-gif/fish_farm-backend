@@ -19,7 +19,7 @@ Le partage se décide **à la mise en stock, hapa par hapa**. Le lot reste **un 
 | Finalité du lot | Elle n'est plus saisie : elle est **déduite** des hapas (`GROSSISSEMENT`, `VENTE` ou `MIXTE`). |
 | Sortie vers le grossissement | Elle ne prend **que les hapas `GROSSISSEMENT`**. L'effectif initial du lot de grossissement est l'effectif vivant de ces hapas, avec l'écart justifié comme aujourd'hui. |
 | Stade du lot d'origine | Il suit la partie grossissement : `EN_STOCK`, puis `EN_GROSSISSEMENT` à la sortie, puis `CLOTUREE` à la clôture du lot de grossissement. |
-| Lot 100 % vente | `CLOTUREE` **dès la mise en stock** : pas de lot de grossissement, pas de suivi. |
+| Lot 100 % vente | Reste `EN_STOCK` : pas de lot de grossissement, pas de suivi. **Clôture manuelle** (Administrateur, Directeur) quand ses hapas vente sont vides (révision du 2026-11-29 : une clôture automatique empêchait de corriger une mise en stock erronée). |
 | Partie vente | Une nouvelle **sortie vente** enregistre les quantités vendues, hapa par hapa. Les poissons sortent du registre et le hapa se libère quand il est vide. |
 | Vente partielle | Autorisée, en plusieurs fois : une partie d'un hapa aujourd'hui, le reste plus tard (validé par l'exploitant). |
 | Prix, acheteur | Non : seulement la date, les quantités et une observation facultative (validé par l'exploitant). |
@@ -44,7 +44,9 @@ Le partage se décide **à la mise en stock, hapa par hapa**. Le lot reste **un 
    - un hapa `GROSSISSEMENT` contient le lot seul (règle actuelle, inchangée) ;
    - un hapa `VENTE` ne peut contenir que d'autres lots en destination `VENTE` (règle actuelle des lots « vente », appliquée hapa par hapa).
 3. Finalité calculée : `GROSSISSEMENT` si toutes les lignes le sont, `VENTE` si toutes les lignes le sont, `MIXTE` sinon.
-4. Stade du lot : `EN_STOCK`, ou `CLOTUREE` si la finalité est `VENTE`.
+4. Stade du lot : `EN_STOCK`, quelle que soit la finalité. Pour un lot `VENTE` :
+   - `GET stocks/{id}/apercu-cloture/` (tous les rôles) indique si la clôture est possible ;
+   - `POST stocks/{id}/cloturer/` (Administrateur, Directeur) le passe à `CLOTUREE` sans mouvement, seulement si ses hapas vente sont vides.
 5. Tout le reste est inchangé : contrôle de l'effectif de référence, justification d'écart, levée du blocage de traitement.
 
 ### Sortie vers le grossissement (`effectifs.services.calculer_lignes_sortie`)
@@ -87,7 +89,7 @@ Droits (`MATRICE`, ressource `sorties_stock`) : `vente` et `apercu_vente` vont �
 - Mise en stock :
   - destinations par hapa ;
   - finalité calculée (3 cas) ;
-  - lot 100 % vente → `CLOTUREE` ;
+  - lot 100 % vente → `EN_STOCK`, et clôture manuelle (refusée tant qu'il reste des poissons, réservée à A et D) ;
   - compatibilité avec l'ancien corps `finalite` ;
   - incohérence entre finalité et destinations → 400 ;
   - mélange interdit dans un hapa `GROSSISSEMENT` et dans un hapa `VENTE`.

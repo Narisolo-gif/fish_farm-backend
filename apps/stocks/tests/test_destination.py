@@ -11,12 +11,14 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
 from apps.core.models import Role
-from apps.core.roles import ADMINISTRATEUR
+from apps.core.roles import ADMINISTRATEUR, EMPLOYE
 from apps.effectifs.models import SortieStock
 from apps.lots.models import Lot
 from apps.stocks.models import MiseEnStock, MiseEnStockHapa
 from apps.stocks.serializers import MiseEnStockSerializer
-from apps.stocks.services import creer_mise_en_stock, finalite_depuis_destinations
+from apps.stocks.services import (
+    cloturer_lot_vente, creer_mise_en_stock, finalite_depuis_destinations, preparer_cloture_vente,
+)
 
 from .test_hapas import OutilsMiseEnStock
 
@@ -120,12 +122,13 @@ class MiseEnStockDestinationTests(OutilsDestination, TestCase):
         lot.refresh_from_db()
         self.assertEqual(lot.stade, Lot.Stade.EN_STOCK)
 
-    def test_lot_tout_vente_cloture_des_la_mise_en_stock(self):
+    def test_lot_tout_vente_reste_en_stock(self):
+        # La clôture d'un lot 100 % vente est manuelle (ClotureLotVenteTests).
         lot = self._lot(quantite=10)
         mise = self._mise(lot, [(self.stock_hapa1, 6, V), (self.stock_hapa2, 4, V)])
         self.assertEqual(mise.finalite, MiseEnStock.Finalite.VENTE)
         lot.refresh_from_db()
-        self.assertEqual(lot.stade, Lot.Stade.CLOTUREE)
+        self.assertEqual(lot.stade, Lot.Stade.EN_STOCK)
 
     def test_compatibilite_finalite_seule(self):
         lot = self._lot(quantite=10)
@@ -197,3 +200,78 @@ class MiseEnStockDestinationTests(OutilsDestination, TestCase):
             {ligne["id_hapa"]: ligne["destination"] for ligne in reponse.data["hapas"]},
             {self.stock_hapa1.pk: "GROSSISSEMENT", self.stock_hapa2.pk: "VENTE"},
         )
+
+
+class ClotureLotVenteTests(OutilsDestination, TestCase):
+    """Clôture manuelle d'un lot 100 % vente, seulement quand ses hapas vente sont vides."""
+
+    def setUp(self):
+        super().setUp()
+        self.lot = self._lot(quantite=10)
+        self.mise = self._mise(self.lot, [(self.stock_hapa1, 6, V), (self.stock_hapa2, 4, V)])
+        self.admin = APIClient()
+        self.user.role = Role.objects.get_or_create(libelle=ADMINISTRATEUR)[0]
+        self.user.statut = "ACTIF"
+        self.user.save()
+        self.admin.force_authenticate(self.user)
+
+    def _vendre(self, hapa, quantite):
+        from apps.effectifs.services import enregistrer_sortie_vente
+
+        return enregistrer_sortie_vente(
+            lot=self.lot, lignes=[{"hapa": hapa, "quantite": quantite}], utilisateur=self.user,
+        )
+
+    def test_apercu_avec_du_stock_restant(self):
+        self._vendre(self.stock_hapa1, 6)
+        apercu = preparer_cloture_vente(self.mise)
+        self.assertFalse(apercu["cloturable"])
+        self.assertIn("4 poissons", apercu["raison_refus"])
+        self.assertEqual(
+            [(ligne["id_hapa"], ligne["effectif"]) for ligne in apercu["lignes"]],
+            [(self.stock_hapa2.pk, 4)],
+        )
+        self.assertEqual(apercu["effectif_restant"], 4)
+
+    def test_cloture_refusee_tant_qu_il_reste_des_poissons(self):
+        self._vendre(self.stock_hapa1, 6)
+        with self.assertRaises(ValidationError) as erreur:
+            cloturer_lot_vente(self.mise.pk)
+        self.assertIn("id_lot", erreur.exception.detail)
+        self.lot.refresh_from_db()
+        self.assertEqual(self.lot.stade, Lot.Stade.EN_STOCK)
+
+    def test_cloture_quand_tout_est_vendu(self):
+        self._vendre(self.stock_hapa1, 6)
+        self._vendre(self.stock_hapa2, 4)
+        self.assertTrue(preparer_cloture_vente(self.mise)["cloturable"])
+        lot = cloturer_lot_vente(self.mise.pk)
+        self.assertEqual(lot.stade, Lot.Stade.CLOTUREE)
+        with self.assertRaises(ValidationError):
+            cloturer_lot_vente(self.mise.pk)  # déjà clôturé
+
+    def test_lot_mixte_non_cloturable_ici(self):
+        mixte = self._lot(quantite=5)
+        mise = self._mise(mixte, [(self._hapa(self.stock, "STOCK-G"), 5, G)])
+        apercu = preparer_cloture_vente(mise)
+        self.assertFalse(apercu["cloturable"])
+        self.assertIn("grossissement", apercu["raison_refus"])
+
+    def test_routes_et_droits(self):
+        url = f"/api/v1/stocks/{self.mise.pk}/"
+        reponse = self.admin.get(url + "apercu-cloture/")
+        self.assertEqual(reponse.status_code, 200, reponse.data)
+        self.assertFalse(reponse.data["cloturable"])
+        self.assertEqual(self.admin.post(url + "cloturer/", {}, format="json").status_code, 400)
+        self._vendre(self.stock_hapa1, 6)
+        self._vendre(self.stock_hapa2, 4)
+        employe = APIClient()
+        compte = type(self.user).objects.create_user(
+            username="employe-cloture", role=Role.objects.get_or_create(libelle=EMPLOYE)[0], statut="ACTIF",
+        )
+        employe.force_authenticate(compte)
+        self.assertEqual(employe.get(url + "apercu-cloture/").status_code, 200)
+        self.assertEqual(employe.post(url + "cloturer/", {}, format="json").status_code, 403)
+        reponse = self.admin.post(url + "cloturer/", {}, format="json")
+        self.assertEqual(reponse.status_code, 200, reponse.data)
+        self.assertEqual(reponse.data["stade"], "CLOTUREE")

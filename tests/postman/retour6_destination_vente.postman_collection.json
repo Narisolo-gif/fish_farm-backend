@@ -1342,6 +1342,9 @@
                   "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
                   "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
                   "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_stock_v = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_stock_v\", function () { pm.expect(fc_stock_v, \"id\").to.not.be.undefined; pm.expect(fc_stock_v).to.not.be.null; });",
+                  "if (fc_stock_v !== undefined && fc_stock_v !== null) pm.collectionVariables.set(\"fc_stock_v\", String(fc_stock_v));",
                   "pm.test(\"Finalité VENTE\", function () { pm.expect(String(lire(data, \"finalite\"))).to.eql(String(\"VENTE\")); });",
                   "}"
                 ]
@@ -1379,7 +1382,7 @@
           }
         },
         {
-          "name": "02.05 Gérante : le lot V est CLOTUREE",
+          "name": "02.05 Gérante : le lot V est EN_STOCK",
           "event": [
             {
               "listen": "test",
@@ -1390,7 +1393,7 @@
                   "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
                   "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
                   "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
-                  "pm.test(\"Stade CLOTUREE\", function () { pm.expect(String(lire(data, \"stade\"))).to.eql(String(\"CLOTUREE\")); });",
+                  "pm.test(\"Stade EN_STOCK\", function () { pm.expect(String(lire(data, \"stade\"))).to.eql(String(\"EN_STOCK\")); });",
                   "}"
                 ]
               }
@@ -1957,7 +1960,7 @@
           }
         },
         {
-          "name": "03.11 Directeur : vente de 120 poissons du lot V (clôturé) dans HV2",
+          "name": "03.11 Directeur : vente de 120 poissons du lot V dans HV2",
           "event": [
             {
               "listen": "test",
@@ -2005,10 +2008,280 @@
       ]
     },
     {
-      "name": "04 Sortie vers le grossissement du lot mixte",
+      "name": "04 Clôture manuelle du lot 100 % vente",
       "item": [
         {
-          "name": "04.01 Directeur : aperçu de la sortie de M (seul HG part)",
+          "name": "04.01 Employé : aperçu de la clôture du lot V (180 poissons restants)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"Pas encore clôturable\", function () { pm.expect(String(lire(data, \"cloturable\"))).to.eql(String(false)); });",
+                  "pm.test(\"180 poissons restants\", function () { pm.expect(String(lire(data, \"effectif_restant\"))).to.eql(String(180)); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/stocks/{{fc_stock_v}}/apercu-cloture/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_employe}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "04.02 Directeur : clôture refusée tant qu'il reste du stock (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/stocks/{{fc_stock_v}}/cloturer/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04.03 Directeur : vente des 180 derniers poissons du lot V",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/effectifs/sorties-stock/vente/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_v}}\",\n  \"lignes\": [\n    {\n      \"id_hapa\": \"{{fc_hapa_hv2}}\",\n      \"quantite\": 180\n    }\n  ],\n  \"observation\": \"Vente au marché\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04.04 Employé : clôture refusée (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/stocks/{{fc_stock_v}}/cloturer/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_employe}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04.05 Directeur : clôturer le lot V (hapas vente vides)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"Lot clôturé\", function () { pm.expect(String(lire(data, \"stade\"))).to.eql(String(\"CLOTUREE\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/stocks/{{fc_stock_v}}/cloturer/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04.06 Gérante : le lot V est CLOTUREE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"Stade CLOTUREE\", function () { pm.expect(String(lire(data, \"stade\"))).to.eql(String(\"CLOTUREE\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/lots/{{fc_lot_v}}/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_gestionnaire}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Sortie vers le grossissement du lot mixte",
+      "item": [
+        {
+          "name": "05.01 Directeur : aperçu de la sortie de M (seul HG part)",
           "event": [
             {
               "listen": "test",
@@ -2056,7 +2329,7 @@
           }
         },
         {
-          "name": "04.02 Directeur : sortie de M et création du lot de grossissement",
+          "name": "05.02 Directeur : sortie de M et création du lot de grossissement",
           "event": [
             {
               "listen": "test",
@@ -2108,7 +2381,7 @@
           }
         },
         {
-          "name": "04.03 Gérante : le lot M est EN_GROSSISSEMENT",
+          "name": "05.03 Gérante : le lot M est EN_GROSSISSEMENT",
           "event": [
             {
               "listen": "test",
@@ -2147,7 +2420,7 @@
           }
         },
         {
-          "name": "04.04 Directeur : HV2 garde ses 150 poissons du lot M",
+          "name": "05.04 Directeur : HV2 garde ses 150 poissons du lot M",
           "event": [
             {
               "listen": "test",
@@ -2186,7 +2459,7 @@
           }
         },
         {
-          "name": "04.05 Directeur : vente de HV2 après la sortie vers le grossissement",
+          "name": "05.05 Directeur : vente de HV2 après la sortie vers le grossissement",
           "event": [
             {
               "listen": "test",
@@ -2232,7 +2505,7 @@
           }
         },
         {
-          "name": "04.06 Gérante : liste des ventes du lot M",
+          "name": "05.06 Gérante : liste des ventes du lot M",
           "event": [
             {
               "listen": "test",
