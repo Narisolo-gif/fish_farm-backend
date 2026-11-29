@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework import serializers
 
 from apps.bassins.models import Bassin
@@ -5,6 +6,7 @@ from apps.effectifs.services import operation_a_mouvements
 from apps.lots.models import Lot
 from apps.provende.models import Provende
 
+from .calculs import DUREE_TRAITEMENT_PREVUE_JOURS, date_fin_prevue, etat_duree
 from .models import Traitement
 from .services import creer_traitement, effectifs_traitement
 
@@ -227,6 +229,13 @@ class TraitementSerializer(serializers.ModelSerializer):
             }
             for ligne in lignes
         ]
+        # Retour 3 : durée prévue, avancement et état (calculés, lecture seule).
+        duree = etat_duree(
+            instance.date_ouverture,
+            instance.date_cloture if instance.statut == Traitement.Statut.CLOTUREE else None,
+            aujourdhui=timezone.localdate(),
+        )
+        representation.update({**duree, "date_fin_prevue": duree["date_fin_prevue"].isoformat()})
         return representation
 
 
@@ -236,7 +245,19 @@ class ApercuClotureTraitementSerializer(serializers.Serializer):
     def to_representation(self, contexte):
         traitement = contexte["traitement"]
         lot = traitement.lot
+        # Retour 3 : avertissement (jamais bloquant) si la clôture précède la fin prévue.
+        fin_prevue = date_fin_prevue(traitement.date_ouverture)
+        avance = (fin_prevue - contexte["date_cloture"]).days
         return {
+            "duree_prevue_jours": DUREE_TRAITEMENT_PREVUE_JOURS,
+            "date_fin_prevue": fin_prevue.isoformat(),
+            "cloture_anticipee": avance > 0,
+            "avertissement": (
+                f"Clôture anticipée : {avance} jours avant la fin prévue "
+                f"({fin_prevue.strftime('%d/%m/%Y')})."
+                if avance > 0
+                else None
+            ),
             "id_traitement": traitement.pk,
             "id_lot": lot.pk,
             "reference_lot": lot.reference,
