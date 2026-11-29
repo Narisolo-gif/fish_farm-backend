@@ -180,7 +180,8 @@ class ScenariosTests(unittest.TestCase):
                         self.assertGreater(pesee.poids_total_g, 0)
                         self.assertEqual(pesee.poids_total_g, pesee.poids_total_g.quantize(Decimal("0.01")))
                 par_jour = Counter(d.date_heure.date() for d in scenario.distributions)
-                self.assertTrue(all(n <= 3 for n in par_jour.values()))
+                # Retour 4 : une saisie par jour et par provende (sinon chevauchement).
+                self.assertTrue(all(n == 1 for n in par_jour.values()), par_jour.most_common(1))
                 self.assertTrue(all(d.quantite_kg > 0 for d in scenario.distributions))
                 horodatages = [d.date_heure for d in scenario.distributions] + [
                     p.date_heure for p in scenario.parametres

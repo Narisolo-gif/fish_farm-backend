@@ -107,9 +107,18 @@ A = Administrateur (support informatique), D = Directeur (directeur des opérati
 
 ### 4.6 Provende (`/api/v1/provende/`) — section 7
 - Référentiels : `GET types/`, `GET /` (provendes).
-- Distribution : `POST consommations-provende/` `{id_bassin, id_hapa (traitement, stock), id_provende, date_distribution, quantite_kg, observation}` ; au plus 3 par jour et par cible.
-- `GET consommations-provende/totaux-journaliers/`, `GET consommations-provende/jours-manquants/` ; annulation (A, D) `POST consommations-provende/{id}/annuler/` `{motif}`.
-- En grossissement : refus si aucun lot en cours ou si la date tombe dans la période d'un lot clôturé.
+- **Saisie par période** (retour 4, maquette « consommation provende »), exemple dans `docs/contrats/consommation_periode.exemple.json`.
+  - Formulaire : partie commune (provende, date de début, date de fin), puis une ligne par hapa actif du bassin, ou une seule ligne pour un bassin sans hapa, avec la quantité **réellement donnée** en grammes. Pas de ration affichée.
+  - Envoi : `POST consommations-provende/periode/` `{id_bassin, id_provende, date_debut, date_fin, lignes: [{id_hapa?, quantite_g}], observation?}` → 201, avec la liste des saisies créées.
+  - Erreurs 400, à afficher : `date_fin` (futur, fin avant début, plus de 31 jours), `id_provende` (type Traitement hors bassin de traitement, ou l'inverse), `id_hapa` (pas de poisson, ou lot qui change pendant la période), `date_debut` (chevauchement avec une saisie de la même provende), `lignes`, `id_bassin` ou `date_distribution` (grossissement sans lot en cours, ou lot clôturé).
+  - Liste des provendes : en bassin de traitement, ne proposer que le type Traitement ; ailleurs, tous les types sauf Traitement.
+- Lecture : chaque saisie renvoie `date_debut`, `date_fin`, `nombre_jours` et `quantite_g`. L'ancienne route `POST consommations-provende/` reste acceptée, comme une période d'un jour.
+- Tableau de bord :
+  - `GET consommations-provende/cumul/?id_bassin=` → `{id_bassin, total_kg, cibles: [{id_hapa, nom_hapa, lot {id, reference, stade} | null, partage, date_ouverture_stade, total_kg, derniere_saisie}]}`. C'est le total depuis l'ouverture du stade ; il **remplace « Distributions restantes »**.
+  - `GET consommations-provende/totaux-journaliers/` (périodes réparties par jour ; `distributions_restantes` est supprimé ; `total_kg` est en kg avec 3 décimales ; `nombre_distributions` = nombre de saisies qui couvrent ce jour) et `GET consommations-provende/jours-manquants/`.
+  - La liste `GET consommations-provende/?date_min=&date_max=` retient une saisie dès que sa période touche l'intervalle.
+- Annulation (A, D) : `POST consommations-provende/{id}/annuler/` `{motif}`.
+- En grossissement : refus si aucun lot n'est en cours au début de la période, ou si la période touche celle d'un lot clôturé.
 
 ### 4.7 Grossissement (`/api/v1/grossissement/`) — `CONTEXTE_INDICATEURS_GROSSISSEMENT.md`
 **Sortie du stock et création du lot** (A, D), un écran en trois blocs sans brouillon :

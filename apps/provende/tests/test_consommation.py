@@ -15,7 +15,6 @@ from apps.grossissement.receivers import refuser_distribution_sans_lot_en_cours
 from apps.provende.models import ConsommationProvende, Provende, TypeProvende
 from apps.provende.signals import distribution_avant_enregistrement
 from apps.provende.services import (
-    MAX_DISTRIBUTIONS_PAR_JOUR,
     annuler_distribution,
     enregistrer_distribution,
     jours_manquants,
@@ -25,7 +24,9 @@ from apps.provende.services import (
 User = get_user_model()
 
 
-class ConsommationProvendeTests(TestCase):
+class OutilsConsommation:
+    """setUp et assistants partagés : bassins, hapas, effectifs, provendes, saisies."""
+
     def setUp(self):
         role, _ = Role.objects.get_or_create(
             libelle="Administrateur",
@@ -59,6 +60,9 @@ class ConsommationProvendeTests(TestCase):
         )
         self.type_demarrage, _ = TypeProvende.objects.get_or_create(
             type=TypeProvende.Type.DEMARRAGE,
+        )
+        self.type_traitement, _ = TypeProvende.objects.get_or_create(
+            type=TypeProvende.Type.TRAITEMENT,
         )
         self.feed_number = 0
         self._ajouter_effectif(self.treatment, self.treatment_hapa)
@@ -107,6 +111,12 @@ class ConsommationProvendeTests(TestCase):
             saisi_par=self.user,
         )
 
+    def _provende_pour(self, bassin):
+        """Retour 4 : la provende Traitement en bassin de traitement, Croissance ailleurs."""
+        if bassin.categorie == Bassin.Categorie.TRAITEMENT:
+            return self._provende(self.type_traitement)
+        return self._provende()
+
     def _provende(self, type_provende=None):
         self.feed_number += 1
         return Provende.objects.create(
@@ -135,7 +145,7 @@ class ConsommationProvendeTests(TestCase):
     ):
         data = {
             "id_bassin": (bassin or self.treatment).pk,
-            "id_provende": (provende or self._provende()).pk,
+            "id_provende": (provende or self._provende_pour(bassin or self.treatment)).pk,
             "quantite_kg": quantite_kg,
         }
         if hapa is not None:
@@ -153,13 +163,15 @@ class ConsommationProvendeTests(TestCase):
             {
                 "bassin": self.treatment,
                 "hapa": hapa or self.treatment_hapa,
-                "provende": provende or self._provende(),
+                "provende": provende or self._provende_pour(self.treatment),
                 "date_distribution": date_distribution or self._date(),
                 "quantite_kg": Decimal(quantity),
             },
             self.user,
         )
 
+
+class ConsommationProvendeTests(OutilsConsommation, TestCase):
     def test_api_creation_sur_hapa_de_traitement(self):
         response = self._post(
             hapa=self.treatment_hapa,
@@ -171,81 +183,32 @@ class ConsommationProvendeTests(TestCase):
         self.assertEqual(response.data["nom_hapa"], self.treatment_hapa.nom)
         self.assertEqual(response.data["statut"], ConsommationProvende.Statut.VALIDE)
 
-    def test_trois_distributions_autorisees_et_zero_kg_compte(self):
-        for index in range(MAX_DISTRIBUTIONS_PAR_JOUR - 1):
-            response = self._post(
-                hapa=self.treatment_hapa,
-                date_distribution=self._date(index),
-            )
-            self.assertEqual(response.status_code, 201, response.data)
-
-        troisieme = self._post(
-            hapa=self.treatment_hapa,
-            date_distribution=self._date(2),
-            quantite_kg="0.00",
-        )
-        quatrieme = self._post(
-            hapa=self.treatment_hapa,
-            date_distribution=self._date(3),
-        )
-
-        self.assertEqual(troisieme.status_code, 201, troisieme.data)
-        self.assertEqual(quatrieme.status_code, 400, quatrieme.data)
-        self.assertIn("date_distribution", quatrieme.data)
-        self.assertIn("Maximum de 3", str(quatrieme.data))
-
-    def test_plafond_par_hapa_et_toutes_provendes_confondues(self):
-        dates = [self._date(index) for index in range(3)]
-        for index, provende_type in enumerate(
-            (self.type_croissance, self.type_demarrage, self.type_croissance)
-        ):
-            response = self._post(
-                hapa=self.treatment_hapa,
-                provende=self._provende(provende_type),
-                date_distribution=dates[index],
-            )
-            self.assertEqual(response.status_code, 201, response.data)
-
-        refusee = self._post(
-            hapa=self.treatment_hapa,
-            provende=self._provende(self.type_demarrage),
-            date_distribution=self._date(4),
-        )
-        autre_hapa = [
-            self._post(
-                hapa=self.treatment_hapa2,
-                date_distribution=self._date(10 + index),
-            )
-            for index in range(3)
+    def test_plusieurs_provendes_le_meme_jour_et_zero_kg(self):
+        # Retour 4 : plus de plafond de 3 distributions par jour ; une saisie par
+        # jour, cible et provende (une période d'un jour), 0 kg accepté.
+        reponses = [
+            self._post(hapa=self.treatment_hapa, date_distribution=self._date(index), quantite_kg=kg)
+            for index, kg in enumerate(("1.25", "0.00", "2.00", "0.50"))
         ]
+        self.assertEqual([r.status_code for r in reponses], [201] * 4, [r.data for r in reponses])
 
+    def test_meme_provende_meme_jour_refusee_autre_hapa_acceptee(self):
+        provende = self._provende(self.type_traitement)
+        premiere = self._post(hapa=self.treatment_hapa, provende=provende, date_distribution=self._date(0))
+        refusee = self._post(hapa=self.treatment_hapa, provende=provende, date_distribution=self._date(4))
+        autre_hapa = self._post(hapa=self.treatment_hapa2, provende=provende, date_distribution=self._date(4))
+        self.assertEqual(premiere.status_code, 201, premiere.data)
         self.assertEqual(refusee.status_code, 400, refusee.data)
-        self.assertTrue(all(response.status_code == 201 for response in autre_hapa))
+        self.assertIn("date_distribution", refusee.data)
+        self.assertIn("chevaucher", str(refusee.data))
+        self.assertEqual(autre_hapa.status_code, 201, autre_hapa.data)
 
-    def test_annulation_libere_une_place(self):
-        lignes = [
-            self._create(date_distribution=self._date(index))
-            for index in range(3)
-        ]
-        annuler_distribution(
-            lignes[0].pk,
-            motif="Erreur de saisie",
-            utilisateur=self.user,
-        )
-
-        response = self._post(
-            hapa=self.treatment_hapa,
-            date_distribution=self._date(4),
-        )
-
+    def test_annulation_libere_la_periode(self):
+        provende = self._provende(self.type_traitement)
+        ligne = self._create(provende=provende, date_distribution=self._date(0))
+        annuler_distribution(ligne.pk, motif="Erreur de saisie", utilisateur=self.user)
+        response = self._post(hapa=self.treatment_hapa, provende=provende, date_distribution=self._date(4))
         self.assertEqual(response.status_code, 201, response.data)
-        self.assertEqual(
-            ConsommationProvende.objects.filter(
-                hapa=self.treatment_hapa,
-                statut=ConsommationProvende.Statut.VALIDE,
-            ).count(),
-            3,
-        )
 
     def test_doublon_meme_minute_refuse(self):
         date_distribution = self._date().replace(second=10, microsecond=200)
@@ -398,13 +361,10 @@ class ConsommationProvendeTests(TestCase):
         self.assertEqual(sans_effectif.status_code, 400, sans_effectif.data)
         self.assertIn("id_hapa", sans_effectif.data)
 
-    def test_totaux_journaliers_par_hapa_avec_detail_et_places_restantes(self):
-        for provende_type, quantity, offset in (
-            (self.type_croissance, "1.25", 0),
-            (self.type_demarrage, "2.75", 1),
-        ):
+    def test_totaux_journaliers_par_hapa_avec_detail(self):
+        for quantity, offset in (("1.25", 0), ("2.75", 1)):
             self._create(
-                provende=self._provende(provende_type),
+                provende=self._provende(self.type_traitement),
                 date_distribution=self._date(offset),
                 quantity=quantity,
             )
@@ -417,12 +377,13 @@ class ConsommationProvendeTests(TestCase):
         )
 
         self.assertEqual(len(resultats), 1)
-        self.assertEqual(resultats[0]["total_kg"], Decimal("4.00"))
+        self.assertEqual(resultats[0]["total_kg"], Decimal("4.000"))
         self.assertEqual(resultats[0]["nombre_distributions"], 2)
-        self.assertEqual(resultats[0]["distributions_restantes"], 1)
+        # Retour 4 : plus de plafond, donc plus de « distributions restantes ».
+        self.assertNotIn("distributions_restantes", resultats[0])
         self.assertEqual(
             {ligne["type_provende"] for ligne in resultats[0]["detail_par_type"]},
-            {"Croissance", "Démarrage"},
+            {"Traitement"},
         )
 
         response = self.client.get(
@@ -435,7 +396,7 @@ class ConsommationProvendeTests(TestCase):
             },
         )
         self.assertEqual(response.status_code, 200, response.data)
-        self.assertEqual(response.data[0]["distributions_restantes"], 1)
+        self.assertEqual(response.data[0]["total_kg"], Decimal("4.000"))
 
     def test_jours_manquants_retournes_par_hapa_actif(self):
         self._create(date_distribution=self._date())

@@ -12,6 +12,7 @@ from apps.effectifs.signals import (
     sortie_stock_avant_annulation,
 )
 from apps.lots.models import Lot
+from apps.provende.calculs import jours_periode
 from apps.provende.signals import (
     distribution_avant_annulation,
     distribution_avant_enregistrement,
@@ -141,8 +142,8 @@ def refuser_mouvement_lot_cloture(
 
 # --- Provende : chiffres biologiques d'un lot clôturé figés -------------------
 
-def _refuser_periode_lot_cloture(bassin, jour, action):
-    """Refuse une écriture de provende datée de la période d'un lot clôturé.
+def _refuser_periode_lot_cloture(bassin, debut, fin, action):
+    """Refuse une écriture de provende dont la période touche celle d'un lot clôturé.
 
     La provende d'un jour est répartie entre les lots présents ce jour-là :
     toucher à la période d'un lot clôturé changerait ses indicateurs (ICA).
@@ -151,8 +152,8 @@ def _refuser_periode_lot_cloture(bassin, jour, action):
         LotGrossissement.objects.filter(
             bassin=bassin,
             statut=LotGrossissement.Statut.CLOTURE,
-            date_mise_en_place__date__lte=jour,
-            date_cloture__gte=jour,
+            date_mise_en_place__date__lte=fin,
+            date_cloture__gte=debut,
         )
         .order_by("-date_cloture")
         .first()
@@ -171,20 +172,24 @@ def _refuser_periode_lot_cloture(bassin, jour, action):
     distribution_avant_enregistrement,
     dispatch_uid="grossissement.provende_lot_en_cours",
 )
-def refuser_distribution_sans_lot_en_cours(sender, *, bassin, date_locale, **kwargs):
-    """En grossissement, la provende n'est saisie que pour un lot en cours."""
+def refuser_distribution_sans_lot_en_cours(
+    sender, *, bassin, date_locale, date_debut=None, date_fin=None, **kwargs
+):
+    """En grossissement, la provende n'est saisie que pour un lot en cours sur toute la période."""
     if bassin.categorie != Bassin.Categorie.GROSSISSEMENT:
         return
-    _refuser_periode_lot_cloture(bassin, date_locale, "enregistrée")
+    debut = date_debut or date_locale
+    fin = date_fin or date_locale
+    _refuser_periode_lot_cloture(bassin, debut, fin, "enregistrée")
     if not LotGrossissement.objects.filter(
         bassin=bassin,
         statut=LotGrossissement.Statut.ACTIF,
-        date_mise_en_place__date__lte=date_locale,
+        date_mise_en_place__date__lte=debut,
     ).exists():
         raise ValidationError({
             "id_bassin": (
-                "Aucun lot de grossissement en cours dans ce bassin à cette date : "
-                "la provende ne peut pas être enregistrée."
+                "Aucun lot de grossissement en cours dans ce bassin sur toute la "
+                "période : la provende ne peut pas être enregistrée."
             )
         })
 
@@ -197,5 +202,5 @@ def refuser_annulation_distribution_lot_cloture(sender, *, distribution, **kwarg
     bassin = distribution.bassin
     if bassin.categorie != Bassin.Categorie.GROSSISSEMENT:
         return
-    jour = timezone.localtime(distribution.date_distribution).date()
-    _refuser_periode_lot_cloture(bassin, jour, "annulée")
+    debut, fin = jours_periode(distribution)
+    _refuser_periode_lot_cloture(bassin, debut, fin, "annulée")

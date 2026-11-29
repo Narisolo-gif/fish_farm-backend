@@ -19,7 +19,8 @@ from apps.effectifs.services import (
     verifier_ecart_sortie,
 )
 from apps.lots.models import Lot
-from apps.provende.models import ConsommationProvende
+from apps.provende.calculs import quantites_par_jour as repartir_quantites
+from apps.provende.services import saisies_touchant
 
 from .calculs import (
     LotCalcul,
@@ -597,13 +598,6 @@ def annuler_pesee(pesee_id, *, motif, utilisateur):
 
 # --- Indicateurs -------------------------------------------------------------
 
-def _debut_jour(jour):
-    return timezone.make_aware(
-        datetime.combine(jour, time.min),
-        timezone.get_current_timezone(),
-    )
-
-
 def _effectifs_a_la_date(bassin_id, lots, date_max):
     """Effectif vivant par lot et par jour, calculé en mémoire.
 
@@ -695,15 +689,12 @@ def recalculer_indicateurs_bassin(bassin_id):
     ]
 
     date_min = min(lot.date_entree for lot in lots_calcul)
-    quantites_par_jour = defaultdict(Decimal)
-    distributions = ConsommationProvende.objects.filter(
-        bassin_id=bassin_id,
-        statut=ConsommationProvende.Statut.VALIDE,
-        date_distribution__gte=_debut_jour(date_min),
-        date_distribution__lt=_debut_jour(date_max + timedelta(days=1)),
-    ).values_list("date_distribution", "quantite_kg")
-    for date_distribution, quantite_kg in distributions:
-        quantites_par_jour[timezone.localtime(date_distribution).date()] += quantite_kg
+    # Retour 4 : chaque saisie couvre une période, répartie à parts égales sur ses jours.
+    quantites_par_jour = {
+        jour: kg
+        for jour, kg in repartir_quantites(saisies_touchant(bassin_id, date_min, date_max)).items()
+        if date_min <= jour <= date_max
+    }
 
     allocations = allouer_provende(quantites_par_jour, lots_calcul, effectif_a)
     for lot in lots_calcul:

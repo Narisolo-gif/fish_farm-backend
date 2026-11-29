@@ -17,7 +17,8 @@ from django.utils import timezone
 from apps.effectifs.calculs import effectifs_du_bassin
 from apps.effectifs.models import EvenementMortalitePerte, MouvementEffectif
 from apps.environnement.models import ParametreEnvironnemental
-from apps.provende.models import ConsommationProvende
+from apps.provende.calculs import jours_periode, repartir_par_jour
+from apps.provende.services import saisies_touchant
 
 from .agregats import (
     FENETRE_CONTEXTE_JOURS,
@@ -64,16 +65,15 @@ def _mesures_eau(lot, periode):
 
 
 def _distributions(lot, periode):
-    debut, fin = _bornes(periode)
-    return [
-        (timezone.localtime(ligne["date_distribution"]).date(), ligne["type"], ligne["quantite_kg"])
-        for ligne in ConsommationProvende.objects.filter(
-            bassin_id=lot.bassin_id,
-            statut=ConsommationProvende.Statut.VALIDE,
-            date_distribution__gte=debut,
-            date_distribution__lt=fin,
-        ).values("date_distribution", "quantite_kg", type=F("provende__type_provende__type"))
-    ]
+    """[(jour, type, kg, id de saisie)] : saisies du bassin réparties sur les jours de la fenêtre."""
+    date_debut, date_fin = periode
+    jours = []
+    for saisie in saisies_touchant(lot.bassin_id, date_debut, date_fin).select_related("provende__type_provende"):
+        debut, fin = jours_periode(saisie)
+        for jour, kg in repartir_par_jour(debut, fin, saisie.quantite_kg).items():
+            if date_debut <= jour <= date_fin:
+                jours.append((jour, saisie.provende.type_provende.type, kg, saisie.pk))
+    return jours
 
 
 def _mortalite_pertes(lot, periode):
