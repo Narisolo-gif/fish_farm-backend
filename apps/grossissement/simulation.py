@@ -22,7 +22,8 @@ BRUIT_POIDS = 0.03
 BRUIT_PROVENDE = 0.05
 IC_CIBLE = 1.6
 TAUX_MORTALITE_180_JOURS = 0.03
-HEURES_DISTRIBUTION = (time(8, 0), time(16, 0))
+# Retour 4 : une saisie par jour (pas de chevauchement pour une même provende).
+HEURE_DISTRIBUTION = time(8, 0)
 HEURE_PRELEVEMENT = time(7, 0)
 
 CAUSE_PAR_DEFAUT = "Inconnue"
@@ -299,8 +300,9 @@ def serie_pesees(lot, jours_pesee, rng):
 def serie_distributions(definition, lots, date_entree, rng):
     """Provende du bassin : quantité journalière = IC cible × gain des vivants.
 
-    Deux distributions par jour (au plus 3 autorisées), sur les jours
-    strictement antérieurs à la date de référence.
+    Une saisie par jour (période d'un jour : deux saisies le même jour pour
+    la même provende se chevaucheraient), sur les jours strictement antérieurs
+    à la date de référence.
     """
     trou = set()
     if definition.trou_provende:
@@ -321,15 +323,12 @@ def serie_distributions(definition, lots, date_entree, rng):
             gain_kg * IC_CIBLE * definition.facteur_provende
             * (1 + rng.uniform(-BRUIT_PROVENDE, BRUIT_PROVENDE))
         )
-        premiere = max(Decimal("0.01"), _decimal(quantite_jour / 2, 2))
-        seconde = max(Decimal("0.01"), _decimal(quantite_jour, 2) - premiere)
-        for heure, quantite in zip(HEURES_DISTRIBUTION, (premiere, seconde)):
-            distributions.append(
-                DistributionSimulee(
-                    datetime.combine(jour_date, heure, tzinfo=timezone.utc),
-                    quantite,
-                )
+        distributions.append(
+            DistributionSimulee(
+                datetime.combine(jour_date, HEURE_DISTRIBUTION, tzinfo=timezone.utc),
+                max(Decimal("0.01"), _decimal(quantite_jour, 2)),
             )
+        )
     return distributions
 
 

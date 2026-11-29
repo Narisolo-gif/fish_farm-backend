@@ -108,20 +108,23 @@ def agregat_eau(mesures, periode):
 def agregat_alimentation(distributions, periode, *, bassin_mixte):
     """Provende distribuée dans le bassin sur la période (distributions annulées exclues).
 
-    `distributions` : [(jour local, type de provende, quantité kg)]. La
-    provende est saisie par bassin : dans un bassin mixte, elle n'est pas
+    `distributions` : [(jour local, type de provende, quantité kg[, id de saisie])].
+    Retour 4 : une saisie couvre une période, répartie jour par jour ; elle
+    donne une entrée par jour et compte une seule fois dans `nombre_distributions`.
+    La provende est saisie par bassin : dans un bassin mixte, elle n'est pas
     attribuable à un lot (`perimetre` = BASSIN, `bassin_mixte` = True).
     """
     date_debut, date_fin = periode
-    jours = {jour for jour, _, _ in distributions}
-    total = sum((Decimal(kg) for _, _, kg in distributions), Decimal(0))
+    jours = {entree[0] for entree in distributions}
+    total = sum((Decimal(entree[2]) for entree in distributions), Decimal(0))
+    saisies = {entree[3] if len(entree) > 3 else rang for rang, entree in enumerate(distributions)}
     return {
         "date_debut": date_debut,
         "date_fin": date_fin,
         "perimetre": "BASSIN",
         "bassin_mixte": bassin_mixte,
-        "nombre_distributions": len(distributions),
-        "types_provende": sorted({type_provende for _, type_provende, _ in distributions}),
+        "nombre_distributions": len(saisies),
+        "types_provende": sorted({entree[1] for entree in distributions}),
         "quantite_totale_kg": total if distributions else None,
         "jours_nourris": len(jours),
         "moyenne_kg_par_jour_nourri": _arrondir(total / len(jours)) if jours else None,
