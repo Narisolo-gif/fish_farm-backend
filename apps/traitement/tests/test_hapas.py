@@ -31,7 +31,9 @@ from apps.effectifs.tests.outils import enregistrer_mortalite_perte
 User = get_user_model()
 
 
-class TraitementHapaTests(TestCase):
+class OutilsTraitement:
+    """setUp et assistants partagés : bassin de traitement, hapas, lot, traitement."""
+
     def setUp(self):
         self.user = User.objects.create_user(username="traitement-hapa")
         self.today = timezone.localdate()
@@ -143,6 +145,8 @@ class TraitementHapaTests(TestCase):
             for hapa, quantity in rows
         ]
 
+
+class TraitementHapaTests(OutilsTraitement, TestCase):
     def test_creation_cree_une_entree_par_hapa(self):
         traitement = self._creer_traitement(hapas=self._hapas_data())
         content_type = ContentType.objects.get_for_model(Traitement)

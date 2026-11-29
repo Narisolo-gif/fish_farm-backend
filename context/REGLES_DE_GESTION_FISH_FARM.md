@@ -65,6 +65,16 @@ Documents liés (voir `context/README.md`) :
 - Un lot a au plus un traitement (OneToOne). Ouverture possible pour un lot au stade `CREEE` dont le parcours n'est pas `SANS_TRAITEMENT`.
 - Bassin actif de catégorie TRAITEMENT ; **un ou plusieurs hapas** (`TraitementHapa`, chacun avec son effectif initial), sans doublon, du même bassin, libres : vides à la date d'ouverture, sans traitement en cours, et **sans mouvement daté après la date d'ouverture** (pas d'ouverture antidatée sous un lot déjà présent). `effectif_initial` = somme des hapas, > 0.
 - À l'ouverture : statut `EN_COURS`, une `ENTREE` par hapa, lot au stade `EN_TRAITEMENT`.
+- **Durée prévue** (retour 3, 2026-11-29) : **25 jours** (`traitement/calculs.py`, `DUREE_TRAITEMENT_PREVUE_JOURS`, constante du code).
+  - Date de fin prévue = ouverture + 25 jours, selon la même convention que `duree_jours`. Elle est indicative : la clôture reste manuelle, à la date choisie.
+  - Chaque traitement renvoie `duree_prevue_jours`, `date_fin_prevue`, `jour_de_traitement`, `jours_restants` (négatif en cas de retard) et `etat_duree`.
+  - `etat_duree` vaut :
+    - `EN_COURS` : traitement ouvert, au plus tard le jour prévu ;
+    - `EN_RETARD` : traitement ouvert, après le jour prévu ;
+    - `CLOTURE_ANTICIPEE` : clôturé avant le jour prévu ;
+    - `CLOTURE_DANS_LES_TEMPS` : clôturé à partir du jour prévu.
+  - Filtre de la liste : `?etat_duree=`.
+  - L'aperçu de clôture ajoute `date_fin_prevue`, `cloture_anticipee` et un `avertissement` qui ne bloque jamais.
 - Mortalités et pertes du traitement saisies **par hapa** (journal `effectifs`) et rattachées au lot présent.
 - Effectifs par hapa du traitement (`GET …/{id}/effectifs/`) : `effectif_actuel` est celui **du lot du traitement** (0 une fois le lot mis en stock), pas celui du hapa, qu'un autre lot a pu occuper depuis.
 - **Clôture** (Administrateur, Directeur) :

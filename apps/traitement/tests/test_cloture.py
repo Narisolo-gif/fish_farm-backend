@@ -48,7 +48,15 @@ class ClotureTraitementTests(TraitementHapaTests):
 
         self.assertEqual(reponse.status_code, 200, reponse.data)
         lot = self.traitement.lot
+        fin_prevue = self.today + timedelta(days=25)
         self.assertEqual(reponse.data, {
+            # Retour 3 : durée prévue de 25 jours, clôture le jour même = anticipée.
+            "duree_prevue_jours": 25,
+            "date_fin_prevue": fin_prevue.isoformat(),
+            "cloture_anticipee": True,
+            "avertissement": (
+                f"Clôture anticipée : 25 jours avant la fin prévue ({fin_prevue.strftime('%d/%m/%Y')})."
+            ),
             "id_traitement": self.traitement.pk,
             "id_lot": lot.pk,
             "reference_lot": lot.reference,

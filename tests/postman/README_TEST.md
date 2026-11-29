@@ -79,6 +79,19 @@ npx newman@6.1.3 run tests/postman/retour6_destination_vente.postman_collection.
 npx newman@6.1.3 run tests/postman/retour4_provende_periode.postman_collection.json -e tests/postman/pisciculture_local.postman_environment.json --env-var "base_url=http://localhost:8000"
 ```
 
+## Collection « retour 3 » (durée prévue du traitement)
+
+`retour3_duree_traitement.postman_collection.json` est **générée** par `generer_retour3.py` et rejouée par `apps.core.tests.test_collection_retour3`. Elle utilise des dates fixes et passées, pour que les états vérifiés ne changent jamais.
+
+| Dossier | Ce qui est vérifié |
+|---|---|
+| 02 Traitement en retard | Lot R ouvert le 2026-10-01, jamais clôturé : `date_fin_prevue` 2026-10-26, `etat_duree` `EN_RETARD`, filtre `?etat_duree=EN_RETARD`, filtre inconnu refusé (400). |
+| 03 Clôture anticipée | Lot A ouvert le 2026-11-01 et clôturé le 2026-11-10. L'aperçu donne `cloture_anticipee` et l'avertissement « 16 jours avant la fin prévue » sans bloquer. Le détail donne `CLOTURE_ANTICIPEE`, jour 9 et 16 jours restants, et le filtre correspondant est vérifié. |
+
+```powershell
+npx newman@6.1.3 run tests/postman/retour3_duree_traitement.postman_collection.json -e tests/postman/pisciculture_local.postman_environment.json --env-var "base_url=http://localhost:8000"
+```
+
 ## Anciennes collections
 
 `pisciculture_e2e.postman_collection.json` (séquentielle, base vide) reste en place, mais elle est **obsolète pour la provende** depuis le retour 4 (2026-11-29). Ses étapes 04.08 à 04.10, 07.06 à 07.08 et 10.05 à 10.07 enregistrent plusieurs distributions le même jour, pour la même cible et la même provende, et attendent le refus d'une « quatrième distribution ». Ces saisies sont désormais refusées, car elles se chevauchent. Utilisez la collection « flux complet » et la collection « retour 4 ». `archives/grossissement_sortie_lot.postman_collection.json` est **archivée** : elle est remplacée par la collection « flux complet ». Les sections ci-dessous qui la mentionnent sont conservées pour mémoire.
