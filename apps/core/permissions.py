@@ -106,7 +106,8 @@ MATRICE = {
         "partial_update": PILOTAGE,
         "destroy": PILOTAGE,
     },
-    "sorties_stock": {**LECTURE, "annuler": PILOTAGE},
+    # Vente depuis les hapas « vente » (retour 6) : comme la sortie vers le grossissement.
+    "sorties_stock": {**LECTURE, "annuler": PILOTAGE, "vente": PILOTAGE, "apercu_vente": PILOTAGE},
     # Grossissement
     "lots_grossissement": {
         **LECTURE,

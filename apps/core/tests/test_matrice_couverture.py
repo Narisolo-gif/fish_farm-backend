@@ -48,7 +48,7 @@ ATTENDU = {
         **LECTURE, "historique_bassin": TOUS, "derniere_mesure_bassin": TOUS, "dernieres_mesures": TOUS,
         "create": TERRAIN, "update": PILOTAGE, "partial_update": PILOTAGE, "destroy": PILOTAGE,
     },
-    "sorties_stock": {**LECTURE, "annuler": PILOTAGE},
+    "sorties_stock": {**LECTURE, "annuler": PILOTAGE, "vente": PILOTAGE, "apercu_vente": PILOTAGE},
     "lots_grossissement": {
         **LECTURE, "suivi": TOUS, "contexte_ia": TOUS | {S}, "expliquer_alerte": TOUS, "origine": TOUS, "apercu_cloture": TOUS, "historique_clotures": TOUS,
         "apercu_sortie": PILOTAGE, "create": PILOTAGE, "partial_update": PILOTAGE,
