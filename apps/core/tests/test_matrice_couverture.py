@@ -42,7 +42,7 @@ ATTENDU = {
     "evenements_mortalite_perte": {**LECTURE, "totaux": TOUS, "create": TERRAIN, "annuler": PILOTAGE},
     "consommations_provende": {
         **LECTURE, "totaux_journaliers": TOUS, "jours_manquants_action": TOUS,
-        "create": TERRAIN, "annuler": PILOTAGE,
+        "create": TERRAIN, "periode": TERRAIN, "cumul": TOUS, "annuler": PILOTAGE,
     },
     "environnement": {
         **LECTURE, "historique_bassin": TOUS, "derniere_mesure_bassin": TOUS, "dernieres_mesures": TOUS,

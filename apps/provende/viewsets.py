@@ -1,3 +1,6 @@
+from decimal import Decimal
+
+from django.db.models import Q
 from django.utils.dateparse import parse_date
 
 from django.db.models.deletion import ProtectedError
@@ -14,11 +17,14 @@ from .models import ConsommationProvende, Provende, TypeProvende
 from .serializers import (
     AnnulationConsommationSerializer,
     ConsommationProvendeSerializer,
+    PeriodeConsommationSerializer,
     ProvendeSerializer,
     TypeProvendeSerializer,
 )
 from .services import (
     annuler_distribution,
+    cumul_par_cible,
+    enregistrer_periode,
     jours_manquants,
     total_journalier,
 )
@@ -173,12 +179,14 @@ class ConsommationProvendeViewSet(viewsets.ModelViewSet):
             raise ValidationError({
                 "date_max": "La date de fin doit être égale ou postérieure à la date de début."
             })
+        # Retour 4 : une saisie est retenue si sa période touche [date_min, date_max].
         if date_min:
-            queryset = queryset.filter(
-                date_distribution__date__gte=date_min,
-            )
+            queryset = queryset.filter(date_distribution__date__gte=date_min)
         if date_max:
-            queryset = queryset.filter(date_distribution__date__lte=date_max)
+            queryset = queryset.filter(
+                Q(date_debut__lte=date_max)
+                | Q(date_debut__isnull=True, date_distribution__date__lte=date_max)
+            )
         return queryset.order_by("-date_distribution", "-id")
 
     @action(detail=False, methods=["get"], url_path="totaux-journaliers")
@@ -240,6 +248,37 @@ class ConsommationProvendeViewSet(viewsets.ModelViewSet):
                 for cible in resultats
             ])
         return Response([jour.isoformat() for jour in resultats])
+
+    @action(detail=False, methods=["get"], url_path="cumul")
+    def cumul(self, request):
+        """Total donné depuis l'ouverture du stade du lot présent, par hapa ou pour le bassin."""
+        id_bassin = request.query_params.get("id_bassin", "")
+        if not id_bassin.isdigit():
+            raise ValidationError({"id_bassin": "Un identifiant de bassin valide est obligatoire."})
+        bassin = Bassin.objects.filter(pk=id_bassin).first()
+        if bassin is None:
+            raise ValidationError({"id_bassin": "Bassin introuvable."})
+        return Response(cumul_par_cible(bassin))
+
+    @action(detail=False, methods=["post"], url_path="periode")
+    def periode(self, request):
+        """Provende réellement donnée sur une période, une ligne par hapa (retour 4)."""
+        serializer = PeriodeConsommationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        donnees = serializer.validated_data
+        saisies = enregistrer_periode(
+            bassin=donnees["bassin"],
+            provende=donnees["provende"],
+            date_debut=donnees["date_debut"],
+            date_fin=donnees["date_fin"],
+            lignes=[
+                {"hapa": ligne.get("hapa"), "quantite_kg": Decimal(ligne["quantite_g"]) / 1000}
+                for ligne in donnees["lignes"]
+            ],
+            utilisateur=request.user,
+            observation=donnees.get("observation", ""),
+        )
+        return Response(self.get_serializer(saisies, many=True).data, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=["post"], url_path="annuler")
     def annuler(self, request, pk=None):

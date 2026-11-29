@@ -80,8 +80,12 @@ class ConsommationProvende(models.Model):
         on_delete=models.PROTECT,
         related_name="consommations",
     )
+    # Saisie par période (retour 4) : du `date_debut` au jour de `date_distribution`
+    # (la fin). Une saisie ancienne couvre un seul jour.
+    date_debut = models.DateField(null=True, blank=True)
     date_distribution = models.DateTimeField()
-    quantite_kg = models.DecimalField(max_digits=8, decimal_places=2)
+    # 3 décimales : la quantité est saisie en grammes.
+    quantite_kg = models.DecimalField(max_digits=10, decimal_places=3)
     observation = models.TextField(blank=True)
     statut = models.CharField(
         max_length=10,

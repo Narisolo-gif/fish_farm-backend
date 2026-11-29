@@ -4,6 +4,7 @@ from rest_framework.exceptions import ValidationError
 
 from apps.bassins.models import Bassin, Hapa
 
+from .calculs import jours_periode
 from .models import ConsommationProvende, Provende, TypeProvende
 from .services import (
     creer_provende,
@@ -106,6 +107,24 @@ class ConsommationProvendeSerializer(serializers.ModelSerializer):
         required=False,
         default=None,
     )
+    # Période (retour 4) : la saisie couvre du `date_debut` au `date_fin`.
+    date_debut = serializers.SerializerMethodField()
+    date_fin = serializers.SerializerMethodField()
+    nombre_jours = serializers.SerializerMethodField()
+    quantite_g = serializers.SerializerMethodField()
+
+    def get_date_debut(self, instance):
+        return jours_periode(instance)[0].isoformat()
+
+    def get_date_fin(self, instance):
+        return jours_periode(instance)[1].isoformat()
+
+    def get_nombre_jours(self, instance):
+        debut, fin = jours_periode(instance)
+        return (fin - debut).days + 1
+
+    def get_quantite_g(self, instance):
+        return int((instance.quantite_kg * 1000).to_integral_value())
 
     class Meta:
         model = ConsommationProvende
@@ -118,8 +137,12 @@ class ConsommationProvendeSerializer(serializers.ModelSerializer):
             "id_provende",
             "reference_provende",
             "type_provende",
+            "date_debut",
+            "date_fin",
+            "nombre_jours",
             "date_distribution",
             "quantite_kg",
+            "quantite_g",
             "observation",
             "statut",
             "motif_annulation",
@@ -158,6 +181,27 @@ class ConsommationProvendeSerializer(serializers.ModelSerializer):
             validated_data,
             utilisateur=self.context["request"].user,
         )
+
+
+class LignePeriodeSerializer(serializers.Serializer):
+    id_hapa = serializers.PrimaryKeyRelatedField(
+        source="hapa", queryset=Hapa.objects.all(), required=False, allow_null=True,
+    )
+    # Plafond de la colonne (10 chiffres dont 3 décimales, en kg) : 9 999 999 kg.
+    quantite_g = serializers.IntegerField(min_value=0, max_value=9_999_999_999)
+
+
+class PeriodeConsommationSerializer(serializers.Serializer):
+    """Corps de `POST consommations-provende/periode/` : quantités réellement données (grammes)."""
+
+    id_bassin = serializers.PrimaryKeyRelatedField(source="bassin", queryset=Bassin.objects.all())
+    id_provende = serializers.PrimaryKeyRelatedField(
+        source="provende", queryset=Provende.objects.select_related("type_provende").all(),
+    )
+    date_debut = serializers.DateField()
+    date_fin = serializers.DateField()
+    lignes = LignePeriodeSerializer(many=True, allow_empty=False)
+    observation = serializers.CharField(required=False, allow_blank=True, default="")
 
 
 class AnnulationConsommationSerializer(serializers.Serializer):
