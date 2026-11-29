@@ -48,6 +48,19 @@ Les pesées récentes de G1 et G2 ne font **pas** partie de la collection : elle
 
 Les vérifications portent sur les codes HTTP, les identifiants et les champs dont le frontend a besoin (stade, statut, effectifs, calendrier, alerte, évacuation). Les valeurs exactes des indicateurs ne sont pas vérifiées.
 
+## Collection « retour 3 » (durée prévue du traitement)
+
+`retour3_duree_traitement.postman_collection.json` est **générée** par `generer_retour3.py` et rejouée par `apps.core.tests.test_collection_retour3`. Elle utilise des dates fixes et passées, pour que les états vérifiés ne changent jamais.
+
+| Dossier | Ce qui est vérifié |
+|---|---|
+| 02 Traitement en retard | Lot R ouvert le 2026-10-01, jamais clôturé : `date_fin_prevue` 2026-10-26, `etat_duree` `EN_RETARD`, filtre `?etat_duree=EN_RETARD`, filtre inconnu refusé (400). |
+| 03 Clôture anticipée | Lot A ouvert le 2026-11-01 et clôturé le 2026-11-10. L'aperçu donne `cloture_anticipee` et l'avertissement « 16 jours avant la fin prévue » sans bloquer. Le détail donne `CLOTURE_ANTICIPEE`, jour 9 et 16 jours restants, et le filtre correspondant est vérifié. |
+
+```powershell
+npx newman@6.1.3 run tests/postman/retour3_duree_traitement.postman_collection.json -e tests/postman/pisciculture_local.postman_environment.json --env-var "base_url=http://localhost:8000"
+```
+
 ## Anciennes collections
 
 `pisciculture_e2e.postman_collection.json` (séquentielle, base vide) reste en place. `archives/grossissement_sortie_lot.postman_collection.json` est **archivée** : elle est remplacée par la collection « flux complet ». Les sections ci-dessous qui la mentionnent sont conservées pour mémoire.

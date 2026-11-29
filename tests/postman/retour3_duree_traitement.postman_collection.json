@@ -1,0 +1,1343 @@
+{
+  "info": {
+    "name": "Fish Farm — retour 3 : durée prévue du traitement",
+    "description": "Durée prévue de 25 jours : date de fin prévue, retard, clôture anticipée (avertissement non bloquant) et filtre ?etat_duree=. Généré par tests/postman/generer_retour3.py : ne pas modifier à la main.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Connexions",
+      "item": [
+        {
+          "name": "00.01 Connexion administrateur (support)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = new Date();",
+                  "const pad = (n) => String(n).padStart(2, '0');",
+                  "pm.collectionVariables.set('fc_run', `FC-${t.getUTCFullYear()}${pad(t.getUTCMonth() + 1)}${pad(t.getUTCDate())}-${pad(t.getUTCHours())}${pad(t.getUTCMinutes())}${pad(t.getUTCSeconds())}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_token_admin = lire(data, \"access\");",
+                  "pm.test(\"Capture fc_token_admin\", function () { pm.expect(fc_token_admin, \"access\").to.not.be.undefined; pm.expect(fc_token_admin).to.not.be.null; });",
+                  "if (fc_token_admin !== undefined && fc_token_admin !== null) pm.collectionVariables.set(\"fc_token_admin\", String(fc_token_admin));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login/",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{admin_username}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "00.02 Connexion directeur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_token_directeur = lire(data, \"access\");",
+                  "pm.test(\"Capture fc_token_directeur\", function () { pm.expect(fc_token_directeur, \"access\").to.not.be.undefined; pm.expect(fc_token_directeur).to.not.be.null; });",
+                  "if (fc_token_directeur !== undefined && fc_token_directeur !== null) pm.collectionVariables.set(\"fc_token_directeur\", String(fc_token_directeur));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login/",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{director_username}}\",\n  \"password\": \"{{director_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "00.03 Connexion gestionnaire (gérante)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_token_gestionnaire = lire(data, \"access\");",
+                  "pm.test(\"Capture fc_token_gestionnaire\", function () { pm.expect(fc_token_gestionnaire, \"access\").to.not.be.undefined; pm.expect(fc_token_gestionnaire).to.not.be.null; });",
+                  "if (fc_token_gestionnaire !== undefined && fc_token_gestionnaire !== null) pm.collectionVariables.set(\"fc_token_gestionnaire\", String(fc_token_gestionnaire));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login/",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{manager_username}}\",\n  \"password\": \"{{manager_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "00.04 Connexion employé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_token_employe = lire(data, \"access\");",
+                  "pm.test(\"Capture fc_token_employe\", function () { pm.expect(fc_token_employe, \"access\").to.not.be.undefined; pm.expect(fc_token_employe).to.not.be.null; });",
+                  "if (fc_token_employe !== undefined && fc_token_employe !== null) pm.collectionVariables.set(\"fc_token_employe\", String(fc_token_employe));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login/",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{employee_username}}\",\n  \"password\": \"{{employee_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Préparation (provende, bassin, lots)",
+      "item": [
+        {
+          "name": "01.01 Directeur : lire les types de provende",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_type_trt = lire(data, \"[type=TRAITEMENT].id\");",
+                  "pm.test(\"Capture fc_type_trt\", function () { pm.expect(fc_type_trt, \"[type=TRAITEMENT].id\").to.not.be.undefined; pm.expect(fc_type_trt).to.not.be.null; });",
+                  "if (fc_type_trt !== undefined && fc_type_trt !== null) pm.collectionVariables.set(\"fc_type_trt\", String(fc_type_trt));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/provende/types/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "01.02 Directeur : provende de traitement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_provende_trt = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_provende_trt\", function () { pm.expect(fc_provende_trt, \"id\").to.not.be.undefined; pm.expect(fc_provende_trt).to.not.be.null; });",
+                  "if (fc_provende_trt !== undefined && fc_provende_trt !== null) pm.collectionVariables.set(\"fc_provende_trt\", String(fc_provende_trt));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/provende/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type_provende\": \"{{fc_type_trt}}\",\n  \"reference\": \"FC-R3-PROV-TRT-{{fc_run}}\",\n  \"date_creation\": \"2026-09-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.03 Directeur : créer le bassin TRT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_bassin_trt = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_bassin_trt\", function () { pm.expect(fc_bassin_trt, \"id\").to.not.be.undefined; pm.expect(fc_bassin_trt).to.not.be.null; });",
+                  "if (fc_bassin_trt !== undefined && fc_bassin_trt !== null) pm.collectionVariables.set(\"fc_bassin_trt\", String(fc_bassin_trt));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/bassins/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-TRT-{{fc_run}}\",\n  \"categorie\": \"TRAITEMENT\",\n  \"capacity\": 100000,\n  \"statut\": \"ACTIF\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.04 Directeur : créer le hapa TRT-R",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_hapa_trt_r = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_hapa_trt_r\", function () { pm.expect(fc_hapa_trt_r, \"id\").to.not.be.undefined; pm.expect(fc_hapa_trt_r).to.not.be.null; });",
+                  "if (fc_hapa_trt_r !== undefined && fc_hapa_trt_r !== null) pm.collectionVariables.set(\"fc_hapa_trt_r\", String(fc_hapa_trt_r));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/bassins/hapas/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bassin\": \"{{fc_bassin_trt}}\",\n  \"nom\": \"FC-TRT-R-{{fc_run}}\",\n  \"actif\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.05 Directeur : créer le hapa TRT-A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_hapa_trt_a = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_hapa_trt_a\", function () { pm.expect(fc_hapa_trt_a, \"id\").to.not.be.undefined; pm.expect(fc_hapa_trt_a).to.not.be.null; });",
+                  "if (fc_hapa_trt_a !== undefined && fc_hapa_trt_a !== null) pm.collectionVariables.set(\"fc_hapa_trt_a\", String(fc_hapa_trt_a));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/bassins/hapas/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bassin\": \"{{fc_bassin_trt}}\",\n  \"nom\": \"FC-TRT-A-{{fc_run}}\",\n  \"actif\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.06 Directeur : créer le bassin REP-R",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_bassin_rep_r = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_bassin_rep_r\", function () { pm.expect(fc_bassin_rep_r, \"id\").to.not.be.undefined; pm.expect(fc_bassin_rep_r).to.not.be.null; });",
+                  "if (fc_bassin_rep_r !== undefined && fc_bassin_rep_r !== null) pm.collectionVariables.set(\"fc_bassin_rep_r\", String(fc_bassin_rep_r));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/bassins/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-REP-R-{{fc_run}}\",\n  \"categorie\": \"REPRODUCTION\",\n  \"capacity\": 100000,\n  \"statut\": \"ACTIF\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.07 Directeur : reproduction CARPE du lot R",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_repro_r = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_repro_r\", function () { pm.expect(fc_repro_r, \"id\").to.not.be.undefined; pm.expect(fc_repro_r).to.not.be.null; });",
+                  "if (fc_repro_r !== undefined && fc_repro_r !== null) pm.collectionVariables.set(\"fc_repro_r\", String(fc_repro_r));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/reproduction/reproductions/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-REPRO-R-{{fc_run}}\",\n  \"bassin\": \"{{fc_bassin_rep_r}}\",\n  \"espece\": \"CARPE\",\n  \"date_ajout\": \"2026-09-15\",\n  \"quantite_male\": 10,\n  \"quantite_femelle\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.08 Directeur : ponte du lot R",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/reproduction/pontes/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-PONTE-R-{{fc_run}}\",\n  \"bassin\": \"{{fc_bassin_rep_r}}\",\n  \"date_ponte\": \"2026-09-16\",\n  \"quantite_oeuf_obtenu\": \"900.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.09 Directeur : éclosion du lot R",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_eclosion_r = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_eclosion_r\", function () { pm.expect(fc_eclosion_r, \"id\").to.not.be.undefined; pm.expect(fc_eclosion_r).to.not.be.null; });",
+                  "if (fc_eclosion_r !== undefined && fc_eclosion_r !== null) pm.collectionVariables.set(\"fc_eclosion_r\", String(fc_eclosion_r));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/ecloserie/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-ECLOSION-R-{{fc_run}}\",\n  \"reference_ponte\": \"FC-PONTE-R-{{fc_run}}\",\n  \"date_eclosion\": \"2026-09-17\",\n  \"quantite_oeufs_eclos\": \"600.00\",\n  \"quantite_alevins_obtenu\": 300\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.10 Directeur : créer le lot R",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_lot_r = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_lot_r\", function () { pm.expect(fc_lot_r, \"id\").to.not.be.undefined; pm.expect(fc_lot_r).to.not.be.null; });",
+                  "if (fc_lot_r !== undefined && fc_lot_r !== null) pm.collectionVariables.set(\"fc_lot_r\", String(fc_lot_r));",
+                  "pm.test(\"Lot créé au stade CREEE\", function () { pm.expect(String(lire(data, \"stade\"))).to.eql(String(\"CREEE\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/lots/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-LOT-R-{{fc_run}}\",\n  \"id_eclosion\": \"{{fc_eclosion_r}}\",\n  \"date_creation\": \"2026-09-18T12:00:00+03:00\",\n  \"parcours_production\": \"TRAITEMENT_REQUIS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.11 Directeur : créer le bassin REP-A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_bassin_rep_a = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_bassin_rep_a\", function () { pm.expect(fc_bassin_rep_a, \"id\").to.not.be.undefined; pm.expect(fc_bassin_rep_a).to.not.be.null; });",
+                  "if (fc_bassin_rep_a !== undefined && fc_bassin_rep_a !== null) pm.collectionVariables.set(\"fc_bassin_rep_a\", String(fc_bassin_rep_a));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/bassins/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-REP-A-{{fc_run}}\",\n  \"categorie\": \"REPRODUCTION\",\n  \"capacity\": 100000,\n  \"statut\": \"ACTIF\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.12 Directeur : reproduction CARPE du lot A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_repro_a = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_repro_a\", function () { pm.expect(fc_repro_a, \"id\").to.not.be.undefined; pm.expect(fc_repro_a).to.not.be.null; });",
+                  "if (fc_repro_a !== undefined && fc_repro_a !== null) pm.collectionVariables.set(\"fc_repro_a\", String(fc_repro_a));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/reproduction/reproductions/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-REPRO-A-{{fc_run}}\",\n  \"bassin\": \"{{fc_bassin_rep_a}}\",\n  \"espece\": \"CARPE\",\n  \"date_ajout\": \"2026-09-15\",\n  \"quantite_male\": 10,\n  \"quantite_femelle\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.13 Directeur : ponte du lot A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/reproduction/pontes/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-PONTE-A-{{fc_run}}\",\n  \"bassin\": \"{{fc_bassin_rep_a}}\",\n  \"date_ponte\": \"2026-09-16\",\n  \"quantite_oeuf_obtenu\": \"900.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.14 Directeur : éclosion du lot A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_eclosion_a = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_eclosion_a\", function () { pm.expect(fc_eclosion_a, \"id\").to.not.be.undefined; pm.expect(fc_eclosion_a).to.not.be.null; });",
+                  "if (fc_eclosion_a !== undefined && fc_eclosion_a !== null) pm.collectionVariables.set(\"fc_eclosion_a\", String(fc_eclosion_a));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/ecloserie/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-ECLOSION-A-{{fc_run}}\",\n  \"reference_ponte\": \"FC-PONTE-A-{{fc_run}}\",\n  \"date_eclosion\": \"2026-09-17\",\n  \"quantite_oeufs_eclos\": \"600.00\",\n  \"quantite_alevins_obtenu\": 300\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.15 Directeur : créer le lot A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_lot_a = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_lot_a\", function () { pm.expect(fc_lot_a, \"id\").to.not.be.undefined; pm.expect(fc_lot_a).to.not.be.null; });",
+                  "if (fc_lot_a !== undefined && fc_lot_a !== null) pm.collectionVariables.set(\"fc_lot_a\", String(fc_lot_a));",
+                  "pm.test(\"Lot créé au stade CREEE\", function () { pm.expect(String(lire(data, \"stade\"))).to.eql(String(\"CREEE\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/lots/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-LOT-A-{{fc_run}}\",\n  \"id_eclosion\": \"{{fc_eclosion_a}}\",\n  \"date_creation\": \"2026-09-18T12:00:00+03:00\",\n  \"parcours_production\": \"TRAITEMENT_REQUIS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Traitement en retard",
+      "item": [
+        {
+          "name": "02.01 Directeur : ouvrir le traitement du lot R",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_trt_r = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_trt_r\", function () { pm.expect(fc_trt_r, \"id\").to.not.be.undefined; pm.expect(fc_trt_r).to.not.be.null; });",
+                  "if (fc_trt_r !== undefined && fc_trt_r !== null) pm.collectionVariables.set(\"fc_trt_r\", String(fc_trt_r));",
+                  "pm.test(\"Traitement en cours\", function () { pm.expect(String(lire(data, \"statut\"))).to.eql(String(\"EN_COURS\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/traitement/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_r}}\",\n  \"id_bassin\": \"{{fc_bassin_trt}}\",\n  \"id_used_provende\": \"{{fc_provende_trt}}\",\n  \"date_ouverture\": \"2026-10-01\",\n  \"effectif_initial\": 300,\n  \"hapas\": [\n    {\n      \"id_hapa\": \"{{fc_hapa_trt_r}}\",\n      \"effectif_initial\": 300\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02.02 Gérante : le traitement du lot R est en retard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"Durée prévue\", function () { pm.expect(String(lire(data, \"duree_prevue_jours\"))).to.eql(String(25)); });",
+                  "pm.test(\"Fin prévue le 26 octobre\", function () { pm.expect(String(lire(data, \"date_fin_prevue\"))).to.eql(String(\"2026-10-26\")); });",
+                  "pm.test(\"En retard\", function () { pm.expect(String(lire(data, \"etat_duree\"))).to.eql(String(\"EN_RETARD\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/traitement/{{fc_trt_r}}/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_gestionnaire}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "02.03 Gérante : liste des traitements en retard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"Le premier listé est en retard\", function () { pm.expect(String(lire(data, \"0.etat_duree\"))).to.eql(String(\"EN_RETARD\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/traitement/?etat_duree=EN_RETARD",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_gestionnaire}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "02.04 Gérante : filtre inconnu (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/traitement/?etat_duree=AUTRE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_gestionnaire}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Clôture anticipée (avertissement, jamais bloquant)",
+      "item": [
+        {
+          "name": "03.01 Directeur : ouvrir le traitement du lot A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_trt_a = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_trt_a\", function () { pm.expect(fc_trt_a, \"id\").to.not.be.undefined; pm.expect(fc_trt_a).to.not.be.null; });",
+                  "if (fc_trt_a !== undefined && fc_trt_a !== null) pm.collectionVariables.set(\"fc_trt_a\", String(fc_trt_a));",
+                  "pm.test(\"Traitement en cours\", function () { pm.expect(String(lire(data, \"statut\"))).to.eql(String(\"EN_COURS\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/traitement/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_a}}\",\n  \"id_bassin\": \"{{fc_bassin_trt}}\",\n  \"id_used_provende\": \"{{fc_provende_trt}}\",\n  \"date_ouverture\": \"2026-11-01\",\n  \"effectif_initial\": 300,\n  \"hapas\": [\n    {\n      \"id_hapa\": \"{{fc_hapa_trt_a}}\",\n      \"effectif_initial\": 300\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03.02 Directeur : clôturer le traitement du lot A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"Traitement clôturé\", function () { pm.expect(String(lire(data, \"statut\"))).to.eql(String(\"CLOTUREE\")); });",
+                  "pm.test(\"Effectif final\", function () { pm.expect(String(lire(data, \"effectif_final\"))).to.eql(String(300)); });",
+                  "pm.test(\"Mise en stock proposée\", function () { pm.expect(String(lire(data, \"mise_en_stock_possible\"))).to.eql(String(true)); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/traitement/{{fc_trt_a}}/cloturer/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date_cloture\": \"2026-11-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03.03 Employé : aperçu de la clôture au 10 novembre",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"Fin prévue le 26 novembre\", function () { pm.expect(String(lire(data, \"date_fin_prevue\"))).to.eql(String(\"2026-11-26\")); });",
+                  "pm.test(\"Clôture anticipée\", function () { pm.expect(String(lire(data, \"cloture_anticipee\"))).to.eql(String(true)); });",
+                  "pm.test(\"Avertissement\", function () { pm.expect(String(lire(data, \"avertissement\"))).to.eql(String(\"Clôture anticipée : 16 jours avant la fin prévue (26/11/2026).\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/traitement/{{fc_trt_a}}/apercu-cloture/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_employe}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "03.04 Gérante : le traitement du lot A est clôturé en avance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"Clôture anticipée\", function () { pm.expect(String(lire(data, \"etat_duree\"))).to.eql(String(\"CLOTURE_ANTICIPEE\")); });",
+                  "pm.test(\"Jour 9 de traitement\", function () { pm.expect(String(lire(data, \"jour_de_traitement\"))).to.eql(String(9)); });",
+                  "pm.test(\"16 jours avant la fin prévue\", function () { pm.expect(String(lire(data, \"jours_restants\"))).to.eql(String(16)); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/traitement/{{fc_trt_a}}/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_gestionnaire}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "03.05 Gérante : liste des clôtures anticipées",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"Le premier listé est anticipé\", function () { pm.expect(String(lire(data, \"0.etat_duree\"))).to.eql(String(\"CLOTURE_ANTICIPEE\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/traitement/?etat_duree=CLOTURE_ANTICIPEE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_gestionnaire}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "fc_run",
+      "value": ""
+    }
+  ]
+}

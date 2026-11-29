@@ -64,6 +64,9 @@ Index : `context/README.md`. Règles métier de référence : `context/REGLES_DE
 - La sortie vers le grossissement est faite par `grossissement.services.valider_sortie_grossissement` (une transaction, sans brouillon ni signal ; `SortieStock.statut` vaut `VALIDEE` ou `ANNULEE`), qui s'appuie sur `effectifs.services.preparer_sortie_stock` et `enregistrer_sortie_stock_validee`. Aperçu : `apercu_sortie_grossissement`.
 
 ## Clôture du traitement (`traitement`)
+- Durée prévue (retour 3) : 25 jours (`traitement/calculs.py`, `DUREE_TRAITEMENT_PREVUE_JOURS`), indicative et jamais bloquante.
+  - Champs calculés : `date_fin_prevue` (ouverture + 25), `jour_de_traitement`, `jours_restants`, `etat_duree` (`EN_COURS` / `EN_RETARD` / `CLOTURE_ANTICIPEE` / `CLOTURE_DANS_LES_TEMPS`), avec le filtre `?etat_duree=`.
+  - L'aperçu de clôture ajoute `cloture_anticipee` et `avertissement`.
 - Boîte de validation : `GET /api/v1/traitement/{id}/apercu-cloture/` (tous les rôles, rien n'est écrit) résume lot, espèce, bassin, dates (ouverture, clôture = `date_cloture` facultative, aujourd'hui par défaut, durée ; `?date_cloture=AAAA-MM-JJ`), effectif initial, effectif final calculé depuis le registre, morts et pertes, taux de survie, `cloturable` / `raison_refus` (`preparer_cloture_traitement`).
 - `POST …/cloturer/` : **Administrateur et Directeur seulement** (Gestionnaire et Employé : lecture et aperçu). Corps `{date_cloture?}` : ni future, ni avant l'ouverture, ni avant un mouvement des hapas pour l'espèce du lot ; effectifs finaux lus à cette date. Fige les effectifs finaux par hapa et pose un `BlocageSaisie` sur chaque hapa ; le lot reste `EN_TRAITEMENT`. Réponse : `message` et `mise_en_stock_possible` ; le frontend propose alors la mise en stock (qui lève le blocage) ou laisse le lot clôturé et bloqué.
 

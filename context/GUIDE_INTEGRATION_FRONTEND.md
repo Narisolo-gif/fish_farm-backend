@@ -73,6 +73,11 @@ A = Administrateur (support informatique), D = Directeur (directeur des opérati
    - « OK » → `POST /{id}/cloturer/` (corps vide, ou `{"date_cloture": "AAAA-MM-JJ"}`) → réponse : le traitement (`statut: "CLOTUREE"`, `effectif_final`, `hapas`…), `message`, `mise_en_stock_possible: true` ;
    - dialogue « Mettre en stock maintenant ? » : **Oui** → formulaire de mise en stock (4.3) prérempli avec le lot ; **Non** → le lot reste `EN_TRAITEMENT`, ses hapas sont bloqués (aucune mortalité ni perte) jusqu'à la mise en stock.
 
+4. **Durée prévue** (retour 3) : chaque traitement renvoie `duree_prevue_jours` (25), `date_fin_prevue`, `jour_de_traitement`, `jours_restants` (négatif en cas de retard) et `etat_duree` (`EN_COURS`, `EN_RETARD`, `CLOTURE_ANTICIPEE` ou `CLOTURE_DANS_LES_TEMPS`).
+   - Dans le détail, afficher « Jour N sur 25 », la date de fin prévue et un badge **En retard**.
+   - Dans la liste, ajouter le badge et un filtre `GET /?etat_duree=EN_RETARD`.
+   - Dans la boîte de clôture, afficher `avertissement` quand `cloture_anticipee` vaut vrai (« Clôture anticipée : N jours avant la fin prévue »). Le bouton « OK » reste actif.
+
 ### 4.3 Mise en stock (`/api/v1/stocks/`) — règles : section 5
 - `POST /` `{id_lot, id_bassin, finalite: "GROSSISSEMENT" | "VENTE", date_mise_en_stock, justification_ecart, observation, hapas: [{id_hapa, effectif_entrant}]}`.
 - `date_mise_en_stock` : ni future, ni antérieure à la date de clôture du traitement (400 sur la clé `date_mise_en_stock`) ; le formulaire prend la date de clôture comme date minimale.
