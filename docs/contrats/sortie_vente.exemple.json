@@ -1,0 +1,64 @@
+{
+  "apercu": {
+    "methode": "GET",
+    "url": "/api/v1/effectifs/sorties-stock/apercu-vente/?id_lot={id}",
+    "reponse_200": {
+      "id_lot": 1,
+      "lignes": [
+        {
+          "id_hapa": 2,
+          "nom_hapa": "STOCK-V",
+          "effectif": 40
+        }
+      ]
+    }
+  },
+  "vente": {
+    "methode": "POST",
+    "url": "/api/v1/effectifs/sorties-stock/vente/",
+    "corps": {
+      "id_lot": "{id}",
+      "date_sortie": "AAAA-MM-JJTHH:MM (facultative)",
+      "lignes": [
+        {
+          "id_hapa": "{id}",
+          "quantite": 10
+        }
+      ],
+      "observation": "facultative"
+    },
+    "reponse_201": {
+      "id": 1,
+      "type_sortie": "VENTE",
+      "id_lot": 1,
+      "reference_lot": "LOT-API-VENTE",
+      "espece": "CARPE",
+      "id_bassin_source": 1,
+      "id_bassin_destination": null,
+      "reference_bassin_source": "GROSS-STOCK",
+      "reference_bassin_destination": null,
+      "date_sortie": "2026-11-29T15:12:55.835918+03:00",
+      "statut": "VALIDEE",
+      "observation": "Vente au marché",
+      "effectif_sortant": 10,
+      "effectif_entrant": 10,
+      "ecart_effectif": 0,
+      "justification_ecart": "",
+      "lignes": [
+        {
+          "id_hapa": 2,
+          "nom_hapa": "STOCK-V",
+          "quantite": 10
+        }
+      ],
+      "id_user": 1,
+      "validee_le": "2026-11-29T15:12:55.879309+03:00",
+      "annulee_le": null,
+      "motif_annulation": "",
+      "created_at": "2026-11-29T15:12:55.887514+03:00"
+    },
+    "reponse_400": {
+      "lignes": "Le hapa STOCK-V ne contient que 30 poissons du lot LOT-API-VENTE : impossible d'en vendre 1000."
+    }
+  }
+}

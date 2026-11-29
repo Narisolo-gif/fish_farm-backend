@@ -48,7 +48,7 @@ Index : `context/README.md`. Règles métier de référence : `context/REGLES_DE
 | ecloserie | Eclosion (FK Ponte) |
 | lots | Lot (OneToOne Eclosion ; `espece`, `stade`, `parcours_production`) |
 | traitement | Traitement (OneToOne Lot), TraitementHapa |
-| stocks | MiseEnStock (OneToOne Lot, `finalite`), MiseEnStockHapa |
+| stocks | MiseEnStock (OneToOne Lot, `finalite` calculée), MiseEnStockHapa (`destination`) |
 | provende | TypeProvende, Provende, ConsommationProvende |
 | effectifs | MouvementEffectif, EvenementMortalitePerte, CauseMortalite, CategoriePerte, BlocageSaisie, SortieStock, SortieStockLigne |
 | grossissement | LotGrossissement, Pesee (une par lot et par date), IndicateurLot (cache dérivé, OneToOne Pesee) |
@@ -62,6 +62,8 @@ Index : `context/README.md`. Règles métier de référence : `context/REGLES_DE
 - La mortalité, la perte et les sorties de stock sont **centralisées dans `effectifs`**, et la consommation dans `provende.ConsommationProvende`. Il n'y a pas de modèle de mortalité ou de consommation par domaine.
 - `effectifs` ne doit pas importer `grossissement` : il passe par les signaux `sortie_stock_avant_annulation`, `mouvement_avant_annulation` et `mouvement_avant_enregistrement` (`apps/effectifs/signals.py`), consommés par `apps/grossissement/receivers.py`.
 - La sortie vers le grossissement est faite par `grossissement.services.valider_sortie_grossissement` (une transaction, sans brouillon ni signal ; `SortieStock.statut` vaut `VALIDEE` ou `ANNULEE`), qui s'appuie sur `effectifs.services.preparer_sortie_stock` et `enregistrer_sortie_stock_validee`. Aperçu : `apercu_sortie_grossissement`.
+- **Destination par hapa** (retour 6) : `MiseEnStockHapa.destination` (`GROSSISSEMENT` | `VENTE`), `MiseEnStock.finalite` calculée (`GROSSISSEMENT` | `VENTE` | `MIXTE`, `stocks.services.finalite_depuis_destinations`). Un lot `MIXTE` ne sort vers le grossissement que par ses hapas « grossissement » (`hapas_grossissement_du_lot`). Lot 100 % vente : `CLOTUREE` dès la mise en stock.
+- **Sortie vente** : `effectifs.services.enregistrer_sortie_vente` (`POST sorties-stock/vente/`, aperçu `apercu-vente/`, A et D). `SortieStock` `VENTE` sans bassin de destination, mouvements `VENTE` par hapa, vente partielle possible, ni prix ni acheteur ; annulation par `annuler_sortie`. Spec : `docs/superpowers/specs/2026-11-29-retour-6-destination-par-hapa-design.md`.
 
 ## Clôture du traitement (`traitement`)
 - Boîte de validation : `GET /api/v1/traitement/{id}/apercu-cloture/` (tous les rôles, rien n'est écrit) résume lot, espèce, bassin, dates (ouverture, clôture = `date_cloture` facultative, aujourd'hui par défaut, durée ; `?date_cloture=AAAA-MM-JJ`), effectif initial, effectif final calculé depuis le registre, morts et pertes, taux de survie, `cloturable` / `raison_refus` (`preparer_cloture_traitement`).
@@ -91,7 +93,7 @@ Index : `context/README.md`. Règles métier de référence : `context/REGLES_DE
 - Provende figée : `provende` émet `distribution_avant_enregistrement` / `distribution_avant_annulation` (`apps/provende/signals.py`, `provende` n'importe pas `grossissement`) ; en bassin GROSSISSEMENT, `grossissement.receivers` refuse une distribution (ou son annulation) datée de la période d'un lot clôturé (mise en place → clôture), et toute distribution sans lot `ACTIF` en place à sa date. Traitement et stock ne sont pas concernés.
 
 ## Cycle de vie d'un lot (`Lot.stade`)
-`CREEE` → `EN_TRAITEMENT` (seulement si `parcours_production = TRAITEMENT_REQUIS` ; bassin de catégorie TRAITEMENT, hapas obligatoires) → `EN_STOCK` → (sortie totale validée et création du lot, une transaction) `EN_GROSSISSEMENT` → `CLOTUREE`.
+`CREEE` → `EN_TRAITEMENT` (seulement si `parcours_production = TRAITEMENT_REQUIS` ; bassin de catégorie TRAITEMENT, hapas obligatoires) → `EN_STOCK` → (sortie totale validée et création du lot, une transaction) `EN_GROSSISSEMENT` → `CLOTUREE`. Un lot dont tous les hapas de stock vont à la vente passe directement de la mise en stock à `CLOTUREE` ; ses hapas « vente » restent vendables.
 
 ## Conventions
 - Fuseau : `TIME_ZONE = "Indian/Antananarivo"` ; les dates-heures sont stockées en UTC, les dates locales (aujourd'hui, jour d'une distribution) suivent ce fuseau.
@@ -102,7 +104,7 @@ Index : `context/README.md`. Règles métier de référence : `context/REGLES_DE
 
 ## Décisions : ne pas implémenter sans nouvelle demande
 - Modification d'une mise en stock : impossible en pratique (refusée dès qu'il existe des mouvements) ; laissée telle quelle.
-- Sortie de stock à finalité `VENTE` : non implémentée.
+- Prix et acheteur d'une sortie vente : non enregistrés (validé par l'exploitant).
 - `supprimer_mise_en_stock` (suppression physique, outil de test) : conservée côté backend, rendue inaccessible côté frontend.
 
 ## Points connus à corriger

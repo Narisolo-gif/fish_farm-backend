@@ -74,10 +74,20 @@ A = Administrateur (support informatique), D = Directeur (directeur des opérati
    - dialogue « Mettre en stock maintenant ? » : **Oui** → formulaire de mise en stock (4.3) prérempli avec le lot ; **Non** → le lot reste `EN_TRAITEMENT`, ses hapas sont bloqués (aucune mortalité ni perte) jusqu'à la mise en stock.
 
 ### 4.3 Mise en stock (`/api/v1/stocks/`) — règles : section 5
-- `POST /` `{id_lot, id_bassin, finalite: "GROSSISSEMENT" | "VENTE", date_mise_en_stock, justification_ecart, observation, hapas: [{id_hapa, effectif_entrant}]}`.
+- `POST /` `{id_lot, id_bassin, date_mise_en_stock, justification_ecart, observation, hapas: [{id_hapa, effectif_entrant, destination: "GROSSISSEMENT" | "VENTE"}]}` (retour 6, 2026-11-29).
+  - Le formulaire demande la **destination de chaque hapa** et ne demande plus la finalité. La réponse renvoie `finalite` calculée (`GROSSISSEMENT`, `VENTE` ou `MIXTE`) et `hapas[].destination`.
+  - L'ancien corps `finalite` sans destination reste accepté.
+  - Si tous les hapas sont « vente », prévenir l'utilisateur que le lot sera **clôturé** dès l'enregistrement (aucun suivi biologique).
 - `date_mise_en_stock` : ni future, ni antérieure à la date de clôture du traitement (400 sur la clé `date_mise_en_stock`) ; le formulaire prend la date de clôture comme date minimale.
 - Afficher la référence d'effectif (effectif final du traitement, ou quantité initiale du lot sans traitement) : l'effectif entrant ne la dépasse jamais ; tout écart exige `justification_ecart`.
-- Pas de modification ni de suppression depuis l'interface (section 6). Le stock est vidé uniquement par la sortie vers le grossissement (4.7).
+- Pas de modification ni de suppression depuis l'interface (section 6). Le stock est vidé par la sortie vers le grossissement (4.7), qui prend les hapas « grossissement », et par la sortie vente (ci-dessous), qui vide les hapas « vente ».
+
+**Sortie vente** (A, D) : maquette « Sortie vente ». Exemple : `docs/contrats/sortie_vente.exemple.json`.
+1. Préremplir avec `GET /api/v1/effectifs/sorties-stock/apercu-vente/?id_lot=&date=`, qui renvoie `{id_lot, lignes: [{id_hapa, nom_hapa, effectif}]}` : les hapas « vente » du lot où il reste des poissons.
+2. Enregistrer avec `POST /api/v1/effectifs/sorties-stock/vente/` `{id_lot, date_sortie?, lignes: [{id_hapa, quantite}], observation?}`.
+   - Réponse 201 : la sortie, avec `type_sortie: "VENTE"` et `id_bassin_destination: null`.
+   - Réponse 400 sur la clé `lignes` si la quantité dépasse l'effectif du lot dans le hapa ; vente partielle permise.
+3. La liste des sorties se filtre par `?type_sortie=VENTE|GROSSISSEMENT`. L'annulation passe par la même route `…/{id}/annuler/` `{motif}`.
 
 ### 4.4 Registre (`/api/v1/effectifs/`)
 - `GET solde/?bassin=&espece=&date=` → `{bassin, reference_bassin, espece, date, effectif_vivant}`.
@@ -100,7 +110,7 @@ A = Administrateur (support informatique), D = Directeur (directeur des opérati
 
 ### 4.7 Grossissement (`/api/v1/grossissement/`) — `CONTEXTE_INDICATEURS_GROSSISSEMENT.md`
 **Sortie du stock et création du lot** (A, D), un écran en trois blocs sans brouillon :
-1. bloc sortie : lot en stock (finalité `GROSSISSEMENT`) et bassin de destination ;
+1. bloc sortie : lot en stock (finalité `GROSSISSEMENT` ou `MIXTE` : seuls ses hapas « grossissement » partent) et bassin de destination ;
 2. bloc pesée initiale : `date_pesee_initiale`, `pourcentage_echantillon` (10), `nombre_poissons_peses`, `poids_total_g` ;
 3. bloc lot : `code` (prérempli avec `code_propose`), `date_mise_en_place`, `effectif_entrant`, `justification_ecart`, `observation`.
 - À chaque changement : `POST lots-grossissement/apercu-sortie/` (mêmes champs, facultatifs) → valeurs calculées et erreurs, rien n'est écrit.
@@ -140,7 +150,7 @@ A = Administrateur (support informatique), D = Directeur (directeur des opérati
 3. `/api/v1/environnement/` exige depuis le 2026-11-17 un utilisateur connecté et actif (401 sans jeton) : les trois rôles lisent, saisissent et modifient ; seul l'Administrateur supprime une mesure (403 sinon). Envoyer le jeton sur tous ses appels.
 4. `DELETE /api/v1/stocks/{id}/` et `DELETE /api/v1/traitement/{id}/` sont des outils de test : ne pas les exposer.
 5. Une mise en stock n'est pas modifiable en pratique (refus dès qu'elle a des mouvements) : ne pas proposer de modification.
-6. La sortie de stock à finalité `VENTE` n'existe pas : un lot en stock « vente » ne sort pas.
+6. Depuis le 2026-11-29 (retour 6), la destination se choisit par hapa à la mise en stock, et la sortie vente existe (4.3). Un lot 100 % vente est `CLOTUREE` dès sa mise en stock, mais ses hapas « vente » restent vendables.
 7. Les routes d'authentification sont aussi exposées sous `/api/v1/auth/auth/…` (inclusion en double) : utiliser `/api/auth/…`.
 8. Jetons (depuis le 2026-11-26) : accès **30 minutes**, refresh 7 jours renouvelé à chaque usage (rotation, ancien en liste noire). Le frontend doit renouveler l'accès sur 401 puis rejouer la requête (fait par `src/lib/apiClient.ts`) ; sans activité pendant 7 jours, l'utilisateur se reconnecte.
 
