@@ -349,6 +349,8 @@ class EvenementMortalitePerte(models.Model):
 class SortieStock(models.Model):
     class TypeSortie(models.TextChoices):
         GROSSISSEMENT = "GROSSISSEMENT", "Grossissement"
+        # Vente depuis les hapas « vente » : pas de bassin de destination.
+        VENTE = "VENTE", "Vente"
 
     class Statut(models.TextChoices):
         VALIDEE = "VALIDEE", "Validée"
@@ -368,6 +370,9 @@ class SortieStock(models.Model):
         Bassin,
         on_delete=models.PROTECT,
         related_name="sorties_stock_destination",
+        # Obligatoire pour une sortie vers le grossissement, vide pour une vente.
+        null=True,
+        blank=True,
     )
     espece = models.CharField(max_length=20, choices=Lot.Espece.choices)
     date_sortie = models.DateTimeField(default=timezone.now)
@@ -434,10 +439,19 @@ class SortieStock(models.Model):
                 ),
                 name="sortie_stock_annulation_motivee",
             ),
+            # Une seule sortie vers le grossissement par lot ; la vente peut se
+            # faire en plusieurs fois.
             models.UniqueConstraint(
                 fields=["lot"],
-                condition=models.Q(statut="VALIDEE"),
+                condition=models.Q(statut="VALIDEE", type_sortie="GROSSISSEMENT"),
                 name="sortie_stock_lot_active_unique",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(type_sortie="VENTE", bassin_destination__isnull=True)
+                    | models.Q(type_sortie="GROSSISSEMENT", bassin_destination__isnull=False)
+                ),
+                name="sortie_stock_bassin_destination_selon_type",
             ),
         ]
 

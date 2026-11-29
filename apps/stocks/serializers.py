@@ -6,7 +6,7 @@ from rest_framework import serializers
 from apps.bassins.models import Bassin, Hapa
 from apps.lots.models import Lot
 
-from .models import MiseEnStock
+from .models import MiseEnStock, MiseEnStockHapa
 from .services import (
     creer_mise_en_stock,
     modifier_mise_en_stock,
@@ -20,6 +20,11 @@ class MiseEnStockHapaSerializer(serializers.Serializer):
     )
     nom_hapa = serializers.CharField(source="hapa.nom", read_only=True)
     effectif_entrant = serializers.IntegerField(min_value=1)
+    # Facultative en entrée seulement pour l'ancien corps (finalité du lot).
+    destination = serializers.ChoiceField(
+        choices=MiseEnStockHapa.Destination.choices,
+        required=False,
+    )
 
 
 class MiseEnStockSerializer(serializers.ModelSerializer):
@@ -108,9 +113,18 @@ class MiseEnStockSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         """Valide le bassin et la justification avant l'enregistrement."""
 
-        if self.instance is None and not attrs.get("finalite"):
+        # À la création : une destination par hapa, ou à défaut la finalité du lot.
+        lignes = attrs.get("lignes_hapas") or []
+        if (
+            self.instance is None
+            and not attrs.get("finalite")
+            and not (lignes and all(ligne.get("destination") for ligne in lignes))
+        ):
             raise serializers.ValidationError({
-                "finalite": "La finalité est obligatoire à la création."
+                "finalite": (
+                    "Indiquez la destination de chaque hapa "
+                    "(ou la finalité du lot)."
+                )
             })
         if self.instance is not None and "finalite" in attrs:
             raise serializers.ValidationError({

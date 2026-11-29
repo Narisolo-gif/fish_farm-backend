@@ -643,10 +643,23 @@ def _normaliser_date_sortie(date_sortie):
     return date_sortie
 
 
+def hapas_grossissement_du_lot(lot):
+    """Hapas de la mise en stock du lot dont la destination est le grossissement."""
+    from apps.stocks.models import MiseEnStockHapa
+
+    return set(
+        MiseEnStockHapa.objects.filter(
+            mise_en_stock__lot=lot,
+            destination=MiseEnStockHapa.Destination.GROSSISSEMENT,
+        ).values_list("hapa_id", flat=True)
+    )
+
+
 def _verifier_finalite_grossissement(lot):
     mise_en_stock = getattr(lot, "mise_en_stock", None)
     finalite = getattr(mise_en_stock, "finalite", None)
-    if finalite != "GROSSISSEMENT":
+    # Un lot mixte sort vers le grossissement par ses seuls hapas « grossissement ».
+    if finalite not in ("GROSSISSEMENT", "MIXTE"):
         if finalite:
             message = f"finalité du lot : {finalite}"
         else:
@@ -675,10 +688,15 @@ def calculer_lignes_sortie(lot, date_locale):
     bassins_stock = set(
         Bassin.objects.filter(categorie=Bassin.Categorie.STOCKS).values_list("pk", flat=True)
     )
+    # Lot mixte : seuls les hapas « grossissement » partent, les hapas « vente »
+    # restent en stock. Finalité GROSSISSEMENT : tous les hapas du lot (inchangé).
     hapas_lot = [
         ligne for ligne in effectifs_lot(lot.pk, a_la_date=date_locale)
         if ligne["id_hapa"] is not None and ligne["id_bassin"] in bassins_stock
     ]
+    if lot.mise_en_stock.finalite == "MIXTE":
+        hapas_grossissement = hapas_grossissement_du_lot(lot)
+        hapas_lot = [ligne for ligne in hapas_lot if ligne["id_hapa"] in hapas_grossissement]
     if not hapas_lot:
         raise ValidationError({"id_lot": "Le lot n’est présent dans aucun hapa de stock."})
     bassins_source = {ligne["id_bassin"] for ligne in hapas_lot}
@@ -781,9 +799,12 @@ def preparer_sortie_stock(lot, bassin_destination, date_locale):
                 "id_lot": f"Le hapa {hapa.nom} est bloqué : aucune sortie n’est possible."
             })
 
+    # Les ventes (partielles, répétables) ne comptent pas : une seule sortie
+    # vers le grossissement par lot.
     if SortieStock.objects.filter(
         lot=lot,
         statut=SortieStock.Statut.VALIDEE,
+        type_sortie=SortieStock.TypeSortie.GROSSISSEMENT,
     ).exists():
         raise ValidationError({
             "id_lot": "Une sortie active existe déjà pour ce lot."
@@ -889,6 +910,185 @@ def enregistrer_sortie_stock_validee(
     return sortie
 
 
+def _hapas_vente_du_lot(lot):
+    """Hapas de la mise en stock du lot dont la destination est la vente."""
+    from apps.stocks.models import MiseEnStockHapa
+
+    return set(
+        MiseEnStockHapa.objects.filter(
+            mise_en_stock__lot=lot,
+            destination=MiseEnStockHapa.Destination.VENTE,
+        ).values_list("hapa_id", flat=True)
+    )
+
+
+def apercu_sortie_vente(lot, date_locale):
+    """Hapas « vente » du lot où il reste des poissons, avec l'effectif du lot.
+
+    Lecture seule : sert à préremplir le formulaire de vente.
+    """
+    hapas_vente = _hapas_vente_du_lot(lot)
+    effectifs = {
+        ligne["id_hapa"]: ligne["effectif"]
+        for ligne in effectifs_lot(lot.pk, a_la_date=date_locale)
+        if ligne["id_hapa"] in hapas_vente and ligne["effectif"] > 0
+    }
+    hapas = Hapa.objects.filter(pk__in=effectifs).order_by("pk")
+    return [{"hapa": hapa, "effectif": effectifs[hapa.pk]} for hapa in hapas]
+
+
+def _effectif_minimal_du_lot_par_hapa(lot, hapa_ids, date_locale):
+    """Plus petit effectif du lot dans chaque hapa, de la date de vente à aujourd'hui.
+
+    Une vente datée dans le passé ne doit rendre l'effectif du lot négatif à
+    aucune date ultérieure (contrôle par lot, et non par hapa entier).
+    """
+    dates = {date_locale, max(date_locale, timezone.localdate())}
+    dates.update(
+        MouvementEffectif.objects.filter(hapa_id__in=hapa_ids, date_evenement__gt=date_locale)
+        .values_list("date_evenement", flat=True)
+        .distinct()
+    )
+    minimum = {}
+    for jour in sorted(dates):
+        par_hapa = {
+            ligne["id_hapa"]: ligne["effectif"]
+            for ligne in effectifs_lot(lot.pk, a_la_date=jour)
+            if ligne["id_hapa"] in hapa_ids
+        }
+        for hapa_id in hapa_ids:
+            minimum[hapa_id] = min(minimum.get(hapa_id, par_hapa.get(hapa_id, 0)), par_hapa.get(hapa_id, 0))
+    return minimum
+
+
+@transaction.atomic
+def enregistrer_sortie_vente(*, lot, lignes, date_sortie=None, utilisateur, observation=""):
+    """Vente de poissons depuis les hapas « vente » d'un lot (totale ou partielle).
+
+    Les poissons sortent du registre par des mouvements VENTE ; un hapa vidé
+    est libéré. Aucun suivi biologique : le stade du lot n'est pas modifié.
+    """
+    lot = Lot.objects.select_for_update().get(pk=lot.pk)
+    mise_en_stock = getattr(lot, "mise_en_stock", None)
+    if mise_en_stock is None:
+        raise ValidationError({"id_lot": "Ce lot n'a pas de mise en stock."})
+    date_sortie = _normaliser_date_sortie(date_sortie)
+    date_locale = timezone.localtime(date_sortie).date()
+    if date_locale < timezone.localtime(mise_en_stock.date_mise_en_stock).date():
+        raise ValidationError({
+            "date_sortie": "La date de vente ne peut pas précéder la mise en stock."
+        })
+    if not lignes:
+        raise ValidationError({"lignes": "Indiquez au moins un hapa et sa quantité vendue."})
+    hapa_ids = [ligne["hapa"].pk for ligne in lignes]
+    if len(hapa_ids) != len(set(hapa_ids)):
+        raise ValidationError({"lignes": "Un hapa ne peut être indiqué qu'une seule fois."})
+
+    Bassin.objects.select_for_update().filter(pk=mise_en_stock.bassin_id).first()
+    hapas = {
+        hapa.pk: hapa
+        for hapa in Hapa.objects.select_for_update().filter(pk__in=sorted(hapa_ids)).order_by("pk")
+    }
+    hapas_vente = _hapas_vente_du_lot(lot)
+    effectifs = _effectif_minimal_du_lot_par_hapa(lot, set(hapa_ids), date_locale)
+    for ligne in lignes:
+        hapa = hapas[ligne["hapa"].pk]
+        ligne["hapa"] = hapa
+        if hapa.pk not in hapas_vente:
+            raise ValidationError({
+                "lignes": f"Le hapa {hapa.nom} n'est pas un hapa vente de ce lot."
+            })
+        if not hapa.actif or hapa.statut != Hapa.Statut.ACTIF:
+            raise ValidationError({"lignes": f"Le hapa {hapa.nom} est inactif."})
+        if hapa_est_bloque(hapa.pk):
+            raise ValidationError({
+                "lignes": f"Le hapa {hapa.nom} est bloqué : aucune vente n'est possible."
+            })
+        quantite = ligne["quantite"]
+        disponible = effectifs.get(hapa.pk, 0)
+        if quantite <= 0:
+            raise ValidationError({"lignes": "La quantité vendue doit être positive."})
+        if quantite > disponible:
+            raise ValidationError({
+                "lignes": (
+                    f"Le hapa {hapa.nom} ne contient que {disponible} poissons "
+                    f"du lot {lot.reference} : impossible d'en vendre {quantite}."
+                )
+            })
+
+    total = sum(ligne["quantite"] for ligne in lignes)
+    sortie = SortieStock.objects.create(
+        type_sortie=SortieStock.TypeSortie.VENTE,
+        lot=lot,
+        bassin_destination=None,
+        espece=lot.espece,
+        date_sortie=date_sortie,
+        statut=SortieStock.Statut.VALIDEE,
+        observation=observation or "",
+        # Pas d'écart en vente : ce qui sort est ce qui est vendu.
+        effectif_sortant=total,
+        effectif_entrant=total,
+        utilisateur=utilisateur,
+        validee_par=utilisateur,
+        validee_le=timezone.now(),
+    )
+    SortieStockLigne.objects.bulk_create([
+        SortieStockLigne(sortie=sortie, hapa=ligne["hapa"], quantite=ligne["quantite"])
+        for ligne in lignes
+    ])
+    for ligne in lignes:
+        enregistrer_mouvement_operation(
+            operation=sortie,
+            bassin=ligne["hapa"].bassin,
+            espece=lot.espece,
+            type_mouvement=MouvementEffectif.TypeMouvement.VENTE,
+            quantite=ligne["quantite"],
+            date_evenement=date_locale,
+            saisi_par=utilisateur,
+            lot_origine=lot,
+            hapa=ligne["hapa"],
+        )
+    return sortie
+
+
+def _annuler_sortie_vente(sortie, motif, utilisateur):
+    """Annule les mouvements VENTE d'une sortie vente (contre-mouvements liés)."""
+    content_type = ContentType.objects.get_for_model(sortie)
+    mouvements = list(
+        MouvementEffectif.objects.filter(
+            operation_source_content_type=content_type,
+            operation_source_object_id=sortie.pk,
+            type_mouvement=MouvementEffectif.TypeMouvement.VENTE,
+        )
+        .select_for_update(of=("self",))
+        .order_by("id")
+    )
+    if len(mouvements) != sortie.lignes.count():
+        raise ValidationError({"detail": "Les mouvements de la vente sont incomplets."})
+    # Un hapa libéré par la vente a pu accueillir un lot destiné au grossissement :
+    # y remettre les poissons vendus mélangerait deux lots.
+    from apps.stocks.models import MiseEnStockHapa
+
+    for ligne in sortie.lignes.select_related("hapa"):
+        for lot_id in lots_presents_dans_hapa(ligne.hapa_id):
+            if lot_id == sortie.lot_id:
+                continue
+            destination = (
+                MiseEnStockHapa.objects.filter(mise_en_stock__lot_id=lot_id, hapa_id=ligne.hapa_id)
+                .values_list("destination", flat=True)
+                .first()
+            )
+            if destination != MiseEnStockHapa.Destination.VENTE:
+                raise ValidationError({
+                    "detail": (
+                        f"Le hapa {ligne.hapa.nom} accueille maintenant un autre lot "
+                        "destiné au grossissement : la vente ne peut plus être annulée."
+                    )
+                })
+    for mouvement in reversed(mouvements):
+        annuler_mouvement(mouvement.pk, motif_annulation=motif, saisi_par=utilisateur)
+
+
 def _avant_annulation_grossissement(sortie, utilisateur):
     from .signals import sortie_stock_avant_annulation
 
@@ -908,6 +1108,15 @@ def annuler_sortie(sortie_id, motif, utilisateur):
         })
     if not motif or not motif.strip():
         raise ValidationError({"motif": "Le motif d’annulation est obligatoire."})
+
+    if sortie.type_sortie == SortieStock.TypeSortie.VENTE:
+        _annuler_sortie_vente(sortie, motif, utilisateur)
+        sortie.statut = SortieStock.Statut.ANNULEE
+        sortie.motif_annulation = motif.strip()
+        sortie.annulee_par = utilisateur
+        sortie.annulee_le = timezone.now()
+        sortie.save()
+        return sortie
 
     _avant_annulation_grossissement(sortie, utilisateur)
     content_type = ContentType.objects.get_for_model(sortie)

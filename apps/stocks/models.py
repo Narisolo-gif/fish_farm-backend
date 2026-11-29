@@ -10,6 +10,8 @@ class MiseEnStock(models.Model):
     class Finalite(models.TextChoices):
         GROSSISSEMENT = "GROSSISSEMENT", "Grossissement"
         VENTE = "VENTE", "Vente"
+        # Calculée : des hapas vers le grossissement et d'autres vers la vente.
+        MIXTE = "MIXTE", "Mixte"
 
     lot = models.OneToOneField(
         "lots.Lot",
@@ -79,6 +81,12 @@ class MiseEnStock(models.Model):
 
 
 class MiseEnStockHapa(models.Model):
+    class Destination(models.TextChoices):
+        """Destination des poissons du hapa, choisie à la mise en stock."""
+
+        GROSSISSEMENT = "GROSSISSEMENT", "Grossissement"
+        VENTE = "VENTE", "Vente"
+
     mise_en_stock = models.ForeignKey(
         MiseEnStock,
         on_delete=models.PROTECT,
@@ -90,6 +98,14 @@ class MiseEnStockHapa(models.Model):
         related_name="lignes_mise_en_stock",
     )
     effectif_entrant = models.PositiveIntegerField()
+    # Vide seulement pour les mises en stock anciennes sans finalité ;
+    # l'API l'exige pour toute nouvelle mise en stock.
+    destination = models.CharField(
+        max_length=20,
+        choices=Destination.choices,
+        null=True,
+        blank=True,
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

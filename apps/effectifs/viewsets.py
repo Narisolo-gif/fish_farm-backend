@@ -8,6 +8,7 @@ from rest_framework.response import Response
 
 from apps.bassins.models import Bassin, Hapa
 from apps.core.permissions import PermissionMatrice
+from apps.lots.models import Lot
 
 from .calculs import effectifs_par_hapa
 from .models import (
@@ -26,9 +27,12 @@ from .serializers import (
     EvenementMortalitePerteSerializer,
     MouvementEffectifSerializer,
     SortieStockSerializer,
+    SortieVenteSerializer,
 )
 from .services import (
     annuler_sortie,
+    apercu_sortie_vente,
+    enregistrer_sortie_vente,
     annuler_evenement,
     annuler_mouvement,
     solde_bassin_espece_date,
@@ -343,6 +347,11 @@ class SortieStockViewSet(viewsets.ReadOnlyModelViewSet):
             if statut not in SortieStock.Statut.values:
                 raise ValidationError({"statut": "Statut inconnu."})
             queryset = queryset.filter(statut=statut)
+        type_sortie = params.get("type_sortie")
+        if type_sortie:
+            if type_sortie not in SortieStock.TypeSortie.values:
+                raise ValidationError({"type_sortie": "Type de sortie inconnu."})
+            queryset = queryset.filter(type_sortie=type_sortie)
 
         for parametre, champ in (
             ("lot", "lot_id"),
@@ -377,6 +386,43 @@ class SortieStockViewSet(viewsets.ReadOnlyModelViewSet):
         if date_max:
             queryset = queryset.filter(date_sortie__date__lte=date_max)
         return queryset.order_by("-date_sortie", "-id")
+
+    @action(detail=False, methods=["post"], url_path="vente")
+    def vente(self, request):
+        """Vente depuis les hapas « vente » d'un lot (totale ou partielle)."""
+        serializer = SortieVenteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        donnees = serializer.validated_data
+        sortie = enregistrer_sortie_vente(
+            lot=donnees["lot"],
+            lignes=[dict(ligne) for ligne in donnees["lignes"]],
+            date_sortie=donnees.get("date_sortie"),
+            utilisateur=request.user,
+            observation=donnees.get("observation", ""),
+        )
+        return Response(self.get_serializer(sortie).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=["get"], url_path="apercu-vente")
+    def apercu_vente(self, request):
+        """Hapas « vente » d'un lot et leur effectif, pour préremplir la vente."""
+        id_lot = request.query_params.get("id_lot", "")
+        if not id_lot.isdigit():
+            raise ValidationError({"id_lot": "Identifiant de lot obligatoire."})
+        lot = Lot.objects.filter(pk=id_lot).first()
+        if lot is None:
+            raise NotFound("Lot introuvable.")
+        valeur_date = request.query_params.get("date")
+        date_locale = parse_date(valeur_date) if valeur_date else timezone.localdate()
+        if date_locale is None:
+            raise ValidationError({"date": "Format invalide. Utilisez YYYY-MM-DD."})
+        lignes = apercu_sortie_vente(lot, date_locale)
+        return Response({
+            "id_lot": lot.pk,
+            "lignes": [
+                {"id_hapa": ligne["hapa"].pk, "nom_hapa": ligne["hapa"].nom, "effectif": ligne["effectif"]}
+                for ligne in lignes
+            ],
+        })
 
     @action(detail=True, methods=["post"], url_path="annuler")
     def annuler(self, request, pk=None):

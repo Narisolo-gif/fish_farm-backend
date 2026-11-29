@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.bassins.models import Bassin, Hapa
+from apps.lots.models import Lot
 
 from .models import (
     CategoriePerte,
@@ -123,9 +124,11 @@ class SortieStockSerializer(serializers.ModelSerializer):
     )
     reference_bassin_source = serializers.SerializerMethodField()
     id_bassin_source = serializers.SerializerMethodField()
+    # Vide pour une vente (pas de bassin de destination).
     reference_bassin_destination = serializers.CharField(
         source="bassin_destination.reference",
         read_only=True,
+        allow_null=True,
     )
     id_user = serializers.IntegerField(source="utilisateur_id", read_only=True)
     ecart_effectif = serializers.IntegerField(read_only=True, allow_null=True)
@@ -172,6 +175,26 @@ class SortieStockSerializer(serializers.ModelSerializer):
     def get_reference_bassin_source(self, instance):
         hapa = self._hapa_source(instance)
         return hapa.bassin.reference if hapa is not None else None
+
+
+class LigneVenteSerializer(serializers.Serializer):
+    id_hapa = serializers.PrimaryKeyRelatedField(source="hapa", queryset=Hapa.objects.all())
+    quantite = serializers.IntegerField(min_value=1)
+
+
+class SortieVenteSerializer(serializers.Serializer):
+    """Corps de `POST sorties-stock/vente/` : quantités vendues par hapa « vente »."""
+
+    id_lot = serializers.PrimaryKeyRelatedField(source="lot", queryset=Lot.objects.all())
+    date_sortie = serializers.DateTimeField(required=False)
+    lignes = LigneVenteSerializer(many=True, allow_empty=False)
+    observation = serializers.CharField(required=False, allow_blank=True, default="")
+
+    def validate_lignes(self, lignes):
+        hapa_ids = [ligne["hapa"].pk for ligne in lignes]
+        if len(hapa_ids) != len(set(hapa_ids)):
+            raise serializers.ValidationError("Un hapa ne peut être indiqué qu'une seule fois.")
+        return lignes
 
 
 class AnnulationSortieStockSerializer(serializers.Serializer):

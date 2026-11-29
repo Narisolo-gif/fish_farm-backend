@@ -113,17 +113,75 @@ def _verifier_effectif_entrant(lot, effectif_entrant):
             )
         })
 
+def finalite_depuis_destinations(destinations):
+    """Finalité du lot déduite des destinations de ses hapas."""
+    destinations = set(destinations)
+    if destinations == {MiseEnStockHapa.Destination.GROSSISSEMENT}:
+        return MiseEnStock.Finalite.GROSSISSEMENT
+    if destinations == {MiseEnStockHapa.Destination.VENTE}:
+        return MiseEnStock.Finalite.VENTE
+    return MiseEnStock.Finalite.MIXTE
+
+
+def _completer_destinations(lignes_hapas, finalite):
+    """Destination de chaque ligne ; à défaut, la finalité du lot (ancien corps).
+
+    Renvoie la finalité calculée ; refuse une finalité qui contredit les lignes.
+    """
+    if finalite is not None and finalite not in MiseEnStock.Finalite.values:
+        raise ValidationError({"finalite": "La finalité doit être valide."})
+    for ligne in lignes_hapas:
+        if not ligne.get("destination"):
+            if finalite in MiseEnStockHapa.Destination.values:
+                ligne["destination"] = finalite
+            else:
+                raise ValidationError({
+                    "hapas": (
+                        "Choisissez la destination (grossissement ou vente) "
+                        "de chaque hapa."
+                    )
+                })
+    calculee = finalite_depuis_destinations(
+        ligne["destination"] for ligne in lignes_hapas
+    )
+    if finalite is not None and finalite != calculee:
+        raise ValidationError({
+            "finalite": (
+                "La finalité ne correspond pas aux destinations des hapas "
+                f"(attendu : {MiseEnStock.Finalite(calculee).label})."
+            )
+        })
+    return calculee
+
+
+def _destination_du_lot_dans_hapa(lot_id, hapa_id, finalite_du_lot):
+    """Destination d'un lot déjà présent dans un hapa (sa ligne de mise en stock)."""
+    destination = (
+        MiseEnStockHapa.objects.filter(mise_en_stock__lot_id=lot_id, hapa_id=hapa_id)
+        .values_list("destination", flat=True)
+        .first()
+    )
+    if destination is None and finalite_du_lot in MiseEnStockHapa.Destination.values:
+        return finalite_du_lot
+    return destination
+
+
 @transaction.atomic
 def creer_mise_en_stock(validated_data, utilisateur):
-    """Enregistre l'entrée en stock et fait passer le lot à EN_STOCK."""
+    """Enregistre l'entrée en stock, avec une destination par hapa.
+
+    Le lot passe à EN_STOCK, ou à CLOTUREE s'il part entièrement à la vente
+    (plus de suivi biologique).
+    """
     validated_data = dict(validated_data)
     validated_data.pop("hapa", None)
-    finalite = validated_data.get("finalite")
-    if finalite not in MiseEnStock.Finalite.values:
-        raise ValidationError({
-            "finalite": "La finalité est obligatoire et doit être valide."
-        })
+    finalite_demandee = validated_data.pop("finalite", None) or None
     lignes_hapas = validated_data.pop("lignes_hapas", None)
+    finalite = (
+        _completer_destinations(lignes_hapas, finalite_demandee)
+        if lignes_hapas
+        else finalite_demandee
+    )
     effectif_client = validated_data.pop("effectif_entrant", None)
     date_mise_en_stock = (
         validated_data.get("date_mise_en_stock") or timezone.now()
@@ -259,27 +317,36 @@ def creer_mise_en_stock(validated_data, utilisateur):
         }
         for hapa_id, lot_id in presents
     ]
+    destination_par_hapa = {
+        ligne["hapa"].pk: ligne["destination"] for ligne in lignes_hapas
+    }
+    # Mélange jugé hapa par hapa, sur la destination de chaque lot présent.
     for mouvement in mouvements_lots:
         hapa = hapas_by_id[mouvement["hapa_id"]]
-        finalite_existante = mouvement["lot_origine__mise_en_stock__finalite"]
-        if finalite_existante is None:
+        destination = destination_par_hapa[hapa.pk]
+        destination_existante = _destination_du_lot_dans_hapa(
+            mouvement["lot_origine_id"],
+            hapa.pk,
+            mouvement["lot_origine__mise_en_stock__finalite"],
+        )
+        if destination_existante is None:
             raise ValidationError({
                 "hapas": (
                     f"Le hapa {hapa.nom} contient déjà un lot sans finalité."
                 )
             })
-        if finalite_existante != finalite:
-            libelle_finalite = MiseEnStock.Finalite(finalite_existante).label
+        if destination_existante != destination:
+            libelle_finalite = MiseEnStockHapa.Destination(destination_existante).label
             raise ValidationError({
                 "hapas": (
                     f"Le hapa {hapa.nom} contient déjà un lot de finalité "
                     f"{libelle_finalite}."
                 )
             })
-        # Un lot destiné au grossissement doit rester seul dans ses hapas :
+        # Un hapa destiné au grossissement contient le lot seul :
         # la sortie vers le grossissement transfère tout le contenu du hapa.
         if (
-            finalite == MiseEnStock.Finalite.GROSSISSEMENT
+            destination == MiseEnStockHapa.Destination.GROSSISSEMENT
             and mouvement["lot_origine_id"] != lot.pk
         ):
             reference = infos_lots[mouvement["lot_origine_id"]]["reference"]
@@ -306,6 +373,7 @@ def creer_mise_en_stock(validated_data, utilisateur):
     validated_data["lot"] = lot
     validated_data["utilisateur"] = utilisateur
     validated_data["effectif_entrant"] = effectif
+    validated_data["finalite"] = finalite
 
     mise_en_stock = MiseEnStock.objects.create(**validated_data)
     MiseEnStockHapa.objects.bulk_create([
@@ -313,6 +381,7 @@ def creer_mise_en_stock(validated_data, utilisateur):
             mise_en_stock=mise_en_stock,
             hapa=ligne["hapa"],
             effectif_entrant=ligne["effectif_entrant"],
+            destination=ligne["destination"],
         )
         for ligne in lignes_hapas
     ])
@@ -359,10 +428,68 @@ def creer_mise_en_stock(validated_data, utilisateur):
         )
 
     # Le changement de stade et la création sont dans la même transaction.
+    # Un lot 100 % vente reste EN_STOCK : sa clôture est manuelle (cloturer_lot_vente).
     lot.stade = Lot.Stade.EN_STOCK
     lot.save(update_fields=["stade", "updated_at"])
 
     return mise_en_stock
+
+
+def preparer_cloture_vente(mise_en_stock):
+    """Aperçu de la clôture manuelle d'un lot 100 % vente ; rien n'est écrit.
+
+    La clôture n'est possible que si tous les poissons du lot ont quitté ses
+    hapas « vente » (vendus, ou morts saisis en mortalité).
+    """
+    from apps.effectifs.services import apercu_sortie_vente
+
+    lot = mise_en_stock.lot
+    lignes = [
+        {"id_hapa": ligne["hapa"].pk, "nom_hapa": ligne["hapa"].nom, "effectif": ligne["effectif"]}
+        for ligne in apercu_sortie_vente(lot, timezone.localdate())
+    ]
+    restant = sum(ligne["effectif"] for ligne in lignes)
+    raison = None
+    if mise_en_stock.finalite != MiseEnStock.Finalite.VENTE:
+        raison = (
+            "Seul un lot entièrement destiné à la vente se clôture ici ; un lot "
+            "avec des hapas grossissement se clôture avec son lot de grossissement."
+        )
+    elif lot.stade != Lot.Stade.EN_STOCK:
+        raison = f"Le lot est au stade {lot.get_stade_display()} : il ne peut pas être clôturé."
+    elif restant > 0:
+        raison = (
+            f"Il reste {restant} poissons dans les hapas vente : vendez-les ou "
+            "saisissez les mortalités avant de clôturer."
+        )
+    return {
+        "id_mise_en_stock": mise_en_stock.pk,
+        "id_lot": lot.pk,
+        "reference_lot": lot.reference,
+        "stade": lot.stade,
+        "finalite": mise_en_stock.finalite,
+        "lignes": lignes,
+        "effectif_restant": restant,
+        "cloturable": raison is None,
+        "raison_refus": raison,
+    }
+
+
+@transaction.atomic
+def cloturer_lot_vente(mise_en_stock_id):
+    """Clôture manuelle d'un lot 100 % vente dont les hapas vente sont vides.
+
+    Aucun mouvement : le lot passe seulement à CLOTUREE.
+    """
+    mise_en_stock = MiseEnStock.objects.select_related("lot").get(pk=mise_en_stock_id)
+    lot = Lot.objects.select_for_update().get(pk=mise_en_stock.lot_id)
+    mise_en_stock.lot = lot
+    apercu = preparer_cloture_vente(mise_en_stock)
+    if not apercu["cloturable"]:
+        raise ValidationError({"id_lot": apercu["raison_refus"]})
+    lot.stade = Lot.Stade.CLOTUREE
+    lot.save(update_fields=["stade", "updated_at"])
+    return lot
 
 
 @transaction.atomic

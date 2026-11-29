@@ -57,8 +57,8 @@ Documents liés (voir `context/README.md`) :
 
 - Enceinte en filet dans un bassin, qui sépare un groupe de poissons.
 - **Obligatoire** dans les bassins de TRAITEMENT et de STOCKS ; **interdit** en GROSSISSEMENT (un bassin de grossissement doit être sans hapa actif).
-- Un hapa est **neutre** : la finalité (`GROSSISSEMENT` ou `VENTE`) est portée par `MiseEnStock.finalite`.
-- Un lot destiné au grossissement ne partage pas son hapa de stock avec un autre lot (le mélange reste possible pour la finalité `VENTE`, ce qui rend alors la provende du hapa non attribuable à un seul lot).
+- Un hapa est **neutre** : la destination des poissons (`GROSSISSEMENT` ou `VENTE`) est portée par la ligne de mise en stock `MiseEnStockHapa.destination`, hapa par hapa (retour 6, 2026-11-29).
+- Un hapa de stock destiné au grossissement contient un seul lot. Le mélange reste possible entre lots dont la destination est `VENTE` dans ce hapa ; la provende de ce hapa n'est alors pas attribuable à un seul lot.
 
 ## 4. Traitement (app `traitement`)
 
@@ -77,7 +77,17 @@ Documents liés (voir `context/README.md`) :
 ## 5. Mise en stock (app `stocks`)
 
 - Un lot a au plus une mise en stock (OneToOne) ; le lot entier est transféré.
-- Conditions : lot au stade `CREEE` (sans traitement) ou `EN_TRAITEMENT` avec traitement `CLOTUREE` (le parcours n'est pas contrôlé : un lot `TRAITEMENT_REQUIS` encore `CREEE` peut être mis en stock sans traitement, voir section 12) ; bassin actif de catégorie STOCKS avec au moins un hapa actif ; `finalite` obligatoire ; **un ou plusieurs hapas** de stock (`MiseEnStockHapa`, effectif entrant par hapa).
+- Conditions : lot au stade `CREEE` (sans traitement) ou `EN_TRAITEMENT` avec traitement `CLOTUREE` (le parcours n'est pas contrôlé : un lot `TRAITEMENT_REQUIS` encore `CREEE` peut être mis en stock sans traitement, voir section 12) ; bassin actif de catégorie STOCKS avec au moins un hapa actif ; **un ou plusieurs hapas** de stock (`MiseEnStockHapa`, effectif entrant et **destination** par hapa).
+- **Destination par hapa** (retour 6, 2026-11-29) : `GROSSISSEMENT` ou `VENTE`. Le lot reste un seul lot.
+  - Sa `finalite` est **calculée** : `GROSSISSEMENT` si tous ses hapas vont au grossissement, `VENTE` s'ils vont tous à la vente, `MIXTE` sinon.
+  - Compatibilité : un corps qui ne donne que `finalite` (`GROSSISSEMENT` ou `VENTE`) applique cette destination à tous les hapas. Une finalité qui contredit les destinations est refusée (400 sur `finalite`).
+  - Le mélange avec un lot déjà présent se juge hapa par hapa (section 3).
+- Stade après la mise en stock : `EN_STOCK`, y compris pour un lot entièrement destiné à la vente. Les poissons « vente » ne font plus l'objet d'un suivi biologique.
+- **Clôture manuelle d'un lot 100 % vente** (décision du développeur, 2026-11-29) :
+  - `GET /api/v1/stocks/{id}/apercu-cloture/` (tous les rôles, rien n'est écrit) donne les hapas vente non vides, `effectif_restant`, `cloturable` et `raison_refus` ;
+  - `POST …/cloturer/` (Administrateur, Directeur) fait passer le lot à `CLOTUREE`, **sans mouvement** ;
+  - conditions : finalité `VENTE`, lot `EN_STOCK`, et hapas vente **vides** (tout vendu, ou morts saisis en mortalité) ;
+  - un lot `MIXTE` se clôture avec son lot de grossissement.
 - `effectif_entrant` (somme des hapas) > 0 et **jamais supérieur** à la référence : `effectif_final` du traitement, ou `quantite_initiale` du lot sans traitement. `ecart_effectif` = entrant − référence ; si non nul, `justification_ecart` obligatoire ; aucun mouvement de perte pour l'écart.
 - `date_mise_en_stock` : saisissable, pas dans le futur, et jamais antérieure à la clôture du traitement du lot.
 - Dans une transaction : `SORTIE` de chaque hapa de traitement (refusée si son effectif a bougé depuis la clôture), levée des blocages, `ENTREE` dans chaque hapa de stock, lot au stade `EN_STOCK`.
@@ -105,9 +115,21 @@ Documents liés (voir `context/README.md`) :
 
 ## 8. Sortie de stock
 
-- Seule la sortie vers le **grossissement** est implémentée (finalité `GROSSISSEMENT`), par le flux unique de la section 9. La sortie pour la finalité `VENTE` n'est **pas** implémentée (décision du 2026-11-17).
-- Sortie **totale** du lot d'origine ; les lignes par hapa sont calculées par le serveur. Statuts `VALIDEE` / `ANNULEE` (pas de brouillon).
-- Annulation (Administrateur, Directeur, motif obligatoire) : contre-mouvements, lot d'origine revenu `EN_STOCK`, lot de grossissement supprimé ; refusée si le lot de grossissement a une pesée (même annulée) ou est clôturé.
+Deux types de sortie (`SortieStock.type_sortie`) ; statuts `VALIDEE` / `ANNULEE` (pas de brouillon).
+
+**Vers le grossissement** (`GROSSISSEMENT`), par le flux unique de la section 9 :
+- Le lot doit avoir la finalité `GROSSISSEMENT` ou `MIXTE`.
+- Sortie **totale** des hapas « grossissement » du lot (pour un lot `MIXTE`, les hapas « vente » restent en stock). Les lignes par hapa sont calculées par le serveur. Une seule sortie validée de ce type par lot.
+- Annulation (Administrateur, Directeur, motif obligatoire) : contre-mouvements, lot d'origine revenu `EN_STOCK`, lot de grossissement supprimé. Elle est refusée si le lot de grossissement a une pesée (même annulée) ou est clôturé.
+
+**Vente** (`VENTE`, retour 6, 2026-11-29) :
+- Route : `POST /api/v1/effectifs/sorties-stock/vente/` `{id_lot, date_sortie?, lignes: [{id_hapa, quantite}], observation?}`, réservée à l'Administrateur et au Directeur.
+- Chaque hapa doit être un hapa « vente » de ce lot, actif et non bloqué. La quantité doit être positive et ne pas dépasser l'effectif **du lot** dans ce hapa (registre) ; la date ne peut être ni future ni antérieure à la mise en stock.
+- La vente peut être partielle, en plusieurs fois. Elle n'enregistre ni prix ni acheteur.
+- Écrit une `SortieStock` `VENTE` sans bassin de destination (`effectif_sortant` = `effectif_entrant` = total vendu), ses lignes, et un mouvement `VENTE` par hapa, avec le lot d'origine. Un hapa vidé est libéré.
+- Le stade du lot n'est pas modifié : la vente est acceptée pour un lot `EN_STOCK`, `EN_GROSSISSEMENT` ou `CLOTUREE`.
+- Aperçu pour le formulaire : `GET …/sorties-stock/apercu-vente/?id_lot=&date=`.
+- Annulation : la même route `POST …/sorties-stock/{id}/annuler/` `{motif}`. Les mouvements `VENTE` reçoivent des contre-mouvements `ANNULATION`.
 
 ## 9. Grossissement (résumé)
 
@@ -160,7 +182,7 @@ Détail : `CONTEXTE_INDICATEURS_GROSSISSEMENT.md` et `CONTEXTE_CLOTURE_LOT.md`.
 ## 11. Décisions : ne pas implémenter sans nouvelle demande
 
 - Modification d'une mise en stock (aujourd'hui impossible en pratique).
-- Sortie de stock à finalité `VENTE`.
+- Prix et acheteur d'une sortie vente (validé par l'exploitant le 2026-11-29 : seulement les quantités).
 - Suppression d'une mise en stock depuis le frontend.
 
 ## 12. Points ouverts
@@ -170,7 +192,7 @@ Détail : `CONTEXTE_INDICATEURS_GROSSISSEMENT.md` et `CONTEXTE_CLOTURE_LOT.md`.
 - Biais de l'ICA calculé sur les poissons vivants seulement : accepté ou non.
 - Âge maximal de la dernière pesée pour clôturer un lot de grossissement.
 - Unités des paramètres environnementaux (°C, mg/L…), non enregistrées en base. (Droits tranchés : les trois rôles lisent, saisissent et modifient ; seul l'Administrateur supprime une mesure.)
-- Attribution de la provende d'un hapa de stock partagé par plusieurs lots (finalité `VENTE`).
+- Attribution de la provende d'un hapa de stock partagé par plusieurs lots (destination `VENTE`).
 - Mise en stock d'un lot `TRAITEMENT_REQUIS` sans traitement : aujourd'hui acceptée (aucun contrôle du parcours).
 - Fin de vie d'un lot perdu avant le grossissement (effectif nul en traitement ou en stock) : à concevoir. La route `PATCH /api/v1/lots/{id}/cloturer/`, qui forçait `CLOTUREE` sans contrôle, est bloquée (commentée dans `apps/lots/viewsets.py`).
 

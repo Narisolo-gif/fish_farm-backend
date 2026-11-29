@@ -37,7 +37,10 @@ ATTENDU = {
     "eclosions": {**CRUD, "desactiver": PILOTAGE, "getbyref_pontes": TOUS, "getbydateEclosion": TOUS},
     "lots": {**CRUD, "effectif": TOUS},
     "traitement": {**CRUD, "effectifs": TOUS, "apercu_cloture": TOUS, "cloturer": PILOTAGE},
-    "stocks": {**LECTURE, "create": PILOTAGE, "update": PILOTAGE, "partial_update": PILOTAGE, "destroy": {A}},
+    "stocks": {
+        **LECTURE, "create": PILOTAGE, "update": PILOTAGE, "partial_update": PILOTAGE, "destroy": {A},
+        "apercu_cloture": TOUS, "cloturer": PILOTAGE,
+    },
     "mouvements": {**LECTURE, "solde": TOUS, "par_hapa": TOUS, "annuler": PILOTAGE},
     "evenements_mortalite_perte": {**LECTURE, "totaux": TOUS, "create": TERRAIN, "annuler": PILOTAGE},
     "consommations_provende": {
@@ -48,7 +51,7 @@ ATTENDU = {
         **LECTURE, "historique_bassin": TOUS, "derniere_mesure_bassin": TOUS, "dernieres_mesures": TOUS,
         "create": TERRAIN, "update": PILOTAGE, "partial_update": PILOTAGE, "destroy": PILOTAGE,
     },
-    "sorties_stock": {**LECTURE, "annuler": PILOTAGE},
+    "sorties_stock": {**LECTURE, "annuler": PILOTAGE, "vente": PILOTAGE, "apercu_vente": PILOTAGE},
     "lots_grossissement": {
         **LECTURE, "suivi": TOUS, "contexte_ia": TOUS | {S}, "expliquer_alerte": TOUS, "origine": TOUS, "apercu_cloture": TOUS, "historique_clotures": TOUS,
         "apercu_sortie": PILOTAGE, "create": PILOTAGE, "partial_update": PILOTAGE,

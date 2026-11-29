@@ -1,0 +1,2556 @@
+{
+  "info": {
+    "name": "Fish Farm — retour 6 : destination par hapa et sortie vente",
+    "description": "Mise en stock avec une destination par hapa, sortie vente (partielle, annulation) et sortie vers le grossissement d'un lot mixte. Généré par tests/postman/generer_retour6.py : ne pas modifier à la main.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Connexions",
+      "item": [
+        {
+          "name": "00.01 Connexion administrateur (support)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = new Date();",
+                  "const pad = (n) => String(n).padStart(2, '0');",
+                  "pm.collectionVariables.set('fc_run', `FC-${t.getUTCFullYear()}${pad(t.getUTCMonth() + 1)}${pad(t.getUTCDate())}-${pad(t.getUTCHours())}${pad(t.getUTCMinutes())}${pad(t.getUTCSeconds())}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_token_admin = lire(data, \"access\");",
+                  "pm.test(\"Capture fc_token_admin\", function () { pm.expect(fc_token_admin, \"access\").to.not.be.undefined; pm.expect(fc_token_admin).to.not.be.null; });",
+                  "if (fc_token_admin !== undefined && fc_token_admin !== null) pm.collectionVariables.set(\"fc_token_admin\", String(fc_token_admin));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login/",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{admin_username}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "00.02 Connexion directeur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_token_directeur = lire(data, \"access\");",
+                  "pm.test(\"Capture fc_token_directeur\", function () { pm.expect(fc_token_directeur, \"access\").to.not.be.undefined; pm.expect(fc_token_directeur).to.not.be.null; });",
+                  "if (fc_token_directeur !== undefined && fc_token_directeur !== null) pm.collectionVariables.set(\"fc_token_directeur\", String(fc_token_directeur));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login/",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{director_username}}\",\n  \"password\": \"{{director_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "00.03 Connexion gestionnaire (gérante)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_token_gestionnaire = lire(data, \"access\");",
+                  "pm.test(\"Capture fc_token_gestionnaire\", function () { pm.expect(fc_token_gestionnaire, \"access\").to.not.be.undefined; pm.expect(fc_token_gestionnaire).to.not.be.null; });",
+                  "if (fc_token_gestionnaire !== undefined && fc_token_gestionnaire !== null) pm.collectionVariables.set(\"fc_token_gestionnaire\", String(fc_token_gestionnaire));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login/",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{manager_username}}\",\n  \"password\": \"{{manager_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "00.04 Connexion employé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_token_employe = lire(data, \"access\");",
+                  "pm.test(\"Capture fc_token_employe\", function () { pm.expect(fc_token_employe, \"access\").to.not.be.undefined; pm.expect(fc_token_employe).to.not.be.null; });",
+                  "if (fc_token_employe !== undefined && fc_token_employe !== null) pm.collectionVariables.set(\"fc_token_employe\", String(fc_token_employe));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/auth/login/",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{employee_username}}\",\n  \"password\": \"{{employee_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Préparation (bassins, hapas, lots)",
+      "item": [
+        {
+          "name": "01.01 Directeur : créer le bassin R6-STK",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_bassin_r6_stk = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_bassin_r6_stk\", function () { pm.expect(fc_bassin_r6_stk, \"id\").to.not.be.undefined; pm.expect(fc_bassin_r6_stk).to.not.be.null; });",
+                  "if (fc_bassin_r6_stk !== undefined && fc_bassin_r6_stk !== null) pm.collectionVariables.set(\"fc_bassin_r6_stk\", String(fc_bassin_r6_stk));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/bassins/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-R6-STK-{{fc_run}}\",\n  \"categorie\": \"STOCKS\",\n  \"capacity\": 100000,\n  \"statut\": \"ACTIF\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.02 Directeur : créer le hapa HG",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_hapa_hg = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_hapa_hg\", function () { pm.expect(fc_hapa_hg, \"id\").to.not.be.undefined; pm.expect(fc_hapa_hg).to.not.be.null; });",
+                  "if (fc_hapa_hg !== undefined && fc_hapa_hg !== null) pm.collectionVariables.set(\"fc_hapa_hg\", String(fc_hapa_hg));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/bassins/hapas/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bassin\": \"{{fc_bassin_r6_stk}}\",\n  \"nom\": \"FC-HG-{{fc_run}}\",\n  \"actif\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.03 Directeur : créer le hapa HV1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_hapa_hv1 = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_hapa_hv1\", function () { pm.expect(fc_hapa_hv1, \"id\").to.not.be.undefined; pm.expect(fc_hapa_hv1).to.not.be.null; });",
+                  "if (fc_hapa_hv1 !== undefined && fc_hapa_hv1 !== null) pm.collectionVariables.set(\"fc_hapa_hv1\", String(fc_hapa_hv1));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/bassins/hapas/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bassin\": \"{{fc_bassin_r6_stk}}\",\n  \"nom\": \"FC-HV1-{{fc_run}}\",\n  \"actif\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.04 Directeur : créer le hapa HV2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_hapa_hv2 = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_hapa_hv2\", function () { pm.expect(fc_hapa_hv2, \"id\").to.not.be.undefined; pm.expect(fc_hapa_hv2).to.not.be.null; });",
+                  "if (fc_hapa_hv2 !== undefined && fc_hapa_hv2 !== null) pm.collectionVariables.set(\"fc_hapa_hv2\", String(fc_hapa_hv2));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/bassins/hapas/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bassin\": \"{{fc_bassin_r6_stk}}\",\n  \"nom\": \"FC-HV2-{{fc_run}}\",\n  \"actif\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.05 Directeur : créer le bassin R6-GRO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_bassin_r6_gro = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_bassin_r6_gro\", function () { pm.expect(fc_bassin_r6_gro, \"id\").to.not.be.undefined; pm.expect(fc_bassin_r6_gro).to.not.be.null; });",
+                  "if (fc_bassin_r6_gro !== undefined && fc_bassin_r6_gro !== null) pm.collectionVariables.set(\"fc_bassin_r6_gro\", String(fc_bassin_r6_gro));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/bassins/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-R6-GRO-{{fc_run}}\",\n  \"categorie\": \"GROSSISSEMENT\",\n  \"capacity\": 100000,\n  \"statut\": \"ACTIF\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.06 Directeur : créer le bassin REP-M",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_bassin_rep_m = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_bassin_rep_m\", function () { pm.expect(fc_bassin_rep_m, \"id\").to.not.be.undefined; pm.expect(fc_bassin_rep_m).to.not.be.null; });",
+                  "if (fc_bassin_rep_m !== undefined && fc_bassin_rep_m !== null) pm.collectionVariables.set(\"fc_bassin_rep_m\", String(fc_bassin_rep_m));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/bassins/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-REP-M-{{fc_run}}\",\n  \"categorie\": \"REPRODUCTION\",\n  \"capacity\": 100000,\n  \"statut\": \"ACTIF\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.07 Directeur : reproduction TILAPIA du lot M",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_repro_m = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_repro_m\", function () { pm.expect(fc_repro_m, \"id\").to.not.be.undefined; pm.expect(fc_repro_m).to.not.be.null; });",
+                  "if (fc_repro_m !== undefined && fc_repro_m !== null) pm.collectionVariables.set(\"fc_repro_m\", String(fc_repro_m));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/reproduction/reproductions/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-REPRO-M-{{fc_run}}\",\n  \"bassin\": \"{{fc_bassin_rep_m}}\",\n  \"espece\": \"TILAPIA\",\n  \"date_ajout\": \"2026-11-01\",\n  \"quantite_male\": 10,\n  \"quantite_femelle\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.08 Directeur : ponte du lot M",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/reproduction/pontes/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-PONTE-M-{{fc_run}}\",\n  \"bassin\": \"{{fc_bassin_rep_m}}\",\n  \"date_ponte\": \"2026-11-02\",\n  \"quantite_oeuf_obtenu\": \"3000.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.09 Directeur : éclosion du lot M",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_eclosion_m = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_eclosion_m\", function () { pm.expect(fc_eclosion_m, \"id\").to.not.be.undefined; pm.expect(fc_eclosion_m).to.not.be.null; });",
+                  "if (fc_eclosion_m !== undefined && fc_eclosion_m !== null) pm.collectionVariables.set(\"fc_eclosion_m\", String(fc_eclosion_m));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/ecloserie/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-ECLOSION-M-{{fc_run}}\",\n  \"reference_ponte\": \"FC-PONTE-M-{{fc_run}}\",\n  \"date_eclosion\": \"2026-11-03\",\n  \"quantite_oeufs_eclos\": \"2000.00\",\n  \"quantite_alevins_obtenu\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.10 Directeur : créer le lot M",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_lot_m = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_lot_m\", function () { pm.expect(fc_lot_m, \"id\").to.not.be.undefined; pm.expect(fc_lot_m).to.not.be.null; });",
+                  "if (fc_lot_m !== undefined && fc_lot_m !== null) pm.collectionVariables.set(\"fc_lot_m\", String(fc_lot_m));",
+                  "pm.test(\"Lot créé au stade CREEE\", function () { pm.expect(String(lire(data, \"stade\"))).to.eql(String(\"CREEE\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/lots/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-LOT-M-{{fc_run}}\",\n  \"id_eclosion\": \"{{fc_eclosion_m}}\",\n  \"date_creation\": \"2026-11-04T12:00:00+03:00\",\n  \"parcours_production\": \"SANS_TRAITEMENT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.11 Directeur : créer le bassin REP-V",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_bassin_rep_v = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_bassin_rep_v\", function () { pm.expect(fc_bassin_rep_v, \"id\").to.not.be.undefined; pm.expect(fc_bassin_rep_v).to.not.be.null; });",
+                  "if (fc_bassin_rep_v !== undefined && fc_bassin_rep_v !== null) pm.collectionVariables.set(\"fc_bassin_rep_v\", String(fc_bassin_rep_v));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/bassins/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-REP-V-{{fc_run}}\",\n  \"categorie\": \"REPRODUCTION\",\n  \"capacity\": 100000,\n  \"statut\": \"ACTIF\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.12 Directeur : reproduction TILAPIA du lot V",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_repro_v = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_repro_v\", function () { pm.expect(fc_repro_v, \"id\").to.not.be.undefined; pm.expect(fc_repro_v).to.not.be.null; });",
+                  "if (fc_repro_v !== undefined && fc_repro_v !== null) pm.collectionVariables.set(\"fc_repro_v\", String(fc_repro_v));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/reproduction/reproductions/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-REPRO-V-{{fc_run}}\",\n  \"bassin\": \"{{fc_bassin_rep_v}}\",\n  \"espece\": \"TILAPIA\",\n  \"date_ajout\": \"2026-11-01\",\n  \"quantite_male\": 10,\n  \"quantite_femelle\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.13 Directeur : ponte du lot V",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/reproduction/pontes/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-PONTE-V-{{fc_run}}\",\n  \"bassin\": \"{{fc_bassin_rep_v}}\",\n  \"date_ponte\": \"2026-11-02\",\n  \"quantite_oeuf_obtenu\": \"900.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.14 Directeur : éclosion du lot V",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_eclosion_v = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_eclosion_v\", function () { pm.expect(fc_eclosion_v, \"id\").to.not.be.undefined; pm.expect(fc_eclosion_v).to.not.be.null; });",
+                  "if (fc_eclosion_v !== undefined && fc_eclosion_v !== null) pm.collectionVariables.set(\"fc_eclosion_v\", String(fc_eclosion_v));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/ecloserie/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-ECLOSION-V-{{fc_run}}\",\n  \"reference_ponte\": \"FC-PONTE-V-{{fc_run}}\",\n  \"date_eclosion\": \"2026-11-03\",\n  \"quantite_oeufs_eclos\": \"600.00\",\n  \"quantite_alevins_obtenu\": 300\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.15 Directeur : créer le lot V",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_lot_v = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_lot_v\", function () { pm.expect(fc_lot_v, \"id\").to.not.be.undefined; pm.expect(fc_lot_v).to.not.be.null; });",
+                  "if (fc_lot_v !== undefined && fc_lot_v !== null) pm.collectionVariables.set(\"fc_lot_v\", String(fc_lot_v));",
+                  "pm.test(\"Lot créé au stade CREEE\", function () { pm.expect(String(lire(data, \"stade\"))).to.eql(String(\"CREEE\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/lots/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-LOT-V-{{fc_run}}\",\n  \"id_eclosion\": \"{{fc_eclosion_v}}\",\n  \"date_creation\": \"2026-11-04T12:00:00+03:00\",\n  \"parcours_production\": \"SANS_TRAITEMENT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.16 Directeur : créer le bassin REP-I",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_bassin_rep_i = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_bassin_rep_i\", function () { pm.expect(fc_bassin_rep_i, \"id\").to.not.be.undefined; pm.expect(fc_bassin_rep_i).to.not.be.null; });",
+                  "if (fc_bassin_rep_i !== undefined && fc_bassin_rep_i !== null) pm.collectionVariables.set(\"fc_bassin_rep_i\", String(fc_bassin_rep_i));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/bassins/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-REP-I-{{fc_run}}\",\n  \"categorie\": \"REPRODUCTION\",\n  \"capacity\": 100000,\n  \"statut\": \"ACTIF\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.17 Directeur : reproduction TILAPIA du lot I",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_repro_i = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_repro_i\", function () { pm.expect(fc_repro_i, \"id\").to.not.be.undefined; pm.expect(fc_repro_i).to.not.be.null; });",
+                  "if (fc_repro_i !== undefined && fc_repro_i !== null) pm.collectionVariables.set(\"fc_repro_i\", String(fc_repro_i));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/reproduction/reproductions/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-REPRO-I-{{fc_run}}\",\n  \"bassin\": \"{{fc_bassin_rep_i}}\",\n  \"espece\": \"TILAPIA\",\n  \"date_ajout\": \"2026-11-01\",\n  \"quantite_male\": 10,\n  \"quantite_femelle\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.18 Directeur : ponte du lot I",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/reproduction/pontes/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-PONTE-I-{{fc_run}}\",\n  \"bassin\": \"{{fc_bassin_rep_i}}\",\n  \"date_ponte\": \"2026-11-02\",\n  \"quantite_oeuf_obtenu\": \"300.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.19 Directeur : éclosion du lot I",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_eclosion_i = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_eclosion_i\", function () { pm.expect(fc_eclosion_i, \"id\").to.not.be.undefined; pm.expect(fc_eclosion_i).to.not.be.null; });",
+                  "if (fc_eclosion_i !== undefined && fc_eclosion_i !== null) pm.collectionVariables.set(\"fc_eclosion_i\", String(fc_eclosion_i));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/ecloserie/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-ECLOSION-I-{{fc_run}}\",\n  \"reference_ponte\": \"FC-PONTE-I-{{fc_run}}\",\n  \"date_eclosion\": \"2026-11-03\",\n  \"quantite_oeufs_eclos\": \"200.00\",\n  \"quantite_alevins_obtenu\": 100\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01.20 Directeur : créer le lot I",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_lot_i = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_lot_i\", function () { pm.expect(fc_lot_i, \"id\").to.not.be.undefined; pm.expect(fc_lot_i).to.not.be.null; });",
+                  "if (fc_lot_i !== undefined && fc_lot_i !== null) pm.collectionVariables.set(\"fc_lot_i\", String(fc_lot_i));",
+                  "pm.test(\"Lot créé au stade CREEE\", function () { pm.expect(String(lire(data, \"stade\"))).to.eql(String(\"CREEE\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/lots/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reference\": \"FC-LOT-I-{{fc_run}}\",\n  \"id_eclosion\": \"{{fc_eclosion_i}}\",\n  \"date_creation\": \"2026-11-04T12:00:00+03:00\",\n  \"parcours_production\": \"SANS_TRAITEMENT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Mise en stock : destination par hapa",
+      "item": [
+        {
+          "name": "02.01 Gérante : mise en stock refusée (403, lecture seule)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/stocks/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_gestionnaire}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_m}}\",\n  \"id_bassin\": \"{{fc_bassin_r6_stk}}\",\n  \"date_mise_en_stock\": \"2026-11-20T09:00:00+03:00\",\n  \"justification_ecart\": \"\",\n  \"hapas\": [\n    {\n      \"id_hapa\": \"{{fc_hapa_hg}}\",\n      \"effectif_entrant\": 600,\n      \"destination\": \"GROSSISSEMENT\"\n    },\n    {\n      \"id_hapa\": \"{{fc_hapa_hv1}}\",\n      \"effectif_entrant\": 250,\n      \"destination\": \"VENTE\"\n    },\n    {\n      \"id_hapa\": \"{{fc_hapa_hv2}}\",\n      \"effectif_entrant\": 150,\n      \"destination\": \"VENTE\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02.02 Directeur : mise en stock mixte du lot M (HG grossissement, HV1 et HV2 vente)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_stock_m = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_stock_m\", function () { pm.expect(fc_stock_m, \"id\").to.not.be.undefined; pm.expect(fc_stock_m).to.not.be.null; });",
+                  "if (fc_stock_m !== undefined && fc_stock_m !== null) pm.collectionVariables.set(\"fc_stock_m\", String(fc_stock_m));",
+                  "pm.test(\"Finalité calculée MIXTE\", function () { pm.expect(String(lire(data, \"finalite\"))).to.eql(String(\"MIXTE\")); });",
+                  "pm.test(\"HG vers le grossissement\", function () { pm.expect(String(lire(data, \"hapas.0.destination\"))).to.eql(String(\"GROSSISSEMENT\")); });",
+                  "pm.test(\"HV1 vers la vente\", function () { pm.expect(String(lire(data, \"hapas.1.destination\"))).to.eql(String(\"VENTE\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/stocks/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_m}}\",\n  \"id_bassin\": \"{{fc_bassin_r6_stk}}\",\n  \"date_mise_en_stock\": \"2026-11-20T09:00:00+03:00\",\n  \"justification_ecart\": \"\",\n  \"hapas\": [\n    {\n      \"id_hapa\": \"{{fc_hapa_hg}}\",\n      \"effectif_entrant\": 600,\n      \"destination\": \"GROSSISSEMENT\"\n    },\n    {\n      \"id_hapa\": \"{{fc_hapa_hv1}}\",\n      \"effectif_entrant\": 250,\n      \"destination\": \"VENTE\"\n    },\n    {\n      \"id_hapa\": \"{{fc_hapa_hv2}}\",\n      \"effectif_entrant\": 150,\n      \"destination\": \"VENTE\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02.03 Gérante : le lot M est EN_STOCK",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"Stade EN_STOCK\", function () { pm.expect(String(lire(data, \"stade\"))).to.eql(String(\"EN_STOCK\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/lots/{{fc_lot_m}}/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_gestionnaire}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "02.04 Directeur : lot V 100 % vente dans HV2 (hapa vente partagé avec M)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_stock_v = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_stock_v\", function () { pm.expect(fc_stock_v, \"id\").to.not.be.undefined; pm.expect(fc_stock_v).to.not.be.null; });",
+                  "if (fc_stock_v !== undefined && fc_stock_v !== null) pm.collectionVariables.set(\"fc_stock_v\", String(fc_stock_v));",
+                  "pm.test(\"Finalité VENTE\", function () { pm.expect(String(lire(data, \"finalite\"))).to.eql(String(\"VENTE\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/stocks/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_v}}\",\n  \"id_bassin\": \"{{fc_bassin_r6_stk}}\",\n  \"date_mise_en_stock\": \"2026-11-20T09:00:00+03:00\",\n  \"justification_ecart\": \"\",\n  \"hapas\": [\n    {\n      \"id_hapa\": \"{{fc_hapa_hv2}}\",\n      \"effectif_entrant\": 300,\n      \"destination\": \"VENTE\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02.05 Gérante : le lot V est EN_STOCK",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"Stade EN_STOCK\", function () { pm.expect(String(lire(data, \"stade\"))).to.eql(String(\"EN_STOCK\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/lots/{{fc_lot_v}}/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_gestionnaire}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "02.06 Directeur : finalité qui contredit les destinations (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/stocks/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_i}}\",\n  \"id_bassin\": \"{{fc_bassin_r6_stk}}\",\n  \"date_mise_en_stock\": \"2026-11-20T09:00:00+03:00\",\n  \"justification_ecart\": \"\",\n  \"hapas\": [\n    {\n      \"id_hapa\": \"{{fc_hapa_hv1}}\",\n      \"effectif_entrant\": 100,\n      \"destination\": \"VENTE\"\n    }\n  ],\n  \"finalite\": \"GROSSISSEMENT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02.07 Directeur : lot I en grossissement dans un hapa vente occupé (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/stocks/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_i}}\",\n  \"id_bassin\": \"{{fc_bassin_r6_stk}}\",\n  \"date_mise_en_stock\": \"2026-11-20T09:00:00+03:00\",\n  \"justification_ecart\": \"\",\n  \"hapas\": [\n    {\n      \"id_hapa\": \"{{fc_hapa_hv1}}\",\n      \"effectif_entrant\": 100,\n      \"destination\": \"GROSSISSEMENT\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Sortie vente",
+      "item": [
+        {
+          "name": "03.01 Directeur : aperçu de la vente du lot M",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"HV1 : 250 poissons\", function () { pm.expect(String(lire(data, \"lignes.0.effectif\"))).to.eql(String(250)); });",
+                  "pm.test(\"HV2 : 150 poissons du lot M (pas les 300 du lot V)\", function () { pm.expect(String(lire(data, \"lignes.1.effectif\"))).to.eql(String(150)); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/effectifs/sorties-stock/apercu-vente/?id_lot={{fc_lot_m}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "03.02 Employé : vente refusée (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/effectifs/sorties-stock/vente/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_employe}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_m}}\",\n  \"lignes\": [\n    {\n      \"id_hapa\": \"{{fc_hapa_hv1}}\",\n      \"quantite\": 10\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03.03 Sans jeton : vente refusée (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 401\", function () { pm.response.to.have.status(401); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/effectifs/sorties-stock/vente/",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_m}}\",\n  \"lignes\": [\n    {\n      \"id_hapa\": \"{{fc_hapa_hv1}}\",\n      \"quantite\": 10\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03.04 Directeur : vendre plus que l'effectif du lot dans HV1 (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/effectifs/sorties-stock/vente/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_m}}\",\n  \"lignes\": [\n    {\n      \"id_hapa\": \"{{fc_hapa_hv1}}\",\n      \"quantite\": 251\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03.05 Directeur : vendre depuis le hapa grossissement HG (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/effectifs/sorties-stock/vente/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_m}}\",\n  \"lignes\": [\n    {\n      \"id_hapa\": \"{{fc_hapa_hg}}\",\n      \"quantite\": 10\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03.06 Directeur : vente partielle de 100 poissons de HV1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_vente_1 = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_vente_1\", function () { pm.expect(fc_vente_1, \"id\").to.not.be.undefined; pm.expect(fc_vente_1).to.not.be.null; });",
+                  "if (fc_vente_1 !== undefined && fc_vente_1 !== null) pm.collectionVariables.set(\"fc_vente_1\", String(fc_vente_1));",
+                  "pm.test(\"Type VENTE\", function () { pm.expect(String(lire(data, \"type_sortie\"))).to.eql(String(\"VENTE\")); });",
+                  "pm.test(\"Sans bassin de destination\", function () { pm.expect(String(lire(data, \"id_bassin_destination\"))).to.eql(String(null)); });",
+                  "pm.test(\"100 vendus\", function () { pm.expect(String(lire(data, \"effectif_sortant\"))).to.eql(String(100)); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/effectifs/sorties-stock/vente/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_m}}\",\n  \"lignes\": [\n    {\n      \"id_hapa\": \"{{fc_hapa_hv1}}\",\n      \"quantite\": 100\n    }\n  ],\n  \"observation\": \"Vente au marché\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03.07 Directeur : annuler la vente partielle (erreur de saisie)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"Vente annulée\", function () { pm.expect(String(lire(data, \"statut\"))).to.eql(String(\"ANNULEE\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/effectifs/sorties-stock/{{fc_vente_1}}/annuler/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motif\": \"Erreur de saisie\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03.08 Directeur : HV1 retrouve ses 250 poissons",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"HV1 : 250\", function () { pm.expect(String(lire(data, \"lignes.0.effectif\"))).to.eql(String(250)); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/effectifs/sorties-stock/apercu-vente/?id_lot={{fc_lot_m}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "03.09 Directeur : vente totale de HV1 (le hapa se libère)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/effectifs/sorties-stock/vente/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_m}}\",\n  \"lignes\": [\n    {\n      \"id_hapa\": \"{{fc_hapa_hv1}}\",\n      \"quantite\": 250\n    }\n  ],\n  \"observation\": \"Vente au marché\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03.10 Directeur : HV1 n'apparaît plus, il reste HV2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"Premier hapa restant : 150 poissons (HV2)\", function () { pm.expect(String(lire(data, \"lignes.0.effectif\"))).to.eql(String(150)); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/effectifs/sorties-stock/apercu-vente/?id_lot={{fc_lot_m}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "03.11 Directeur : vente de 120 poissons du lot V dans HV2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/effectifs/sorties-stock/vente/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_v}}\",\n  \"lignes\": [\n    {\n      \"id_hapa\": \"{{fc_hapa_hv2}}\",\n      \"quantite\": 120\n    }\n  ],\n  \"observation\": \"Vente au marché\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Clôture manuelle du lot 100 % vente",
+      "item": [
+        {
+          "name": "04.01 Employé : aperçu de la clôture du lot V (180 poissons restants)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"Pas encore clôturable\", function () { pm.expect(String(lire(data, \"cloturable\"))).to.eql(String(false)); });",
+                  "pm.test(\"180 poissons restants\", function () { pm.expect(String(lire(data, \"effectif_restant\"))).to.eql(String(180)); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/stocks/{{fc_stock_v}}/apercu-cloture/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_employe}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "04.02 Directeur : clôture refusée tant qu'il reste du stock (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/stocks/{{fc_stock_v}}/cloturer/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04.03 Directeur : vente des 180 derniers poissons du lot V",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/effectifs/sorties-stock/vente/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_v}}\",\n  \"lignes\": [\n    {\n      \"id_hapa\": \"{{fc_hapa_hv2}}\",\n      \"quantite\": 180\n    }\n  ],\n  \"observation\": \"Vente au marché\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04.04 Employé : clôture refusée (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/stocks/{{fc_stock_v}}/cloturer/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_employe}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04.05 Directeur : clôturer le lot V (hapas vente vides)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"Lot clôturé\", function () { pm.expect(String(lire(data, \"stade\"))).to.eql(String(\"CLOTUREE\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/stocks/{{fc_stock_v}}/cloturer/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04.06 Gérante : le lot V est CLOTUREE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"Stade CLOTUREE\", function () { pm.expect(String(lire(data, \"stade\"))).to.eql(String(\"CLOTUREE\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/lots/{{fc_lot_v}}/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_gestionnaire}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Sortie vers le grossissement du lot mixte",
+      "item": [
+        {
+          "name": "05.01 Directeur : aperçu de la sortie de M (seul HG part)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"600 poissons sortent\", function () { pm.expect(String(lire(data, \"quantite_sortie\"))).to.eql(String(600)); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/grossissement/lots-grossissement/apercu-sortie/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_m}}\",\n  \"id_bassin_destination\": \"{{fc_bassin_r6_gro}}\",\n  \"date_pesee_initiale\": \"2026-11-25\",\n  \"pourcentage_echantillon\": \"10\",\n  \"nombre_poissons_peses\": 60,\n  \"poids_total_g\": \"1200.00\",\n  \"date_mise_en_place\": \"2026-11-25\",\n  \"effectif_entrant\": 600\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "05.02 Directeur : sortie de M et création du lot de grossissement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "const fc_lgr_m = lire(data, \"id\");",
+                  "pm.test(\"Capture fc_lgr_m\", function () { pm.expect(fc_lgr_m, \"id\").to.not.be.undefined; pm.expect(fc_lgr_m).to.not.be.null; });",
+                  "if (fc_lgr_m !== undefined && fc_lgr_m !== null) pm.collectionVariables.set(\"fc_lgr_m\", String(fc_lgr_m));",
+                  "pm.test(\"Lot de grossissement actif\", function () { pm.expect(String(lire(data, \"statut\"))).to.eql(String(\"ACTIF\")); });",
+                  "pm.test(\"Effectif initial = hapas grossissement\", function () { pm.expect(String(lire(data, \"effectif_initial\"))).to.eql(String(600)); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/grossissement/lots-grossissement/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_m}}\",\n  \"id_bassin_destination\": \"{{fc_bassin_r6_gro}}\",\n  \"date_pesee_initiale\": \"2026-11-25\",\n  \"pourcentage_echantillon\": \"10\",\n  \"nombre_poissons_peses\": 60,\n  \"poids_total_g\": \"1200.00\",\n  \"date_mise_en_place\": \"2026-11-25\",\n  \"effectif_entrant\": 600\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "05.03 Gérante : le lot M est EN_GROSSISSEMENT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"Stade EN_GROSSISSEMENT\", function () { pm.expect(String(lire(data, \"stade\"))).to.eql(String(\"EN_GROSSISSEMENT\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/lots/{{fc_lot_m}}/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_gestionnaire}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "05.04 Directeur : HV2 garde ses 150 poissons du lot M",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"HV2 : 150\", function () { pm.expect(String(lire(data, \"lignes.0.effectif\"))).to.eql(String(150)); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/effectifs/sorties-stock/apercu-vente/?id_lot={{fc_lot_m}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "05.05 Directeur : vente de HV2 après la sortie vers le grossissement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/effectifs/sorties-stock/vente/",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_directeur}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_lot\": \"{{fc_lot_m}}\",\n  \"lignes\": [\n    {\n      \"id_hapa\": \"{{fc_hapa_hv2}}\",\n      \"quantite\": 150\n    }\n  ],\n  \"observation\": \"Vente au marché\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "05.06 Gérante : liste des ventes du lot M",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "let data; try { data = pm.response.json(); } catch (e) { data = {}; }",
+                  "pm.test(\"Statut HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const lire = (o, c) => c.split('.').reduce((v, k) => { if (v === undefined || v === null) return undefined; const m = k.match(/^\\[(\\w+)=(.*)\\]$/); if (m) return (Array.isArray(v) ? v : (v.results || [])).find(x => String(x[m[1]]) === m[2]); return v[k]; }, o);",
+                  "pm.test(\"Dernière sortie listée : une vente\", function () { pm.expect(String(lire(data, \"0.type_sortie\"))).to.eql(String(\"VENTE\")); });",
+                  "pm.test(\"Dernière vente : 150 poissons\", function () { pm.expect(String(lire(data, \"0.effectif_sortant\"))).to.eql(String(150)); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/effectifs/sorties-stock/?type_sortie=VENTE&lot={{fc_lot_m}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fc_token_gestionnaire}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "fc_run",
+      "value": ""
+    }
+  ]
+}
