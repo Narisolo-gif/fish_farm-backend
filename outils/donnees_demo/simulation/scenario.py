@@ -113,7 +113,8 @@ def _periodes(debut, fin, coupures=()):
 
 
 class _Constructeur:
-    def __init__(self, graine):
+    def __init__(self, graine, lots=None):
+        self.lots = lots or LOTS
         self.rng = random.Random(graine)
         self.refs = charger_references()
         self.climat = charger()
@@ -389,7 +390,7 @@ class _Constructeur:
 
     def construire(self):
         self.bassins_et_hapas()
-        for lot in LOTS.values():
+        for lot in self.lots.values():
             self.naissance(lot)
             finaux = self.traitement(lot)
             resultat = self.stock(lot, finaux)
@@ -402,8 +403,9 @@ class _Constructeur:
         return Scenario(self.tables, self.attendus)
 
 
-def construire_scenario(graine=GRAINE):
-    return _Constructeur(graine).construire()
+def construire_scenario(graine=GRAINE, lots=None):
+    """Scénario complet, ou limité aux `lots` donnés (clé -> LotPlan) pour les tests."""
+    return _Constructeur(graine, lots).construire()
 
 
 def construire(graine=GRAINE):
