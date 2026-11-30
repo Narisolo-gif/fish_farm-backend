@@ -55,9 +55,11 @@ préfixer par `MSYS_NO_PATHCONV=1`.
    garde les variables lues à la création du conteneur. Mettre le mot de passe du compte
    de service dans `fish-farm-ai/.env`, puis `docker compose up -d ai-service` et vérifier
    http://localhost:8001/health. Suivre ensuite `sortie/fiche_tournage.md`.
-9. **Refaire une prise** (≈ 10 s) :
-   `docker exec -i fish_farm_db pg_restore -U fish_farm -d fishfarm_demo --clean --if-exists < ../fishfarm_demo_pret.dump`
-   puis `docker restart fish_farm_backend`.
+9. **Refaire une prise** (≈ 10 s), depuis `fish_farm-backend`, en PowerShell (qui ne connaît
+   pas `<`) comme en Git Bash : copier la sauvegarde dans le conteneur, puis la restaurer.
+   `docker cp ../fishfarm_demo_pret.dump fish_farm_db:/tmp/fishfarm_demo_pret.dump`
+   `docker exec fish_farm_db pg_restore -U fish_farm -d fishfarm_demo --clean --if-exists /tmp/fishfarm_demo_pret.dump`
+   puis `docker restart fish_farm_backend`. Aucun message affiché = restauration réussie.
 10. **Revenir à la base de travail** : remettre `DB_NAME=fish_farm` dans `.env`, puis
     `docker compose up -d backend` depuis `project/`.
 
