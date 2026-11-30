@@ -1,12 +1,12 @@
 # Fiche de tournage — démonstration du 30/11/2026
 
-Générée le 2026-11-30 13:33 à partir de la base de démonstration. Chaque saisie ci-dessous a été jouée à blanc (répétition générale annulée) : les valeurs passent toutes les règles de l'application.
+Générée le 2026-11-30 19:34 à partir de la base de démonstration. Chaque saisie ci-dessous a été jouée à blanc (répétition générale annulée) : les valeurs passent toutes les règles de l'application.
 
 ## Avant de filmer
 
 - Backend sur la base `fishfarm_demo` (`DB_NAME=fishfarm_demo` dans `.env`), frontend sur http://localhost:3000.
 - Service IA (fish-farm-ai) démarré, pour l'explication d'alerte (étape 8).
-- Comptes : Directeur `directeur_demo`, Employé `employe_demo` (mot de passe : `DEMO_MOT_DE_PASSE`,  `ChangeMe-Local-2026!`, dans `.env`).
+- Comptes : Directeur `directeur_fish-farm`, Employé `employe_fish-farm` (mot de passe : `DEMO_MOT_DE_PASSE` dans `.env`).
 - Filmer le 30/11/2026 : les échéances (J25 de B, J195 de D) tombent ce jour-là.
 
 ## Contrôles « prêt à filmer »
@@ -35,7 +35,7 @@ Générée le 2026-11-30 13:33 à partir de la base de démonstration. Chaque sa
 
 ## 1. A — Créer le lot depuis l'éclosion
 
-Compte : `directeur_demo` · répétition : OK
+Compte : `directeur_fish-farm` · répétition : OK
 
 | Champ | Valeur à saisir |
 |---|---|
@@ -49,7 +49,7 @@ Ce que tu dois voir :
 
 ## 2. A — Ouvrir le traitement hormonal
 
-Compte : `directeur_demo` · répétition : OK
+Compte : `directeur_fish-farm` · répétition : OK
 
 | Champ | Valeur à saisir |
 |---|---|
@@ -67,7 +67,7 @@ Ce que tu dois voir :
 
 ## 3. B — Montrer les paramètres d'eau et les mortalités du traitement
 
-Compte : `employe_demo` · répétition : OK (rien à saisir)
+Compte : `employe_fish-farm` · répétition : OK (rien à saisir)
 
 | Champ | Valeur à saisir |
 |---|---|
@@ -80,7 +80,7 @@ Ce que tu dois voir :
 
 ## 4. B — Déclarer la perte de fin de cycle
 
-Compte : `employe_demo` · répétition : OK
+Compte : `employe_fish-farm` · répétition : OK
 
 | Champ | Valeur à saisir |
 |---|---|
@@ -98,7 +98,7 @@ Ce que tu dois voir :
 
 ## 5. B — Aperçu puis clôture du traitement (25 jours)
 
-Compte : `directeur_demo` · répétition : OK
+Compte : `directeur_fish-farm` · répétition : OK
 
 | Champ | Valeur à saisir |
 |---|---|
@@ -111,7 +111,7 @@ Ce que tu dois voir :
 
 ## 6. B — Mise en stock vers grossissement ET vente
 
-Compte : `directeur_demo` · répétition : OK
+Compte : `directeur_fish-farm` · répétition : OK
 
 | Champ | Valeur à saisir |
 |---|---|
@@ -128,7 +128,7 @@ Ce que tu dois voir :
 
 ## 7. C — Sortie vers le grossissement avec pesée initiale
 
-Compte : `directeur_demo` · répétition : OK
+Compte : `directeur_fish-farm` · répétition : OK
 
 | Champ | Valeur à saisir |
 |---|---|
@@ -148,7 +148,7 @@ Ce que tu dois voir :
 
 ## 8. D — Tableau de bord du suivi et explication IA
 
-Compte : `directeur_demo` · répétition : OK (rien à saisir)
+Compte : `directeur_fish-farm` · répétition : OK (rien à saisir)
 
 | Champ | Valeur à saisir |
 |---|---|
@@ -163,7 +163,7 @@ Ce que tu dois voir :
 
 ## 9. D — Pesée finale (J195)
 
-Compte : `employe_demo` · répétition : OK
+Compte : `employe_fish-farm` · répétition : OK
 
 | Champ | Valeur à saisir |
 |---|---|
@@ -178,7 +178,7 @@ Ce que tu dois voir :
 
 ## 10. D — Aperçu puis clôture du lot
 
-Compte : `directeur_demo` · répétition : OK
+Compte : `directeur_fish-farm` · répétition : OK
 
 | Champ | Valeur à saisir |
 |---|---|
@@ -191,7 +191,7 @@ Ce que tu dois voir :
 
 ## 11. D — Évacuer le bassin (libérer BAS-GRO-01)
 
-Compte : `directeur_demo` · répétition : OK
+Compte : `directeur_fish-farm` · répétition : OK
 
 | Champ | Valeur à saisir |
 |---|---|

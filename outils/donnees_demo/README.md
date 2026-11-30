@@ -40,7 +40,7 @@ préfixer par `MSYS_NO_PATHCONV=1`.
    Attendu : `ESSAI réussi : 3315 saisies acceptées puis annulées`. En cas de refus : la
    feuille, la ligne et la réponse de l'API sont affichées.
 4. **Import réel** : même commande sans `--essai`. Attendu : `Import terminé : 3315 saisies.`
-   Les comptes `admin_demo`, `directeur_demo`, `gestionnaire_demo`, `employe_demo` sont
+   Les comptes `admin_fish-farm`, `directeur_fish-farm`, `gestionnaire_fish-farm`, `employe_fish-farm` sont
    créés avec le mot de passe `DEMO_MOT_DE_PASSE`.
 5. **Compte du service IA** :
    `docker exec -e DB_NAME=fishfarm_demo -w /app fish_farm_backend python manage.py creer_compte_service_ia`

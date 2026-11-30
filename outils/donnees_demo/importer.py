@@ -52,10 +52,10 @@ CODES = {
     "type_evenement": {"Mortalité": "MORTALITE", "Perte": "PERTE"},
 }
 COMPTES = {  # rôle de saisie -> (identifiant, libellé du rôle)
-    "admin": ("admin_demo", "Administrateur"),
-    "directeur": ("directeur_demo", "Directeur"),
-    "gestionnaire": ("gestionnaire_demo", "Gestionnaire"),
-    "employe": ("employe_demo", "Employé"),
+    "admin": ("admin_fish-farm", "Administrateur"),
+    "directeur": ("directeur_fish-farm", "Directeur"),
+    "gestionnaire": ("gestionnaire_fish-farm", "Gestionnaire"),
+    "employe": ("employe_fish-farm", "Employé"),
 }
 # Ordre des étapes à instant égal.
 RANGS = {nom: rang for rang, nom in enumerate((
