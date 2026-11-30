@@ -115,6 +115,6 @@ def simuler_mesures(bassin, jours, biomasse_kg: Callable, episodes, rng):
                 "nitrite": _arrondi(_detecte(valeurs["ammoniac"] * PART_NITRITE)),
                 "nitrate": _arrondi(valeurs["nitrate"]),
                 "ammoniac": _arrondi(ammoniac_lu),
-                "observation": "",
+                "observation": None,
             })
     return mesures
