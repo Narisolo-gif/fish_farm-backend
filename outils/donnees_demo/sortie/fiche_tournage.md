@@ -1,6 +1,6 @@
 # Fiche de tournage — démonstration du 30/11/2026
 
-Générée le 2026-11-30 10:16 à partir de la base de démonstration. Chaque saisie ci-dessous a été jouée à blanc (répétition générale annulée) : les valeurs passent toutes les règles de l'application.
+Générée le 2026-11-30 13:33 à partir de la base de démonstration. Chaque saisie ci-dessous a été jouée à blanc (répétition générale annulée) : les valeurs passent toutes les règles de l'application.
 
 ## Avant de filmer
 
@@ -138,9 +138,9 @@ Compte : `directeur_demo` · répétition : OK
 | Date de mise en place | 2026-11-30 |
 | Effectif entrant | 6438 |
 | Date de la pesée initiale | 2026-11-30 |
-| Pourcentage d'échantillon | 10 % |
-| Poissons pesés | 644 |
-| Poids total pesé (g) | 9660.00 |
+| Pourcentage d'échantillon | 100 % |
+| Poissons pesés | 6438 |
+| Poids total pesé (g) | 96570.00 |
 
 Ce que tu dois voir :
 - Aperçu : quantité sortie 6438, échantillon conforme, poids moyen 15.00 g.
@@ -169,9 +169,9 @@ Compte : `employe_demo` · répétition : OK
 |---|---|
 | Lot | GR-2026-T02 |
 | Date | 2026-11-30 |
-| Pourcentage d'échantillon | 10 % |
-| Poissons pesés | 480 |
-| Poids total pesé (g) | 122400.00 |
+| Pourcentage d'échantillon | 100 % |
+| Poissons pesés | 4797 |
+| Poids total pesé (g) | 1223235.00 |
 
 Ce que tu dois voir :
 - Poids moyen 255.00 g ≥ 250 g : alerte « Poids de vente atteint ».

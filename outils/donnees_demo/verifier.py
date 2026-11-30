@@ -39,7 +39,7 @@ OBSERVATION_TRAITEMENT_A = "Masculinisation à la 17α-méthyltestostérone (60 
 OBSERVATION_CLOTURE_D = "Poids de vente atteint : fin de cycle, poissons destinés à la vente."
 CODE_GROSSISSEMENT_C = "GR-2026-T03"
 PART_HAPA_VENTE_B = 0.18
-POURCENTAGE = 10
+POURCENTAGE = 100  # retour de répétition : pesées initiale et finale sur tout le lot
 
 
 @dataclass
@@ -158,11 +158,11 @@ class _Verification:
                    ("HAP-STK-05", vente_b, "VENTE")]
         effectifs_stk = effectifs_par_hapa(stk.pk, a_la_date=self.aujourdhui)
         effectif_c = sum(effectifs_stk.get((self.hapa[h].pk, "TILAPIA"), 0) for h in c.hapas_stock)
-        n_c = math.ceil(effectif_c / 10)
+        n_c = math.ceil(effectif_c * POURCENTAGE / 100)
         poids_c = attendus["C"]["poids_30_11"]
         lot_d = self.gro[d.reference_gro]
         vivants_d = effectif_vivant(lot_d.bassin_id, "TILAPIA", a_la_date=self.aujourdhui)
-        n_d = math.ceil(vivants_d / 10)
+        n_d = math.ceil(vivants_d * POURCENTAGE / 100)
         poids_d = attendus["D"]["poids_30_11"]
         provende_trt = "PRV-26T4-TRT"
         mesure = (self.suivi_d.get("parametres_environnementaux") or {})
