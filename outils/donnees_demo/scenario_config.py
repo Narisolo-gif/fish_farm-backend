@@ -112,7 +112,7 @@ LOTS = {
                mise_en_stock=date(2026, 2, 2), mise_en_place=date(2026, 3, 20),
                cloture=date(2026, 11, 5), evacuation=date(2026, 11, 5),
                fin_reproduction=date(2026, 1, 31)),
-        effectif_alevins=8000, hapas_traitement=_TRT_AB, hapas_stock=dict(_STK_GRO),
+        effectif_alevins=6000, hapas_traitement=_TRT_AB, hapas_stock=dict(_STK_GRO),
         bassin_gro="BAS-GRO-02",
     ),
     "D": LotPlan(

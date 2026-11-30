@@ -51,6 +51,17 @@ def _detecte(valeur):
     return valeur if valeur >= LIMITE_DETECTION_AZOTE else 0.0
 
 
+def temperatures_eau(bassin, jours):
+    """Température moyenne de l'eau (°C) par date, sans bruit (inertie selon l'ouvrage)."""
+    fenetre = FENETRE_INERTIE_JOURS[bassin.type_ouvrage]
+    resultat = {}
+    for rang, jour in enumerate(jours):
+        recents = jours[max(0, rang - fenetre + 1):rang + 1]
+        moyenne_air = sum((j.t_min + j.t_max) / 2 for j in recents) / len(recents)
+        resultat[jour.jour] = moyenne_air + ECART_EAU_AIR_C
+    return resultat
+
+
 def simuler_mesures(bassin, jours, biomasse_kg: Callable, episodes, rng):
     """Mesures du bassin pour chaque jour de `jours` (06:00 et 15:00), jusqu'à FIN_DONNEES.
 
@@ -58,12 +69,10 @@ def simuler_mesures(bassin, jours, biomasse_kg: Callable, episodes, rng):
     `Parametres_Environnementaux` ; `date_heure_prelevement` est une date-heure
     locale (Indian/Antananarivo).
     """
-    fenetre = FENETRE_INERTIE_JOURS[bassin.type_ouvrage]
+    moyennes = temperatures_eau(bassin, jours)
     mesures, nitrate = [], NITRATE_INITIAL
     for rang, jour in enumerate(jours):
-        recents = jours[max(0, rang - fenetre + 1):rang + 1]
-        moyenne_air = sum((j.t_min + j.t_max) / 2 for j in recents) / len(recents)
-        temperature_moyenne = moyenne_air + ECART_EAU_AIR_C
+        temperature_moyenne = moyennes[jour.jour]
         densite = biomasse_kg(jour.jour) / bassin.superficie_m2 * 100
         if rang and rang % RENOUVELLEMENT_JOURS == 0:
             nitrate *= PART_RESTANTE_RENOUVELLEMENT
