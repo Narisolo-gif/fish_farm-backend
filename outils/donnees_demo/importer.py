@@ -11,7 +11,9 @@ Les saisies sont triées par date-heure. Avant chacune, l'horloge de Django
 futur » et « clôture à la date du jour » donnent donc les dates du fichier.
 L'horloge n'est simulée que pendant l'import.
 
-    DEMO_MOT_DE_PASSE=… python outils/donnees_demo/importer.py <fichier.xlsx>
+    DEMO_MOT_DE_PASSE=… python outils/donnees_demo/importer.py [--essai] <fichier.xlsx>
+
+`--essai` joue tout l'import puis l'annule : la base reste vide.
 
 Sécurités : refus si la base contient déjà un bassin ; contrôle de cohérence du
 fichier avant toute écriture ; tout l'import dans une seule transaction (un refus
@@ -357,8 +359,11 @@ def _resoudre(valeur, ids, saisie):
     return valeur
 
 
-def importer(chemin_xlsx, *, mot_de_passe, afficher=None):
-    """Importe le fichier dans la base courante (vide) ; renvoie un récapitulatif."""
+def importer(chemin_xlsx, *, mot_de_passe, afficher=None, essai=False):
+    """Importe le fichier dans la base courante (vide) ; renvoie un récapitulatif.
+
+    `essai=True` : répétition générale, toutes les saisies sont jouées puis annulées.
+    """
     from django.db import transaction
     from apps.bassins.models import Bassin
 
@@ -391,19 +396,27 @@ def importer(chemin_xlsx, *, mot_de_passe, afficher=None):
             compteur[saisie.feuille] += 1
             if afficher and rang % 500 == 0:
                 afficher(f"  {rang} / {len(saisies)} saisies ({saisie.instant:%Y-%m-%d})")
-    return {"saisies": len(saisies), "par_feuille": dict(compteur)}
+        if essai:
+            transaction.set_rollback(True)
+    return {"saisies": len(saisies), "par_feuille": dict(compteur), "essai": essai}
 
 
 def main():
-    if len(sys.argv) != 2:
+    arguments = [a for a in sys.argv[1:] if a != "--essai"]
+    essai = "--essai" in sys.argv[1:]
+    if len(arguments) != 1:
         print(__doc__)
         return 2
     try:
-        recapitulatif = importer(sys.argv[1], mot_de_passe=os.environ.get("DEMO_MOT_DE_PASSE"), afficher=print)
+        recapitulatif = importer(arguments[0], mot_de_passe=os.environ.get("DEMO_MOT_DE_PASSE"),
+                                 afficher=print, essai=essai)
     except ErreurImport as erreur:
         print(f"ÉCHEC de l'import : {erreur}")
         return 1
-    print(f"Import terminé : {recapitulatif['saisies']} saisies.")
+    if essai:
+        print(f"ESSAI réussi : {recapitulatif['saisies']} saisies acceptées puis annulées, la base est restée vide.")
+    else:
+        print(f"Import terminé : {recapitulatif['saisies']} saisies.")
     for feuille, nombre in recapitulatif["par_feuille"].items():
         print(f"  {feuille} : {nombre}")
     return 0

@@ -98,3 +98,28 @@ class ImportTests(TestCase):
         message = str(contexte.exception)
         self.assertIn("Mortalites_Pertes", message)
         self.assertIn("400", message)
+
+
+@mock.patch.dict(os.environ, {"DEMO_MOT_DE_PASSE": "Demo-Soutenance-2026!"})
+class EssaiTests(TestCase):
+    def test_essai_laisse_base_vide(self):
+        from apps.bassins.models import Bassin
+        from apps.grossissement.models import LotGrossissement
+
+        with tempfile.TemporaryDirectory() as dossier:
+            fichier = Path(dossier) / "h2.xlsx"
+            ecrire(TABLES_H2, MODELE, fichier)
+            recapitulatif = importer(fichier, mot_de_passe="Demo-Soutenance-2026!", essai=True)
+        self.assertTrue(recapitulatif["essai"])
+        self.assertGreater(recapitulatif["saisies"], 900)
+        self.assertEqual(Bassin.objects.count(), 0)
+        self.assertEqual(LotGrossissement.objects.count(), 0)
+
+
+class VerificationTests(SimpleTestCase):
+    def test_verifier_signale_date(self):
+        from outils.donnees_demo.verifier import verifier
+
+        with horloge(datetime(2026, 12, 1, 9, tzinfo=FUSEAU)):
+            lignes = verifier()
+        self.assertTrue(lignes[0].startswith("ÉCHEC date"), lignes[0])
