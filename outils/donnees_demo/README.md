@@ -50,12 +50,16 @@ préfixer par `MSYS_NO_PATHCONV=1`.
    Attendu : uniquement des lignes `OK`, puis `Fiche de tournage : …/sortie/fiche_tournage.md`.
 7. **Sauvegarder l'état « prêt à filmer »** (hors du dépôt, jamais commité) :
    `docker exec fish_farm_db pg_dump -U fish_farm -Fc fishfarm_demo > ../fishfarm_demo_pret.dump`
-8. **Filmer** : mettre `DB_NAME=fishfarm_demo` dans `.env`, puis
-   `docker restart fish_farm_backend` ; suivre `sortie/fiche_tournage.md`.
+8. **Filmer** : mettre `DB_NAME=fishfarm_demo` dans `.env`, puis, **depuis le dossier
+   `project/`**, `docker compose up -d backend`. Un `docker restart` ne suffit pas : il
+   garde les variables lues à la création du conteneur. Mettre le mot de passe du compte
+   de service dans `fish-farm-ai/.env`, puis `docker compose up -d ai-service` et vérifier
+   http://localhost:8001/health. Suivre ensuite `sortie/fiche_tournage.md`.
 9. **Refaire une prise** (≈ 10 s) :
    `docker exec -i fish_farm_db pg_restore -U fish_farm -d fishfarm_demo --clean --if-exists < ../fishfarm_demo_pret.dump`
    puis `docker restart fish_farm_backend`.
-10. **Revenir à la base de travail** : remettre `DB_NAME=fish_farm` dans `.env`, puis redémarrer.
+10. **Revenir à la base de travail** : remettre `DB_NAME=fish_farm` dans `.env`, puis
+    `docker compose up -d backend` depuis `project/`.
 
 Tout réimporter : `DROP DATABASE fishfarm_demo;` puis reprendre à l'étape 2.
 
