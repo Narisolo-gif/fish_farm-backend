@@ -1,0 +1,3413 @@
+{
+ "source": "Open-Meteo, API d'archives (https://archive-api.open-meteo.com/v1/archive), latitude -25.03, longitude 46.99",
+ "jours": [
+  {
+   "jour": "2025-10-01",
+   "t_min": 19.6,
+   "t_max": 23.0,
+   "pluie_mm": 15.9,
+   "rayonnement_mj": 10.52,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-02",
+   "t_min": 18.9,
+   "t_max": 24.3,
+   "pluie_mm": 4.8,
+   "rayonnement_mj": 19.45,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-03",
+   "t_min": 18.3,
+   "t_max": 23.2,
+   "pluie_mm": 5.1,
+   "rayonnement_mj": 13.91,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-04",
+   "t_min": 15.9,
+   "t_max": 20.0,
+   "pluie_mm": 9.7,
+   "rayonnement_mj": 8.68,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-05",
+   "t_min": 17.5,
+   "t_max": 21.2,
+   "pluie_mm": 0.2,
+   "rayonnement_mj": 19.69,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-06",
+   "t_min": 17.4,
+   "t_max": 24.9,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.34,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-07",
+   "t_min": 18.5,
+   "t_max": 28.3,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.0,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-08",
+   "t_min": 19.1,
+   "t_max": 26.6,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 25.85,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-09",
+   "t_min": 21.0,
+   "t_max": 26.4,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.32,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-10",
+   "t_min": 20.4,
+   "t_max": 25.6,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 22.0,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-11",
+   "t_min": 20.7,
+   "t_max": 28.5,
+   "pluie_mm": 0.6,
+   "rayonnement_mj": 23.78,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-12",
+   "t_min": 20.4,
+   "t_max": 28.8,
+   "pluie_mm": 0.6,
+   "rayonnement_mj": 23.79,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-13",
+   "t_min": 20.2,
+   "t_max": 29.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 24.85,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-14",
+   "t_min": 22.4,
+   "t_max": 27.3,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.32,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-15",
+   "t_min": 21.9,
+   "t_max": 27.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.43,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-16",
+   "t_min": 19.5,
+   "t_max": 30.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 25.91,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-17",
+   "t_min": 18.9,
+   "t_max": 24.8,
+   "pluie_mm": 3.7,
+   "rayonnement_mj": 11.62,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-18",
+   "t_min": 19.8,
+   "t_max": 23.3,
+   "pluie_mm": 0.5,
+   "rayonnement_mj": 12.89,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-19",
+   "t_min": 20.7,
+   "t_max": 27.8,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 25.14,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-20",
+   "t_min": 20.2,
+   "t_max": 25.8,
+   "pluie_mm": 0.9,
+   "rayonnement_mj": 21.36,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-21",
+   "t_min": 20.1,
+   "t_max": 24.5,
+   "pluie_mm": 4.7,
+   "rayonnement_mj": 16.01,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-22",
+   "t_min": 17.8,
+   "t_max": 26.4,
+   "pluie_mm": 4.5,
+   "rayonnement_mj": 25.62,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-23",
+   "t_min": 18.8,
+   "t_max": 26.0,
+   "pluie_mm": 1.1,
+   "rayonnement_mj": 24.52,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-24",
+   "t_min": 21.9,
+   "t_max": 27.9,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 26.7,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-25",
+   "t_min": 22.3,
+   "t_max": 27.9,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.55,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-26",
+   "t_min": 22.9,
+   "t_max": 28.4,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.83,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-27",
+   "t_min": 21.9,
+   "t_max": 28.4,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 28.08,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-28",
+   "t_min": 21.9,
+   "t_max": 29.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 28.54,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-29",
+   "t_min": 22.6,
+   "t_max": 28.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.26,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-30",
+   "t_min": 22.4,
+   "t_max": 29.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 27.13,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-10-31",
+   "t_min": 22.2,
+   "t_max": 27.1,
+   "pluie_mm": 0.8,
+   "rayonnement_mj": 26.15,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-01",
+   "t_min": 22.2,
+   "t_max": 28.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 27.98,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-02",
+   "t_min": 21.3,
+   "t_max": 29.9,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 27.87,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-03",
+   "t_min": 21.3,
+   "t_max": 25.8,
+   "pluie_mm": 3.1,
+   "rayonnement_mj": 21.74,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-04",
+   "t_min": 21.7,
+   "t_max": 25.1,
+   "pluie_mm": 0.6,
+   "rayonnement_mj": 16.21,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-05",
+   "t_min": 21.9,
+   "t_max": 28.3,
+   "pluie_mm": 0.8,
+   "rayonnement_mj": 25.15,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-06",
+   "t_min": 21.4,
+   "t_max": 29.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.42,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-07",
+   "t_min": 20.4,
+   "t_max": 27.5,
+   "pluie_mm": 2.5,
+   "rayonnement_mj": 24.23,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-08",
+   "t_min": 20.3,
+   "t_max": 25.3,
+   "pluie_mm": 5.1,
+   "rayonnement_mj": 21.64,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-09",
+   "t_min": 20.2,
+   "t_max": 26.4,
+   "pluie_mm": 1.6,
+   "rayonnement_mj": 25.89,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-10",
+   "t_min": 20.6,
+   "t_max": 26.1,
+   "pluie_mm": 3.1,
+   "rayonnement_mj": 24.87,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-11",
+   "t_min": 20.9,
+   "t_max": 26.8,
+   "pluie_mm": 0.6,
+   "rayonnement_mj": 25.04,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-12",
+   "t_min": 20.6,
+   "t_max": 29.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.93,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-13",
+   "t_min": 20.7,
+   "t_max": 29.1,
+   "pluie_mm": 0.3,
+   "rayonnement_mj": 26.06,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-14",
+   "t_min": 20.7,
+   "t_max": 24.7,
+   "pluie_mm": 1.4,
+   "rayonnement_mj": 17.59,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-15",
+   "t_min": 18.6,
+   "t_max": 26.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 25.77,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-16",
+   "t_min": 20.7,
+   "t_max": 30.8,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 29.22,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-17",
+   "t_min": 20.1,
+   "t_max": 27.1,
+   "pluie_mm": 1.0,
+   "rayonnement_mj": 24.39,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-18",
+   "t_min": 20.5,
+   "t_max": 24.2,
+   "pluie_mm": 12.6,
+   "rayonnement_mj": 12.07,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-19",
+   "t_min": 19.0,
+   "t_max": 21.8,
+   "pluie_mm": 31.8,
+   "rayonnement_mj": 6.03,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-20",
+   "t_min": 18.8,
+   "t_max": 22.6,
+   "pluie_mm": 9.0,
+   "rayonnement_mj": 10.99,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-21",
+   "t_min": 19.3,
+   "t_max": 24.4,
+   "pluie_mm": 3.8,
+   "rayonnement_mj": 19.7,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-22",
+   "t_min": 18.0,
+   "t_max": 25.7,
+   "pluie_mm": 0.5,
+   "rayonnement_mj": 27.52,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-23",
+   "t_min": 16.8,
+   "t_max": 26.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 27.4,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-24",
+   "t_min": 22.8,
+   "t_max": 28.6,
+   "pluie_mm": 1.3,
+   "rayonnement_mj": 25.9,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-25",
+   "t_min": 22.5,
+   "t_max": 28.2,
+   "pluie_mm": 1.0,
+   "rayonnement_mj": 26.5,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-26",
+   "t_min": 22.4,
+   "t_max": 28.0,
+   "pluie_mm": 1.1,
+   "rayonnement_mj": 23.41,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-27",
+   "t_min": 23.3,
+   "t_max": 30.5,
+   "pluie_mm": 2.6,
+   "rayonnement_mj": 25.24,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-28",
+   "t_min": 22.3,
+   "t_max": 26.2,
+   "pluie_mm": 4.6,
+   "rayonnement_mj": 21.32,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-29",
+   "t_min": 21.9,
+   "t_max": 25.2,
+   "pluie_mm": 6.7,
+   "rayonnement_mj": 22.09,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-11-30",
+   "t_min": 22.7,
+   "t_max": 29.2,
+   "pluie_mm": 1.8,
+   "rayonnement_mj": 23.69,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-01",
+   "t_min": 22.4,
+   "t_max": 27.9,
+   "pluie_mm": 0.6,
+   "rayonnement_mj": 26.61,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-02",
+   "t_min": 21.4,
+   "t_max": 27.1,
+   "pluie_mm": 0.6,
+   "rayonnement_mj": 25.87,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-03",
+   "t_min": 22.0,
+   "t_max": 27.5,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 23.43,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-04",
+   "t_min": 21.6,
+   "t_max": 25.2,
+   "pluie_mm": 5.7,
+   "rayonnement_mj": 10.04,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-05",
+   "t_min": 21.2,
+   "t_max": 25.0,
+   "pluie_mm": 11.4,
+   "rayonnement_mj": 11.87,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-06",
+   "t_min": 21.7,
+   "t_max": 27.2,
+   "pluie_mm": 0.3,
+   "rayonnement_mj": 24.69,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-07",
+   "t_min": 22.7,
+   "t_max": 29.3,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.17,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-08",
+   "t_min": 22.4,
+   "t_max": 29.1,
+   "pluie_mm": 0.3,
+   "rayonnement_mj": 27.08,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-09",
+   "t_min": 22.8,
+   "t_max": 30.1,
+   "pluie_mm": 0.2,
+   "rayonnement_mj": 22.33,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-10",
+   "t_min": 21.1,
+   "t_max": 31.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 27.78,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-11",
+   "t_min": 21.1,
+   "t_max": 27.5,
+   "pluie_mm": 1.6,
+   "rayonnement_mj": 24.71,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-12",
+   "t_min": 22.0,
+   "t_max": 26.6,
+   "pluie_mm": 5.8,
+   "rayonnement_mj": 22.9,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-13",
+   "t_min": 22.0,
+   "t_max": 27.7,
+   "pluie_mm": 0.4,
+   "rayonnement_mj": 26.36,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-14",
+   "t_min": 22.5,
+   "t_max": 28.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 29.07,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-15",
+   "t_min": 22.3,
+   "t_max": 28.9,
+   "pluie_mm": 0.2,
+   "rayonnement_mj": 28.05,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-16",
+   "t_min": 23.6,
+   "t_max": 28.8,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 28.32,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-17",
+   "t_min": 24.5,
+   "t_max": 30.4,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 30.39,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-18",
+   "t_min": 23.9,
+   "t_max": 31.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 28.9,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-19",
+   "t_min": 23.9,
+   "t_max": 29.8,
+   "pluie_mm": 0.5,
+   "rayonnement_mj": 24.47,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-20",
+   "t_min": 23.9,
+   "t_max": 28.9,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 18.11,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-21",
+   "t_min": 23.2,
+   "t_max": 28.7,
+   "pluie_mm": 0.5,
+   "rayonnement_mj": 29.15,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-22",
+   "t_min": 23.0,
+   "t_max": 28.9,
+   "pluie_mm": 0.6,
+   "rayonnement_mj": 23.53,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-23",
+   "t_min": 22.3,
+   "t_max": 27.2,
+   "pluie_mm": 2.3,
+   "rayonnement_mj": 19.45,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-24",
+   "t_min": 22.2,
+   "t_max": 28.5,
+   "pluie_mm": 0.2,
+   "rayonnement_mj": 25.82,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-25",
+   "t_min": 22.8,
+   "t_max": 30.6,
+   "pluie_mm": 2.2,
+   "rayonnement_mj": 28.14,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-26",
+   "t_min": 22.4,
+   "t_max": 29.7,
+   "pluie_mm": 17.1,
+   "rayonnement_mj": 18.67,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-27",
+   "t_min": 22.9,
+   "t_max": 28.4,
+   "pluie_mm": 3.2,
+   "rayonnement_mj": 28.45,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-28",
+   "t_min": 22.9,
+   "t_max": 27.5,
+   "pluie_mm": 3.0,
+   "rayonnement_mj": 24.13,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-29",
+   "t_min": 21.6,
+   "t_max": 26.5,
+   "pluie_mm": 8.1,
+   "rayonnement_mj": 18.54,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-30",
+   "t_min": 21.0,
+   "t_max": 26.2,
+   "pluie_mm": 1.8,
+   "rayonnement_mj": 29.23,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2025-12-31",
+   "t_min": 19.0,
+   "t_max": 26.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.96,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-01",
+   "t_min": 20.2,
+   "t_max": 27.1,
+   "pluie_mm": 1.3,
+   "rayonnement_mj": 26.32,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-02",
+   "t_min": 22.0,
+   "t_max": 29.7,
+   "pluie_mm": 1.1,
+   "rayonnement_mj": 27.07,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-03",
+   "t_min": 21.7,
+   "t_max": 29.0,
+   "pluie_mm": 1.3,
+   "rayonnement_mj": 26.79,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-04",
+   "t_min": 22.4,
+   "t_max": 29.5,
+   "pluie_mm": 9.2,
+   "rayonnement_mj": 22.81,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-05",
+   "t_min": 23.3,
+   "t_max": 29.9,
+   "pluie_mm": 2.2,
+   "rayonnement_mj": 24.04,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-06",
+   "t_min": 24.2,
+   "t_max": 29.4,
+   "pluie_mm": 6.2,
+   "rayonnement_mj": 21.51,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-07",
+   "t_min": 23.8,
+   "t_max": 30.6,
+   "pluie_mm": 8.9,
+   "rayonnement_mj": 21.85,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-08",
+   "t_min": 25.2,
+   "t_max": 30.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 20.83,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-09",
+   "t_min": 25.4,
+   "t_max": 29.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 18.57,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-10",
+   "t_min": 24.6,
+   "t_max": 28.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.93,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-11",
+   "t_min": 24.2,
+   "t_max": 29.1,
+   "pluie_mm": 1.6,
+   "rayonnement_mj": 23.62,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-12",
+   "t_min": 24.2,
+   "t_max": 28.7,
+   "pluie_mm": 0.8,
+   "rayonnement_mj": 22.07,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-13",
+   "t_min": 23.6,
+   "t_max": 28.5,
+   "pluie_mm": 0.8,
+   "rayonnement_mj": 28.24,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-14",
+   "t_min": 23.0,
+   "t_max": 27.4,
+   "pluie_mm": 2.0,
+   "rayonnement_mj": 24.63,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-15",
+   "t_min": 22.7,
+   "t_max": 27.5,
+   "pluie_mm": 3.7,
+   "rayonnement_mj": 24.47,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-16",
+   "t_min": 23.4,
+   "t_max": 28.6,
+   "pluie_mm": 0.4,
+   "rayonnement_mj": 23.93,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-17",
+   "t_min": 23.7,
+   "t_max": 28.3,
+   "pluie_mm": 1.6,
+   "rayonnement_mj": 21.53,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-18",
+   "t_min": 24.0,
+   "t_max": 30.1,
+   "pluie_mm": 0.2,
+   "rayonnement_mj": 21.97,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-19",
+   "t_min": 24.5,
+   "t_max": 30.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 28.65,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-20",
+   "t_min": 24.1,
+   "t_max": 31.7,
+   "pluie_mm": 5.4,
+   "rayonnement_mj": 28.0,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-21",
+   "t_min": 23.4,
+   "t_max": 29.1,
+   "pluie_mm": 9.5,
+   "rayonnement_mj": 12.18,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-22",
+   "t_min": 23.2,
+   "t_max": 26.2,
+   "pluie_mm": 5.1,
+   "rayonnement_mj": 13.54,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-23",
+   "t_min": 21.9,
+   "t_max": 29.5,
+   "pluie_mm": 1.1,
+   "rayonnement_mj": 28.28,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-24",
+   "t_min": 24.0,
+   "t_max": 29.4,
+   "pluie_mm": 2.9,
+   "rayonnement_mj": 25.66,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-25",
+   "t_min": 22.9,
+   "t_max": 28.4,
+   "pluie_mm": 3.6,
+   "rayonnement_mj": 26.46,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-26",
+   "t_min": 22.5,
+   "t_max": 26.7,
+   "pluie_mm": 17.4,
+   "rayonnement_mj": 13.46,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-27",
+   "t_min": 23.8,
+   "t_max": 29.7,
+   "pluie_mm": 7.6,
+   "rayonnement_mj": 23.45,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-28",
+   "t_min": 24.1,
+   "t_max": 29.6,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 28.39,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-29",
+   "t_min": 23.6,
+   "t_max": 29.7,
+   "pluie_mm": 0.3,
+   "rayonnement_mj": 28.03,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-30",
+   "t_min": 22.4,
+   "t_max": 28.6,
+   "pluie_mm": 2.5,
+   "rayonnement_mj": 27.6,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-01-31",
+   "t_min": 22.6,
+   "t_max": 29.1,
+   "pluie_mm": 0.7,
+   "rayonnement_mj": 27.8,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-01",
+   "t_min": 22.7,
+   "t_max": 29.6,
+   "pluie_mm": 0.7,
+   "rayonnement_mj": 25.1,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-02",
+   "t_min": 23.1,
+   "t_max": 29.1,
+   "pluie_mm": 0.6,
+   "rayonnement_mj": 25.82,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-03",
+   "t_min": 22.3,
+   "t_max": 28.3,
+   "pluie_mm": 1.8,
+   "rayonnement_mj": 26.78,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-04",
+   "t_min": 22.0,
+   "t_max": 29.0,
+   "pluie_mm": 4.1,
+   "rayonnement_mj": 27.39,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-05",
+   "t_min": 21.2,
+   "t_max": 28.2,
+   "pluie_mm": 0.4,
+   "rayonnement_mj": 25.43,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-06",
+   "t_min": 22.8,
+   "t_max": 28.6,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 25.94,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-07",
+   "t_min": 22.7,
+   "t_max": 30.2,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 29.2,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-08",
+   "t_min": 23.6,
+   "t_max": 30.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 29.85,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-09",
+   "t_min": 23.4,
+   "t_max": 29.9,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 27.14,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-10",
+   "t_min": 23.8,
+   "t_max": 30.9,
+   "pluie_mm": 0.2,
+   "rayonnement_mj": 24.56,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-11",
+   "t_min": 25.0,
+   "t_max": 30.3,
+   "pluie_mm": 1.0,
+   "rayonnement_mj": 25.93,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-12",
+   "t_min": 25.0,
+   "t_max": 31.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 27.23,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-13",
+   "t_min": 24.5,
+   "t_max": 31.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 28.35,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-14",
+   "t_min": 23.9,
+   "t_max": 32.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 27.68,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-15",
+   "t_min": 22.1,
+   "t_max": 31.9,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 28.04,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-16",
+   "t_min": 24.2,
+   "t_max": 30.4,
+   "pluie_mm": 1.8,
+   "rayonnement_mj": 17.55,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-17",
+   "t_min": 24.5,
+   "t_max": 32.0,
+   "pluie_mm": 16.1,
+   "rayonnement_mj": 18.99,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-18",
+   "t_min": 23.5,
+   "t_max": 29.6,
+   "pluie_mm": 2.5,
+   "rayonnement_mj": 22.44,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-19",
+   "t_min": 24.1,
+   "t_max": 30.6,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 25.94,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-20",
+   "t_min": 23.0,
+   "t_max": 30.5,
+   "pluie_mm": 1.9,
+   "rayonnement_mj": 21.66,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-21",
+   "t_min": 22.8,
+   "t_max": 28.6,
+   "pluie_mm": 6.3,
+   "rayonnement_mj": 20.83,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-22",
+   "t_min": 21.1,
+   "t_max": 28.8,
+   "pluie_mm": 1.5,
+   "rayonnement_mj": 23.9,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-23",
+   "t_min": 23.0,
+   "t_max": 29.2,
+   "pluie_mm": 1.1,
+   "rayonnement_mj": 25.32,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-24",
+   "t_min": 23.9,
+   "t_max": 30.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.68,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-25",
+   "t_min": 24.2,
+   "t_max": 31.3,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.61,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-26",
+   "t_min": 25.1,
+   "t_max": 31.3,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 26.08,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-27",
+   "t_min": 24.6,
+   "t_max": 31.4,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.51,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-02-28",
+   "t_min": 25.2,
+   "t_max": 31.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.87,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-01",
+   "t_min": 24.5,
+   "t_max": 31.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 27.21,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-02",
+   "t_min": 24.5,
+   "t_max": 32.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.88,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-03",
+   "t_min": 23.2,
+   "t_max": 32.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 27.13,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-04",
+   "t_min": 24.3,
+   "t_max": 31.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 25.82,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-05",
+   "t_min": 24.6,
+   "t_max": 31.6,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 24.8,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-06",
+   "t_min": 25.1,
+   "t_max": 31.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 23.66,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-07",
+   "t_min": 24.8,
+   "t_max": 32.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.62,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-08",
+   "t_min": 24.5,
+   "t_max": 31.4,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 25.56,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-09",
+   "t_min": 24.0,
+   "t_max": 29.7,
+   "pluie_mm": 1.0,
+   "rayonnement_mj": 23.62,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-10",
+   "t_min": 24.1,
+   "t_max": 29.9,
+   "pluie_mm": 0.4,
+   "rayonnement_mj": 23.4,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-11",
+   "t_min": 24.3,
+   "t_max": 30.2,
+   "pluie_mm": 0.2,
+   "rayonnement_mj": 23.05,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-12",
+   "t_min": 23.4,
+   "t_max": 30.6,
+   "pluie_mm": 1.9,
+   "rayonnement_mj": 24.02,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-13",
+   "t_min": 23.0,
+   "t_max": 28.4,
+   "pluie_mm": 3.3,
+   "rayonnement_mj": 21.42,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-14",
+   "t_min": 21.3,
+   "t_max": 30.1,
+   "pluie_mm": 0.6,
+   "rayonnement_mj": 24.34,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-15",
+   "t_min": 22.6,
+   "t_max": 30.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 24.29,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-16",
+   "t_min": 22.4,
+   "t_max": 30.2,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 23.88,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-17",
+   "t_min": 23.9,
+   "t_max": 29.0,
+   "pluie_mm": 1.4,
+   "rayonnement_mj": 22.19,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-18",
+   "t_min": 23.8,
+   "t_max": 30.2,
+   "pluie_mm": 0.6,
+   "rayonnement_mj": 22.23,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-19",
+   "t_min": 24.3,
+   "t_max": 30.8,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 22.99,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-20",
+   "t_min": 24.3,
+   "t_max": 31.6,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 24.76,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-21",
+   "t_min": 24.1,
+   "t_max": 31.4,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 23.28,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-22",
+   "t_min": 24.6,
+   "t_max": 31.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 23.2,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-23",
+   "t_min": 24.2,
+   "t_max": 32.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 23.54,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-24",
+   "t_min": 23.8,
+   "t_max": 31.6,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 23.92,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-25",
+   "t_min": 23.3,
+   "t_max": 31.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 23.37,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-26",
+   "t_min": 23.8,
+   "t_max": 30.6,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 22.77,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-27",
+   "t_min": 24.1,
+   "t_max": 30.9,
+   "pluie_mm": 0.2,
+   "rayonnement_mj": 22.14,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-28",
+   "t_min": 23.2,
+   "t_max": 29.0,
+   "pluie_mm": 0.4,
+   "rayonnement_mj": 20.6,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-29",
+   "t_min": 21.2,
+   "t_max": 30.4,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 21.96,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-30",
+   "t_min": 23.4,
+   "t_max": 31.8,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 21.07,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-03-31",
+   "t_min": 23.1,
+   "t_max": 32.5,
+   "pluie_mm": 0.4,
+   "rayonnement_mj": 21.03,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-01",
+   "t_min": 21.2,
+   "t_max": 30.8,
+   "pluie_mm": 2.2,
+   "rayonnement_mj": 21.23,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-02",
+   "t_min": 22.3,
+   "t_max": 26.8,
+   "pluie_mm": 4.1,
+   "rayonnement_mj": 14.64,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-03",
+   "t_min": 20.2,
+   "t_max": 26.3,
+   "pluie_mm": 1.7,
+   "rayonnement_mj": 20.1,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-04",
+   "t_min": 18.8,
+   "t_max": 27.0,
+   "pluie_mm": 0.6,
+   "rayonnement_mj": 19.79,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-05",
+   "t_min": 17.2,
+   "t_max": 27.4,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 22.0,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-06",
+   "t_min": 19.1,
+   "t_max": 29.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 22.4,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-07",
+   "t_min": 21.9,
+   "t_max": 31.4,
+   "pluie_mm": 0.8,
+   "rayonnement_mj": 21.76,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-08",
+   "t_min": 22.8,
+   "t_max": 25.9,
+   "pluie_mm": 9.4,
+   "rayonnement_mj": 13.22,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-09",
+   "t_min": 21.4,
+   "t_max": 25.5,
+   "pluie_mm": 8.4,
+   "rayonnement_mj": 7.51,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-10",
+   "t_min": 21.6,
+   "t_max": 27.6,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 18.45,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-11",
+   "t_min": 21.8,
+   "t_max": 27.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 20.4,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-12",
+   "t_min": 19.4,
+   "t_max": 29.8,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 20.98,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-13",
+   "t_min": 19.2,
+   "t_max": 30.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 19.89,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-14",
+   "t_min": 20.6,
+   "t_max": 29.1,
+   "pluie_mm": 1.3,
+   "rayonnement_mj": 19.57,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-15",
+   "t_min": 22.9,
+   "t_max": 27.6,
+   "pluie_mm": 3.5,
+   "rayonnement_mj": 18.58,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-16",
+   "t_min": 21.8,
+   "t_max": 26.6,
+   "pluie_mm": 2.3,
+   "rayonnement_mj": 16.93,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-17",
+   "t_min": 22.1,
+   "t_max": 29.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 18.48,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-18",
+   "t_min": 21.3,
+   "t_max": 30.6,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 18.76,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-19",
+   "t_min": 20.8,
+   "t_max": 31.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 19.64,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-20",
+   "t_min": 23.5,
+   "t_max": 30.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 19.67,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-21",
+   "t_min": 23.1,
+   "t_max": 30.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 19.87,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-22",
+   "t_min": 23.4,
+   "t_max": 30.3,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 19.3,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-23",
+   "t_min": 22.2,
+   "t_max": 30.6,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 19.31,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-24",
+   "t_min": 21.9,
+   "t_max": 28.9,
+   "pluie_mm": 0.8,
+   "rayonnement_mj": 17.56,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-25",
+   "t_min": 22.8,
+   "t_max": 29.3,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 17.68,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-26",
+   "t_min": 22.8,
+   "t_max": 30.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 18.52,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-27",
+   "t_min": 20.6,
+   "t_max": 29.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 17.74,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-28",
+   "t_min": 22.2,
+   "t_max": 28.8,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 16.66,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-29",
+   "t_min": 20.1,
+   "t_max": 28.8,
+   "pluie_mm": 0.9,
+   "rayonnement_mj": 11.93,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-04-30",
+   "t_min": 20.3,
+   "t_max": 25.9,
+   "pluie_mm": 0.5,
+   "rayonnement_mj": 15.83,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-01",
+   "t_min": 21.5,
+   "t_max": 28.3,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 16.44,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-02",
+   "t_min": 19.9,
+   "t_max": 30.6,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 18.19,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-03",
+   "t_min": 18.8,
+   "t_max": 29.2,
+   "pluie_mm": 1.1,
+   "rayonnement_mj": 16.83,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-04",
+   "t_min": 21.6,
+   "t_max": 26.7,
+   "pluie_mm": 0.9,
+   "rayonnement_mj": 16.43,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-05",
+   "t_min": 21.1,
+   "t_max": 29.4,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 17.88,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-06",
+   "t_min": 19.2,
+   "t_max": 29.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 17.65,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-07",
+   "t_min": 22.2,
+   "t_max": 29.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 17.79,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-08",
+   "t_min": 21.2,
+   "t_max": 30.9,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 17.53,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-09",
+   "t_min": 19.0,
+   "t_max": 30.9,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 17.3,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-10",
+   "t_min": 21.3,
+   "t_max": 30.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 17.56,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-11",
+   "t_min": 21.4,
+   "t_max": 30.8,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 17.37,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-12",
+   "t_min": 20.7,
+   "t_max": 31.3,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 16.9,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-13",
+   "t_min": 21.4,
+   "t_max": 31.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 17.21,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-14",
+   "t_min": 18.7,
+   "t_max": 31.3,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 16.84,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-15",
+   "t_min": 21.9,
+   "t_max": 29.8,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 16.56,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-16",
+   "t_min": 21.4,
+   "t_max": 27.9,
+   "pluie_mm": 0.6,
+   "rayonnement_mj": 15.52,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-17",
+   "t_min": 18.7,
+   "t_max": 25.9,
+   "pluie_mm": 8.3,
+   "rayonnement_mj": 12.15,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-18",
+   "t_min": 18.4,
+   "t_max": 24.7,
+   "pluie_mm": 5.1,
+   "rayonnement_mj": 13.94,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-19",
+   "t_min": 18.1,
+   "t_max": 26.4,
+   "pluie_mm": 0.4,
+   "rayonnement_mj": 14.94,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-20",
+   "t_min": 17.8,
+   "t_max": 24.0,
+   "pluie_mm": 1.8,
+   "rayonnement_mj": 10.66,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-21",
+   "t_min": 17.2,
+   "t_max": 25.3,
+   "pluie_mm": 4.3,
+   "rayonnement_mj": 14.6,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-22",
+   "t_min": 18.0,
+   "t_max": 23.4,
+   "pluie_mm": 9.7,
+   "rayonnement_mj": 8.36,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-23",
+   "t_min": 18.7,
+   "t_max": 25.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 13.88,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-24",
+   "t_min": 19.1,
+   "t_max": 27.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 14.95,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-25",
+   "t_min": 17.5,
+   "t_max": 26.4,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 13.01,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-26",
+   "t_min": 17.8,
+   "t_max": 24.8,
+   "pluie_mm": 4.8,
+   "rayonnement_mj": 12.17,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-27",
+   "t_min": 18.0,
+   "t_max": 26.2,
+   "pluie_mm": 0.4,
+   "rayonnement_mj": 14.76,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-28",
+   "t_min": 17.5,
+   "t_max": 27.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 14.82,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-29",
+   "t_min": 18.3,
+   "t_max": 26.6,
+   "pluie_mm": 0.5,
+   "rayonnement_mj": 14.15,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-30",
+   "t_min": 17.8,
+   "t_max": 26.6,
+   "pluie_mm": 0.3,
+   "rayonnement_mj": 14.48,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-05-31",
+   "t_min": 16.9,
+   "t_max": 25.3,
+   "pluie_mm": 2.8,
+   "rayonnement_mj": 14.38,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-01",
+   "t_min": 17.8,
+   "t_max": 25.9,
+   "pluie_mm": 0.6,
+   "rayonnement_mj": 13.84,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-02",
+   "t_min": 20.1,
+   "t_max": 28.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 13.88,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-03",
+   "t_min": 16.8,
+   "t_max": 27.9,
+   "pluie_mm": 0.9,
+   "rayonnement_mj": 13.66,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-04",
+   "t_min": 15.3,
+   "t_max": 26.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 14.48,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-05",
+   "t_min": 17.7,
+   "t_max": 26.2,
+   "pluie_mm": 0.5,
+   "rayonnement_mj": 14.36,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-06",
+   "t_min": 20.3,
+   "t_max": 27.3,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 14.27,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-07",
+   "t_min": 19.4,
+   "t_max": 26.0,
+   "pluie_mm": 6.7,
+   "rayonnement_mj": 12.19,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-08",
+   "t_min": 18.2,
+   "t_max": 21.3,
+   "pluie_mm": 10.6,
+   "rayonnement_mj": 5.1,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-09",
+   "t_min": 17.1,
+   "t_max": 21.6,
+   "pluie_mm": 7.3,
+   "rayonnement_mj": 5.51,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-10",
+   "t_min": 15.7,
+   "t_max": 25.6,
+   "pluie_mm": 0.2,
+   "rayonnement_mj": 13.7,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-11",
+   "t_min": 14.5,
+   "t_max": 25.0,
+   "pluie_mm": 0.3,
+   "rayonnement_mj": 14.21,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-12",
+   "t_min": 14.7,
+   "t_max": 25.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 13.8,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-13",
+   "t_min": 13.0,
+   "t_max": 23.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 14.26,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-14",
+   "t_min": 13.8,
+   "t_max": 24.6,
+   "pluie_mm": 1.1,
+   "rayonnement_mj": 12.82,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-15",
+   "t_min": 19.9,
+   "t_max": 24.8,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 12.64,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-16",
+   "t_min": 17.9,
+   "t_max": 26.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 14.55,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-17",
+   "t_min": 16.1,
+   "t_max": 26.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 14.78,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-18",
+   "t_min": 15.8,
+   "t_max": 23.3,
+   "pluie_mm": 2.1,
+   "rayonnement_mj": 13.35,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-19",
+   "t_min": 14.1,
+   "t_max": 24.4,
+   "pluie_mm": 0.2,
+   "rayonnement_mj": 13.71,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-20",
+   "t_min": 17.2,
+   "t_max": 22.1,
+   "pluie_mm": 2.0,
+   "rayonnement_mj": 13.08,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-21",
+   "t_min": 19.2,
+   "t_max": 21.7,
+   "pluie_mm": 0.2,
+   "rayonnement_mj": 11.51,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-22",
+   "t_min": 17.9,
+   "t_max": 23.1,
+   "pluie_mm": 0.9,
+   "rayonnement_mj": 10.72,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-23",
+   "t_min": 16.6,
+   "t_max": 23.5,
+   "pluie_mm": 0.4,
+   "rayonnement_mj": 11.38,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-24",
+   "t_min": 16.5,
+   "t_max": 25.3,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 14.28,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-25",
+   "t_min": 18.1,
+   "t_max": 25.5,
+   "pluie_mm": 5.6,
+   "rayonnement_mj": 13.74,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-26",
+   "t_min": 19.1,
+   "t_max": 23.4,
+   "pluie_mm": 5.2,
+   "rayonnement_mj": 10.6,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-27",
+   "t_min": 18.0,
+   "t_max": 22.5,
+   "pluie_mm": 5.5,
+   "rayonnement_mj": 10.77,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-28",
+   "t_min": 16.9,
+   "t_max": 23.1,
+   "pluie_mm": 0.6,
+   "rayonnement_mj": 12.89,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-29",
+   "t_min": 18.5,
+   "t_max": 24.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 13.47,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-06-30",
+   "t_min": 18.0,
+   "t_max": 25.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 14.3,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-01",
+   "t_min": 14.9,
+   "t_max": 25.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 14.64,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-02",
+   "t_min": 16.4,
+   "t_max": 26.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 15.09,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-03",
+   "t_min": 13.8,
+   "t_max": 26.3,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 14.58,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-04",
+   "t_min": 14.7,
+   "t_max": 26.6,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 13.73,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-05",
+   "t_min": 14.7,
+   "t_max": 23.9,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 12.17,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-06",
+   "t_min": 15.8,
+   "t_max": 23.7,
+   "pluie_mm": 0.2,
+   "rayonnement_mj": 12.92,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-07",
+   "t_min": 18.5,
+   "t_max": 23.3,
+   "pluie_mm": 4.0,
+   "rayonnement_mj": 11.74,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-08",
+   "t_min": 17.1,
+   "t_max": 24.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 13.26,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-09",
+   "t_min": 14.8,
+   "t_max": 26.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 14.94,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-10",
+   "t_min": 14.7,
+   "t_max": 25.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 14.09,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-11",
+   "t_min": 14.7,
+   "t_max": 26.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 12.96,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-12",
+   "t_min": 17.2,
+   "t_max": 27.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 14.62,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-13",
+   "t_min": 15.4,
+   "t_max": 23.6,
+   "pluie_mm": 0.6,
+   "rayonnement_mj": 13.51,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-14",
+   "t_min": 18.2,
+   "t_max": 25.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 14.69,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-15",
+   "t_min": 16.4,
+   "t_max": 25.4,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 13.96,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-16",
+   "t_min": 15.8,
+   "t_max": 25.8,
+   "pluie_mm": 1.1,
+   "rayonnement_mj": 14.07,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-17",
+   "t_min": 14.5,
+   "t_max": 25.8,
+   "pluie_mm": 0.2,
+   "rayonnement_mj": 14.47,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-18",
+   "t_min": 16.2,
+   "t_max": 24.6,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 15.55,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-19",
+   "t_min": 13.4,
+   "t_max": 24.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 14.75,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-20",
+   "t_min": 11.8,
+   "t_max": 24.6,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 15.68,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-21",
+   "t_min": 14.7,
+   "t_max": 24.8,
+   "pluie_mm": 0.5,
+   "rayonnement_mj": 14.53,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-22",
+   "t_min": 15.9,
+   "t_max": 23.6,
+   "pluie_mm": 3.3,
+   "rayonnement_mj": 13.99,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-23",
+   "t_min": 17.4,
+   "t_max": 23.6,
+   "pluie_mm": 3.4,
+   "rayonnement_mj": 13.35,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-24",
+   "t_min": 17.6,
+   "t_max": 27.3,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 16.24,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-25",
+   "t_min": 14.4,
+   "t_max": 25.7,
+   "pluie_mm": 1.1,
+   "rayonnement_mj": 14.84,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-26",
+   "t_min": 17.5,
+   "t_max": 23.3,
+   "pluie_mm": 6.8,
+   "rayonnement_mj": 12.47,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-27",
+   "t_min": 18.0,
+   "t_max": 22.1,
+   "pluie_mm": 9.0,
+   "rayonnement_mj": 13.45,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-28",
+   "t_min": 16.5,
+   "t_max": 25.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 16.09,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-29",
+   "t_min": 16.2,
+   "t_max": 25.6,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 15.7,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-30",
+   "t_min": 16.8,
+   "t_max": 25.4,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 15.9,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-07-31",
+   "t_min": 15.7,
+   "t_max": 25.6,
+   "pluie_mm": 0.6,
+   "rayonnement_mj": 14.9,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-01",
+   "t_min": 14.8,
+   "t_max": 25.1,
+   "pluie_mm": 1.0,
+   "rayonnement_mj": 15.37,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-02",
+   "t_min": 14.4,
+   "t_max": 24.2,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 15.51,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-03",
+   "t_min": 14.5,
+   "t_max": 25.1,
+   "pluie_mm": 0.2,
+   "rayonnement_mj": 15.66,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-04",
+   "t_min": 17.7,
+   "t_max": 25.4,
+   "pluie_mm": 1.3,
+   "rayonnement_mj": 14.77,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-05",
+   "t_min": 17.9,
+   "t_max": 25.8,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 16.11,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-06",
+   "t_min": 19.1,
+   "t_max": 25.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 14.56,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-07",
+   "t_min": 20.1,
+   "t_max": 26.7,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 16.33,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-08",
+   "t_min": 21.7,
+   "t_max": 25.5,
+   "pluie_mm": 0.3,
+   "rayonnement_mj": 14.67,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-09",
+   "t_min": 20.8,
+   "t_max": 26.8,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 16.67,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-10",
+   "t_min": 20.1,
+   "t_max": 27.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 15.93,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-11",
+   "t_min": 18.1,
+   "t_max": 28.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 15.86,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-12",
+   "t_min": 17.9,
+   "t_max": 24.0,
+   "pluie_mm": 6.8,
+   "rayonnement_mj": 12.07,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-13",
+   "t_min": 18.0,
+   "t_max": 23.1,
+   "pluie_mm": 7.8,
+   "rayonnement_mj": 14.09,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-14",
+   "t_min": 17.3,
+   "t_max": 24.0,
+   "pluie_mm": 4.5,
+   "rayonnement_mj": 15.77,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-15",
+   "t_min": 16.3,
+   "t_max": 24.4,
+   "pluie_mm": 1.5,
+   "rayonnement_mj": 14.93,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-16",
+   "t_min": 19.2,
+   "t_max": 25.7,
+   "pluie_mm": 3.2,
+   "rayonnement_mj": 15.72,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-17",
+   "t_min": 19.1,
+   "t_max": 24.4,
+   "pluie_mm": 3.9,
+   "rayonnement_mj": 14.61,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-18",
+   "t_min": 18.7,
+   "t_max": 24.3,
+   "pluie_mm": 1.8,
+   "rayonnement_mj": 15.94,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-19",
+   "t_min": 18.4,
+   "t_max": 26.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 18.61,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-20",
+   "t_min": 19.8,
+   "t_max": 27.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 19.19,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-21",
+   "t_min": 18.1,
+   "t_max": 26.3,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 18.04,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-22",
+   "t_min": 19.5,
+   "t_max": 24.6,
+   "pluie_mm": 4.5,
+   "rayonnement_mj": 14.66,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-23",
+   "t_min": 19.6,
+   "t_max": 27.5,
+   "pluie_mm": 0.4,
+   "rayonnement_mj": 19.38,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-24",
+   "t_min": 17.4,
+   "t_max": 25.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 15.06,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-25",
+   "t_min": 16.7,
+   "t_max": 25.1,
+   "pluie_mm": 0.6,
+   "rayonnement_mj": 14.09,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-26",
+   "t_min": 16.2,
+   "t_max": 26.0,
+   "pluie_mm": 3.2,
+   "rayonnement_mj": 17.02,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-27",
+   "t_min": 16.1,
+   "t_max": 22.2,
+   "pluie_mm": 4.4,
+   "rayonnement_mj": 11.25,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-28",
+   "t_min": 18.5,
+   "t_max": 21.8,
+   "pluie_mm": 0.2,
+   "rayonnement_mj": 15.03,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-29",
+   "t_min": 18.8,
+   "t_max": 22.7,
+   "pluie_mm": 3.2,
+   "rayonnement_mj": 13.34,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-30",
+   "t_min": 18.2,
+   "t_max": 25.4,
+   "pluie_mm": 1.0,
+   "rayonnement_mj": 19.48,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-08-31",
+   "t_min": 18.9,
+   "t_max": 28.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 20.81,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-01",
+   "t_min": 15.0,
+   "t_max": 27.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 20.58,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-02",
+   "t_min": 19.1,
+   "t_max": 26.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 21.11,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-03",
+   "t_min": 19.7,
+   "t_max": 26.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 20.55,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-04",
+   "t_min": 18.3,
+   "t_max": 28.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 21.1,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-05",
+   "t_min": 16.7,
+   "t_max": 26.1,
+   "pluie_mm": 2.2,
+   "rayonnement_mj": 21.36,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-06",
+   "t_min": 16.8,
+   "t_max": 24.5,
+   "pluie_mm": 2.7,
+   "rayonnement_mj": 17.84,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-07",
+   "t_min": 18.8,
+   "t_max": 22.1,
+   "pluie_mm": 5.7,
+   "rayonnement_mj": 9.32,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-08",
+   "t_min": 17.9,
+   "t_max": 21.7,
+   "pluie_mm": 3.0,
+   "rayonnement_mj": 18.03,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-09",
+   "t_min": 17.0,
+   "t_max": 23.2,
+   "pluie_mm": 5.1,
+   "rayonnement_mj": 18.2,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-10",
+   "t_min": 18.2,
+   "t_max": 23.8,
+   "pluie_mm": 0.5,
+   "rayonnement_mj": 20.44,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-11",
+   "t_min": 18.2,
+   "t_max": 25.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 20.97,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-12",
+   "t_min": 15.2,
+   "t_max": 24.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 21.06,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-13",
+   "t_min": 15.4,
+   "t_max": 26.4,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 21.29,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-14",
+   "t_min": 19.8,
+   "t_max": 22.0,
+   "pluie_mm": 10.9,
+   "rayonnement_mj": 8.19,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-15",
+   "t_min": 20.0,
+   "t_max": 23.6,
+   "pluie_mm": 1.6,
+   "rayonnement_mj": 10.81,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-16",
+   "t_min": 20.1,
+   "t_max": 25.3,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 22.7,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-17",
+   "t_min": 18.2,
+   "t_max": 26.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 23.49,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-18",
+   "t_min": 19.2,
+   "t_max": 27.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 23.79,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-19",
+   "t_min": 19.2,
+   "t_max": 25.9,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 22.97,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-20",
+   "t_min": 20.7,
+   "t_max": 26.4,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 22.71,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-21",
+   "t_min": 20.2,
+   "t_max": 27.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 23.42,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-22",
+   "t_min": 18.1,
+   "t_max": 28.4,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 18.3,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-23",
+   "t_min": 18.5,
+   "t_max": 25.5,
+   "pluie_mm": 1.1,
+   "rayonnement_mj": 21.45,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-24",
+   "t_min": 19.6,
+   "t_max": 24.6,
+   "pluie_mm": 0.5,
+   "rayonnement_mj": 17.07,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-25",
+   "t_min": 20.7,
+   "t_max": 23.4,
+   "pluie_mm": 1.0,
+   "rayonnement_mj": 10.07,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-26",
+   "t_min": 19.3,
+   "t_max": 27.6,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 21.01,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-27",
+   "t_min": 19.9,
+   "t_max": 28.6,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 24.31,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-28",
+   "t_min": 20.1,
+   "t_max": 28.9,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 24.11,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-29",
+   "t_min": 18.9,
+   "t_max": 28.6,
+   "pluie_mm": 8.3,
+   "rayonnement_mj": 20.07,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-09-30",
+   "t_min": 18.6,
+   "t_max": 22.7,
+   "pluie_mm": 4.3,
+   "rayonnement_mj": 8.86,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-01",
+   "t_min": 19.0,
+   "t_max": 22.5,
+   "pluie_mm": 0.7,
+   "rayonnement_mj": 10.01,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-02",
+   "t_min": 21.4,
+   "t_max": 22.9,
+   "pluie_mm": 2.0,
+   "rayonnement_mj": 11.4,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-03",
+   "t_min": 20.2,
+   "t_max": 24.9,
+   "pluie_mm": 2.9,
+   "rayonnement_mj": 12.96,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-04",
+   "t_min": 20.3,
+   "t_max": 24.0,
+   "pluie_mm": 9.7,
+   "rayonnement_mj": 13.82,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-05",
+   "t_min": 21.1,
+   "t_max": 23.7,
+   "pluie_mm": 6.3,
+   "rayonnement_mj": 10.42,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-06",
+   "t_min": 21.8,
+   "t_max": 24.9,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 13.83,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-07",
+   "t_min": 20.3,
+   "t_max": 27.4,
+   "pluie_mm": 10.9,
+   "rayonnement_mj": 21.09,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-08",
+   "t_min": 18.5,
+   "t_max": 25.6,
+   "pluie_mm": 4.2,
+   "rayonnement_mj": 22.47,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-09",
+   "t_min": 16.2,
+   "t_max": 26.2,
+   "pluie_mm": 0.4,
+   "rayonnement_mj": 24.38,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-10",
+   "t_min": 18.4,
+   "t_max": 25.3,
+   "pluie_mm": 1.0,
+   "rayonnement_mj": 21.91,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-11",
+   "t_min": 21.2,
+   "t_max": 26.7,
+   "pluie_mm": 0.3,
+   "rayonnement_mj": 24.79,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-12",
+   "t_min": 22.2,
+   "t_max": 26.7,
+   "pluie_mm": 0.6,
+   "rayonnement_mj": 24.94,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-13",
+   "t_min": 21.7,
+   "t_max": 27.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.54,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-14",
+   "t_min": 21.9,
+   "t_max": 28.4,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 27.17,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-15",
+   "t_min": 22.3,
+   "t_max": 28.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 27.21,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-16",
+   "t_min": 22.6,
+   "t_max": 27.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 25.97,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-17",
+   "t_min": 22.1,
+   "t_max": 27.1,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 25.23,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-18",
+   "t_min": 20.3,
+   "t_max": 29.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.85,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-19",
+   "t_min": 19.5,
+   "t_max": 29.9,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 27.89,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-20",
+   "t_min": 20.5,
+   "t_max": 30.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.9,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-21",
+   "t_min": 19.6,
+   "t_max": 30.2,
+   "pluie_mm": 0.2,
+   "rayonnement_mj": 25.93,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-22",
+   "t_min": 21.3,
+   "t_max": 29.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 27.02,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-23",
+   "t_min": 21.6,
+   "t_max": 30.2,
+   "pluie_mm": 0.5,
+   "rayonnement_mj": 25.09,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-24",
+   "t_min": 19.6,
+   "t_max": 25.8,
+   "pluie_mm": 3.5,
+   "rayonnement_mj": 20.78,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-25",
+   "t_min": 18.7,
+   "t_max": 24.6,
+   "pluie_mm": 2.9,
+   "rayonnement_mj": 17.55,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-26",
+   "t_min": 20.0,
+   "t_max": 27.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 28.01,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-27",
+   "t_min": 21.1,
+   "t_max": 30.8,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 27.49,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-28",
+   "t_min": 20.2,
+   "t_max": 30.3,
+   "pluie_mm": 5.3,
+   "rayonnement_mj": 22.08,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-29",
+   "t_min": 18.7,
+   "t_max": 24.3,
+   "pluie_mm": 9.3,
+   "rayonnement_mj": 16.1,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-30",
+   "t_min": 17.3,
+   "t_max": 24.1,
+   "pluie_mm": 2.5,
+   "rayonnement_mj": 22.93,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-10-31",
+   "t_min": 15.8,
+   "t_max": 23.6,
+   "pluie_mm": 2.9,
+   "rayonnement_mj": 25.1,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-01",
+   "t_min": 14.5,
+   "t_max": 25.3,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.26,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-02",
+   "t_min": 18.3,
+   "t_max": 28.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 27.99,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-03",
+   "t_min": 22.5,
+   "t_max": 29.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 25.1,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-04",
+   "t_min": 21.7,
+   "t_max": 28.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 24.83,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-05",
+   "t_min": 23.4,
+   "t_max": 29.3,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 27.52,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-06",
+   "t_min": 23.2,
+   "t_max": 29.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 28.5,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-07",
+   "t_min": 21.9,
+   "t_max": 31.0,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 28.32,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-08",
+   "t_min": 20.4,
+   "t_max": 32.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 27.55,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-09",
+   "t_min": 22.9,
+   "t_max": 29.8,
+   "pluie_mm": 2.2,
+   "rayonnement_mj": 24.1,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-10",
+   "t_min": 21.6,
+   "t_max": 28.0,
+   "pluie_mm": 3.1,
+   "rayonnement_mj": 25.24,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-11",
+   "t_min": 22.7,
+   "t_max": 28.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 26.67,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-12",
+   "t_min": 22.1,
+   "t_max": 30.7,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 28.65,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-13",
+   "t_min": 21.8,
+   "t_max": 30.5,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 29.38,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-14",
+   "t_min": 22.6,
+   "t_max": 31.9,
+   "pluie_mm": 0.2,
+   "rayonnement_mj": 24.74,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-15",
+   "t_min": 21.9,
+   "t_max": 30.2,
+   "pluie_mm": 0.4,
+   "rayonnement_mj": 27.48,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-16",
+   "t_min": 23.3,
+   "t_max": 29.9,
+   "pluie_mm": 1.5,
+   "rayonnement_mj": 26.59,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-17",
+   "t_min": 22.8,
+   "t_max": 30.2,
+   "pluie_mm": 7.1,
+   "rayonnement_mj": 20.8,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-18",
+   "t_min": 21.2,
+   "t_max": 27.8,
+   "pluie_mm": 5.5,
+   "rayonnement_mj": 21.65,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-19",
+   "t_min": 19.1,
+   "t_max": 27.8,
+   "pluie_mm": 0.1,
+   "rayonnement_mj": 25.95,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-20",
+   "t_min": 17.8,
+   "t_max": 27.5,
+   "pluie_mm": 2.4,
+   "rayonnement_mj": 20.28,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-21",
+   "t_min": 23.1,
+   "t_max": 29.3,
+   "pluie_mm": 0.8,
+   "rayonnement_mj": 27.71,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-22",
+   "t_min": 24.6,
+   "t_max": 31.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 29.92,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-23",
+   "t_min": 24.0,
+   "t_max": 31.3,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 30.07,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-24",
+   "t_min": 24.0,
+   "t_max": 31.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 30.91,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-25",
+   "t_min": 21.2,
+   "t_max": 33.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 29.48,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-26",
+   "t_min": 22.3,
+   "t_max": 31.8,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 29.04,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-27",
+   "t_min": 24.3,
+   "t_max": 30.8,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 28.59,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-28",
+   "t_min": 24.9,
+   "t_max": 31.2,
+   "pluie_mm": 0.0,
+   "rayonnement_mj": 30.31,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-29",
+   "t_min": 23.6,
+   "t_max": 33.4,
+   "pluie_mm": 22.7,
+   "rayonnement_mj": 24.13,
+   "source": "open-meteo"
+  },
+  {
+   "jour": "2026-11-30",
+   "t_min": 21.8,
+   "t_max": 27.5,
+   "pluie_mm": 4.8,
+   "rayonnement_mj": 26.49,
+   "source": "open-meteo"
+  }
+ ]
+}
