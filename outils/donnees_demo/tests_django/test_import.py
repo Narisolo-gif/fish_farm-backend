@@ -4,7 +4,7 @@
 """
 import os
 import tempfile
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from outils.donnees_demo.exporter import MODELE, ecrire
 from outils.donnees_demo.importer import ErreurImport, horloge, importer, planifier
-from outils.donnees_demo.scenario_config import FUSEAU, LOTS
+from outils.donnees_demo.scenario_config import FIN_DONNEES, FUSEAU, LOTS
 from outils.donnees_demo.simulation.scenario import construire_scenario
 
 H2 = LOTS["H2"]
@@ -120,6 +120,6 @@ class VerificationTests(SimpleTestCase):
     def test_verifier_signale_date(self):
         from outils.donnees_demo.verifier import verifier
 
-        with horloge(datetime(2026, 12, 1, 9, tzinfo=FUSEAU)):
+        with horloge(FIN_DONNEES + timedelta(days=1)):  # un autre jour que le tournage
             lignes = verifier()
         self.assertTrue(lignes[0].startswith("ÉCHEC date"), lignes[0])

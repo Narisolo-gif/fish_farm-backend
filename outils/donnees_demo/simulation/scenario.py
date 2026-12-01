@@ -54,18 +54,18 @@ BRUIT_PESEE = 0.015
 POURCENTAGE_ECHANTILLON = 10
 SEUIL_FINITION_G = 100.0
 DUREE_MAX_PERIODE_PROVENDE = 7
-PICS = {"D": [Pic(date(2026, 11, 29), 0.9, "Manque d'oxygène")]}
-EPISODES_EAU = {"BAS-GRO-01": [Episode(datetime(2026, 11, 29, 0, tzinfo=FUSEAU),
-                                       datetime(2026, 11, 30, 8, tzinfo=FUSEAU),
+PICS = {"D": [Pic(date(2026, 11, 30), 0.9, "Manque d'oxygène")]}
+EPISODES_EAU = {"BAS-GRO-01": [Episode(datetime(2026, 11, 30, 0, tzinfo=FUSEAU),
+                                       datetime(2026, 12, 1, 8, tzinfo=FUSEAU),
                                        {"oxygene": -3.0})]}
 PERTES = {  # (lot, phase) -> (hapa ou None, instant, quantité, catégorie, justification)
-    ("B", "trt"): ("HAP-TRT-02", datetime(2026, 11, 18, 7, 30, tzinfo=FUSEAU), 35, "Fuite",
+    ("B", "trt"): ("HAP-TRT-02", datetime(2026, 11, 19, 7, 30, tzinfo=FUSEAU), 35, "Fuite",
                    "Maille du hapa déchirée, réparée le jour même"),
-    ("D", "stock"): ("HAP-STK-01", datetime(2026, 4, 20, 7, 30, tzinfo=FUSEAU), 40, "Prédation",
+    ("D", "stock"): ("HAP-STK-01", datetime(2026, 4, 21, 7, 30, tzinfo=FUSEAU), 40, "Prédation",
                      "Hérons observés près des hapas, filets de protection renforcés"),
-    ("H2", "gro"): (None, datetime(2026, 4, 2, 7, 30, tzinfo=FUSEAU), 40, "Fuite",
+    ("H2", "gro"): (None, datetime(2026, 4, 3, 7, 30, tzinfo=FUSEAU), 40, "Fuite",
                     "Débordement du moine après une forte pluie"),
-    ("H1", "gro"): (None, datetime(2026, 4, 12, 7, 30, tzinfo=FUSEAU), 25, "Prédation",
+    ("H1", "gro"): (None, datetime(2026, 4, 13, 7, 30, tzinfo=FUSEAU), 25, "Prédation",
                     "Hérons et martins-pêcheurs observés sur l'étang"),
 }
 UN_JOUR = timedelta(days=1)
@@ -76,7 +76,7 @@ DERNIER_JOUR_SAISIE = AUJOURDHUI - UN_JOUR
 @dataclass
 class Scenario:
     tables: dict
-    attendus: dict       # clé de lot -> valeurs attendues à l'écran le 30/11
+    attendus: dict       # clé de lot -> valeurs attendues à l'écran le 01/12
 
 
 class _Groupe:

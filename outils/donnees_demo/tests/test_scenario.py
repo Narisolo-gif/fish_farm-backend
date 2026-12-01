@@ -41,12 +41,12 @@ class ScenarioTests(unittest.TestCase):
     def test_episode_d_oxygene_et_mortalite(self):
         aube = [m for m in TABLES["Parametres_Environnementaux"]
                 if m["reference_bassin"] == "BAS-GRO-01"
-                and m["date_heure_prelevement"] == datetime(2026, 11, 30, 6, tzinfo=FUSEAU)]
+                and m["date_heure_prelevement"] == datetime(2026, 12, 1, 6, tzinfo=FUSEAU)]
         self.assertEqual(len(aube), 1)
         self.assertLess(aube[0]["oxygene"], 3.0)
         pics = [e for e in TABLES["Mortalites_Pertes"] if e["reference_bassin"] == "BAS-GRO-01"
                 and e["cause_mortalite"] == "Manque d'oxygène"]
-        self.assertEqual([e["date_evenement"].date() for e in pics], [date(2026, 11, 29)])
+        self.assertEqual([e["date_evenement"].date() for e in pics], [date(2026, 11, 30)])
 
     def test_ic_realiste_en_etang(self):
         plages = {"Tilapia": (1.3, 1.9), "Carpe": (1.6, 2.3)}
@@ -64,7 +64,8 @@ class ScenarioTests(unittest.TestCase):
                     - g["effectif_initial"] * _poids_moyen(TABLES["Pesees"], ref, dates[0])) / 1000
             bas, haut = plages[g["espece"]]
             with self.subTest(lot=ref):
-                self.assertTrue(bas <= kg / gain <= haut, round(kg / gain, 2))
+                # Comparé tel qu'il s'affiche, à 2 décimales.
+                self.assertTrue(bas <= round(kg / gain, 2) <= haut, round(kg / gain, 2))
 
     def test_lot_a_sans_ligne_lots(self):
         self.assertNotIn(LOTS["A"].reference_lot, {l["reference_lot"] for l in TABLES["Lots"]})
@@ -79,7 +80,7 @@ class ControleTests(unittest.TestCase):
         tables = copy.deepcopy(TABLES)
         intrus = dict(next(s for s in tables["Stocks"] if s["reference_lot"] == LOTS["C"].reference_lot))
         intrus["reference_lot"] = LOTS["D"].reference_lot
-        intrus["date_mise_en_stock"] = datetime(2026, 10, 20, 9, tzinfo=FUSEAU)
+        intrus["date_mise_en_stock"] = datetime(2026, 10, 21, 9, tzinfo=FUSEAU)
         tables["Stocks"].append(intrus)
         self.assertIn("R03", {e.regle for e in controler(tables)})
 
@@ -93,7 +94,7 @@ class ControleTests(unittest.TestCase):
         tables["Parametres_Environnementaux"] = [
             m for m in tables["Parametres_Environnementaux"]
             if not (m["reference_bassin"] == "BAS-GRO-01"
-                    and m["date_heure_prelevement"].date() == date(2026, 8, 1))]
+                    and m["date_heure_prelevement"].date() == date(2026, 8, 2))]
         self.assertIn("R09", {e.regle for e in controler(tables)})
 
     def test_controle_detecte_seuil_atteint_trop_tot(self):

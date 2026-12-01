@@ -1,13 +1,13 @@
-# Fiche de tournage — démonstration du 30/11/2026
+# Fiche de tournage — démonstration du 01/12/2026
 
-Générée le 2026-11-30 19:34 à partir de la base de démonstration. Chaque saisie ci-dessous a été jouée à blanc (répétition générale annulée) : les valeurs passent toutes les règles de l'application.
+Générée le 2026-12-01 06:19 à partir de la base de démonstration. Chaque saisie ci-dessous a été jouée à blanc (répétition générale annulée) : les valeurs passent toutes les règles de l'application.
 
 ## Avant de filmer
 
 - Backend sur la base `fishfarm_demo` (`DB_NAME=fishfarm_demo` dans `.env`), frontend sur http://localhost:3000.
 - Service IA (fish-farm-ai) démarré, pour l'explication d'alerte (étape 8).
 - Comptes : Directeur `directeur_fish-farm`, Employé `employe_fish-farm` (mot de passe : `DEMO_MOT_DE_PASSE` dans `.env`).
-- Filmer le 30/11/2026 : les échéances (J25 de B, J195 de D) tombent ce jour-là.
+- Filmer le 01/12/2026 : les échéances (J25 de B, J195 de D) tombent ce jour-là.
 
 ## Contrôles « prêt à filmer »
 
@@ -17,7 +17,7 @@ Générée le 2026-11-30 19:34 à partir de la base de démonstration. Chaque sa
 - OK C : lot en stock
 - OK C : étang BAS-GRO-02 libre (H2 évacué)
 - OK D : actif à J195 (attendu J195)
-- OK D : prochaine pesée le 2026-11-30, sans retard
+- OK D : prochaine pesée le 2026-12-01, sans retard
 - OK D : alertes ['MORTALITE_ELEVEE', 'OXYGENE_BAS']
 - OK H1 : clôturé et évacué (GR-2026-C01)
 - OK H2 : clôturé et évacué (GR-2026-T01)
@@ -41,7 +41,7 @@ Compte : `directeur_fish-farm` · répétition : OK
 |---|---|
 | Référence | LOT-2026-T05 |
 | Éclosion | ECL-2026-T05 (7 000 alevins) |
-| Date de création | 2026-11-30 (aujourd'hui) |
+| Date de création | 2026-12-01 (aujourd'hui) |
 | Parcours de production | Traitement requis |
 
 Ce que tu dois voir :
@@ -56,14 +56,14 @@ Compte : `directeur_fish-farm` · répétition : OK
 | Lot | LOT-2026-T05 |
 | Bassin | BAS-TRT-01 |
 | Provende | PRV-26T4-TRT |
-| Date d'ouverture | 2026-11-30 |
+| Date d'ouverture | 2026-12-01 |
 | Hapa HAP-TRT-03 | 3 500 |
 | Hapa HAP-TRT-04 | 3 500 |
 | Effectif initial | 7 000 |
 | Observation | Masculinisation à la 17α-méthyltestostérone (60 mg/kg d'aliment), en hapa |
 
 Ce que tu dois voir :
-- Traitement « En cours », J1, fin prévue le 2026-12-25 (25 jours).
+- Traitement « En cours », J1, fin prévue le 2026-12-26 (25 jours).
 
 ## 3. B — Montrer les paramètres d'eau et les mortalités du traitement
 
@@ -75,8 +75,8 @@ Compte : `employe_fish-farm` · répétition : OK (rien à saisir)
 | Lot | LOT-2026-T04 |
 
 Ce que tu dois voir :
-- Mesures d'eau deux fois par jour depuis le 2026-11-05 (bassin bétonné, ≈ 27–29 °C).
-- Mortalités datées des deux hapas (surtout les premiers jours) et la perte du 2026-11-18 (HAP-TRT-02, fuite, 35 poissons).
+- Mesures d'eau deux fois par jour depuis le 2026-11-06 (bassin bétonné, ≈ 27–29 °C).
+- Mortalités datées des deux hapas (surtout les premiers jours) et la perte du 2026-11-19 (HAP-TRT-02, fuite, 35 poissons).
 
 ## 4. B — Déclarer la perte de fin de cycle
 
@@ -103,7 +103,7 @@ Compte : `directeur_fish-farm` · répétition : OK
 | Champ | Valeur à saisir |
 |---|---|
 | Lot | LOT-2026-T04 |
-| Date de clôture | 2026-11-30 (aujourd'hui) |
+| Date de clôture | 2026-12-01 (aujourd'hui) |
 
 Ce que tu dois voir :
 - Aperçu : J25, « dans les temps », effectif final 6620 (HAP-TRT-01 = 3363, HAP-TRT-02 = 3257).
@@ -135,9 +135,9 @@ Compte : `directeur_fish-farm` · répétition : OK
 | Lot d'origine | LOT-2026-T03 |
 | Bassin de destination | BAS-GRO-02 |
 | Code du lot de grossissement | GR-2026-T03 |
-| Date de mise en place | 2026-11-30 |
+| Date de mise en place | 2026-12-01 |
 | Effectif entrant | 6438 |
-| Date de la pesée initiale | 2026-11-30 |
+| Date de la pesée initiale | 2026-12-01 |
 | Pourcentage d'échantillon | 100 % |
 | Poissons pesés | 6438 |
 | Poids total pesé (g) | 96570.00 |
@@ -158,7 +158,7 @@ Compte : `directeur_fish-farm` · répétition : OK (rien à saisir)
 Ce que tu dois voir :
 - J195, 4797 poissons vivants, dernière pesée J180 sous 250 g, prochaine pesée aujourd'hui.
 - Alertes : OXYGENE_BAS, MORTALITE_ELEVEE.
-- Dernière mesure d'eau (2026-11-30 06:00) : eau 27.39 °C, oxygène 2.37 mg/L, pH 7.23.
+- Dernière mesure d'eau (2026-12-01 06:00) : eau 25.46 °C, oxygène 2.6 mg/L, pH 7.23.
 - Le service IA (fish-farm-ai) doit tourner pour le bouton « Expliquer ».
 
 ## 9. D — Pesée finale (J195)
@@ -168,7 +168,7 @@ Compte : `employe_fish-farm` · répétition : OK
 | Champ | Valeur à saisir |
 |---|---|
 | Lot | GR-2026-T02 |
-| Date | 2026-11-30 |
+| Date | 2026-12-01 |
 | Pourcentage d'échantillon | 100 % |
 | Poissons pesés | 4797 |
 | Poids total pesé (g) | 1223235.00 |

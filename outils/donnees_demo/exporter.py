@@ -232,7 +232,7 @@ def ecrire_rapport(tables, refs, graine, chemin, attendus=None):
     from .simulation import scenario as constantes
 
     l = ["# Rapport de génération des données de démonstration", "",
-         f"Graine : {graine}. Données arrêtées au 2026-11-30 06:00 (heure de Taolagnaro).", "",
+         f"Graine : {graine}. Données arrêtées au 2026-12-01 06:00 (heure de Taolagnaro).", "",
          "## Sources", "", "| Rubrique | Entrée | Statut | Source |", "|---|---|---|---|"]
     for rubrique, entrees in refs.items():
         for nom, entree in entrees.items():
@@ -250,8 +250,8 @@ def ecrire_rapport(tables, refs, graine, chemin, attendus=None):
           f"{constantes.POURCENTAGE_ECHANTILLON} %, classes de taille 20 / 60 / 20 %.",
           "- Paramètres d'eau dérivés du climat réel (inertie, cycle jour/nuit, biomasse) ; "
           "ammoniac et nitrite à 0 sous 0,10 mg/L (limite de détection d'un kit).",
-          "- Épisode voulu : oxygène bas à l'aube les 29 et 30/11 dans BAS-GRO-01 et pic de "
-          "mortalité « Manque d'oxygène » le 29/11 (lot D), pour l'alerte expliquée par l'IA.",
+          "- Épisode voulu : oxygène bas à l'aube les 30/11 et 01/12 dans BAS-GRO-01 et pic de "
+          "mortalité « Manque d'oxygène » le 30/11 (lot D), pour l'alerte expliquée par l'IA.",
           "- Pertes datées : fuite de hapa (B), prédation par les hérons (D, H1), débordement du "
           "moine (H2).", "",
           "## Volumes par feuille", "", "| Feuille | Lignes |", "|---|---|"]
@@ -266,7 +266,7 @@ def ecrire_rapport(tables, refs, graine, chemin, attendus=None):
             ("mise en place", j.mise_en_place), ("clôture", j.cloture)) if valeur)
         l.append(f"| {cle} | {lot.reference_lot} | {lot.espece} | {jalons} | {lot.reference_gro or '—'} |")
     if attendus:
-        l += ["", "## Valeurs attendues à l'écran le 30/11", ""]
+        l += ["", "## Valeurs attendues à l'écran le 01/12", ""]
         for cle, valeurs in attendus.items():
             l.append(f"- {cle} ({LOTS[cle].reference_lot}) : "
                      + ", ".join(f"{nom} = {valeur}" for nom, valeur in valeurs.items()))

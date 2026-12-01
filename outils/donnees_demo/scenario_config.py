@@ -2,7 +2,7 @@
 
 Toutes les dates clés, les bassins, les hapas et les lots sont ici : décaler le
 tournage d'un jour revient à modifier ce seul fichier. Les étapes filmées le
-30/11 (création du lot A, clôture du traitement de B, sortie de C, clôture de D)
+01/12 (création du lot A, clôture du traitement de B, sortie de C, clôture de D)
 n'ont volontairement pas de date.
 """
 from dataclasses import dataclass, field
@@ -11,8 +11,8 @@ from typing import Optional
 from zoneinfo import ZoneInfo
 
 FUSEAU = ZoneInfo("Indian/Antananarivo")
-DEBUT_DONNEES = date(2025, 10, 1)
-FIN_DONNEES = datetime(2026, 11, 30, 6, 0, tzinfo=FUSEAU)
+DEBUT_DONNEES = date(2025, 10, 2)
+FIN_DONNEES = datetime(2026, 12, 1, 6, 0, tzinfo=FUSEAU)
 GRAINE = 2026
 
 PREMIERES_ECHEANCES_JOURS = (30, 60)
@@ -96,54 +96,54 @@ LOTS = {
     "H1": LotPlan(
         "H1", "CARPE", "SANS_TRAITEMENT", "LOT-2025-C01", "GR-2026-C01", "REP-2025-C01",
         "BAS-REP-02",
-        Jalons(reproduction=date(2025, 11, 3), ponte=date(2025, 11, 14),
-               eclosion=date(2025, 11, 17), creation_lot=date(2025, 11, 20),
-               mise_en_stock=date(2025, 11, 25), mise_en_place=date(2026, 1, 15),
-               cloture=date(2026, 11, 15), evacuation=date(2026, 11, 15),
-               fin_reproduction=date(2025, 11, 30)),
+        Jalons(reproduction=date(2025, 11, 4), ponte=date(2025, 11, 15),
+               eclosion=date(2025, 11, 18), creation_lot=date(2025, 11, 21),
+               mise_en_stock=date(2025, 11, 26), mise_en_place=date(2026, 1, 16),
+               cloture=date(2026, 11, 16), evacuation=date(2026, 11, 16),
+               fin_reproduction=date(2025, 12, 1)),
         effectif_alevins=4500, hapas_stock=dict(_STK_GRO), bassin_gro="BAS-GRO-03",
     ),
     "H2": LotPlan(
         "H2", "TILAPIA", "TRAITEMENT_REQUIS", "LOT-2026-T01", "GR-2026-T01", "REP-2025-T01",
         "BAS-REP-01",
-        Jalons(reproduction=date(2025, 12, 1), ponte=date(2025, 12, 28),
-               eclosion=date(2026, 1, 2), creation_lot=date(2026, 1, 4),
-               ouverture_traitement=date(2026, 1, 8), cloture_traitement=date(2026, 2, 2),
-               mise_en_stock=date(2026, 2, 2), mise_en_place=date(2026, 3, 20),
-               cloture=date(2026, 11, 5), evacuation=date(2026, 11, 5),
-               fin_reproduction=date(2026, 1, 31)),
+        Jalons(reproduction=date(2025, 12, 2), ponte=date(2025, 12, 29),
+               eclosion=date(2026, 1, 3), creation_lot=date(2026, 1, 5),
+               ouverture_traitement=date(2026, 1, 9), cloture_traitement=date(2026, 2, 3),
+               mise_en_stock=date(2026, 2, 3), mise_en_place=date(2026, 3, 21),
+               cloture=date(2026, 11, 6), evacuation=date(2026, 11, 6),
+               fin_reproduction=date(2026, 2, 1)),
         effectif_alevins=6000, hapas_traitement=_TRT_AB, hapas_stock=dict(_STK_GRO),
         bassin_gro="BAS-GRO-02",
     ),
     "D": LotPlan(
         "D", "TILAPIA", "TRAITEMENT_REQUIS", "LOT-2026-T02", "GR-2026-T02", "REP-2026-T01",
         "BAS-REP-01",
-        Jalons(reproduction=date(2026, 2, 5), ponte=date(2026, 3, 3),
-               eclosion=date(2026, 3, 8), creation_lot=date(2026, 3, 9),
-               ouverture_traitement=date(2026, 3, 10), cloture_traitement=date(2026, 4, 4),
-               mise_en_stock=date(2026, 4, 4),
-               ventes=(date(2026, 5, 5), date(2026, 5, 15)),
-               mise_en_place=date(2026, 5, 19), fin_reproduction=date(2026, 3, 31)),
+        Jalons(reproduction=date(2026, 2, 6), ponte=date(2026, 3, 4),
+               eclosion=date(2026, 3, 9), creation_lot=date(2026, 3, 10),
+               ouverture_traitement=date(2026, 3, 11), cloture_traitement=date(2026, 4, 5),
+               mise_en_stock=date(2026, 4, 5),
+               ventes=(date(2026, 5, 6), date(2026, 5, 16)),
+               mise_en_place=date(2026, 5, 20), fin_reproduction=date(2026, 4, 1)),
         effectif_alevins=8000, hapas_traitement=_TRT_AB,
         hapas_stock={**_STK_GRO, "HAP-STK-03": "VENTE"}, bassin_gro="BAS-GRO-01",
     ),
     "C": LotPlan(
         "C", "TILAPIA", "TRAITEMENT_REQUIS", "LOT-2026-T03", None, "REP-2026-T02",
         "BAS-REP-01",
-        Jalons(reproduction=date(2026, 8, 15), ponte=date(2026, 9, 8),
-               eclosion=date(2026, 9, 12), creation_lot=date(2026, 9, 13),
-               ouverture_traitement=date(2026, 9, 15), cloture_traitement=date(2026, 10, 10),
-               mise_en_stock=date(2026, 10, 10), fin_reproduction=date(2026, 9, 30)),
+        Jalons(reproduction=date(2026, 8, 16), ponte=date(2026, 9, 9),
+               eclosion=date(2026, 9, 13), creation_lot=date(2026, 9, 14),
+               ouverture_traitement=date(2026, 9, 16), cloture_traitement=date(2026, 10, 11),
+               mise_en_stock=date(2026, 10, 11), fin_reproduction=date(2026, 10, 1)),
         effectif_alevins=8000, hapas_traitement=_TRT_AB, hapas_stock=dict(_STK_GRO),
         bassin_gro="BAS-GRO-02",
     ),
-    # A et B viennent de la même reproduction, encore active le 30/11.
+    # A et B viennent de la même reproduction, encore active le 01/12.
     "B": LotPlan(
         "B", "TILAPIA", "TRAITEMENT_REQUIS", "LOT-2026-T04", None, "REP-2026-T03",
         "BAS-REP-01",
-        Jalons(reproduction=date(2026, 10, 12), ponte=date(2026, 10, 28),
-               eclosion=date(2026, 11, 1), creation_lot=date(2026, 11, 3),
-               ouverture_traitement=date(2026, 11, 5)),
+        Jalons(reproduction=date(2026, 10, 13), ponte=date(2026, 10, 29),
+               eclosion=date(2026, 11, 2), creation_lot=date(2026, 11, 4),
+               ouverture_traitement=date(2026, 11, 6)),
         effectif_alevins=8000, hapas_traitement=_TRT_AB,
         hapas_stock={"HAP-STK-03": "GROSSISSEMENT", "HAP-STK-04": "GROSSISSEMENT",
                      "HAP-STK-05": "VENTE"},
@@ -151,8 +151,8 @@ LOTS = {
     "A": LotPlan(
         "A", "TILAPIA", "TRAITEMENT_REQUIS", "LOT-2026-T05", None, "REP-2026-T03",
         "BAS-REP-01",
-        Jalons(reproduction=date(2026, 10, 12), ponte=date(2026, 11, 23),
-               eclosion=date(2026, 11, 27)),
+        Jalons(reproduction=date(2026, 10, 13), ponte=date(2026, 11, 24),
+               eclosion=date(2026, 11, 28)),
         effectif_alevins=7000, hapas_traitement=("HAP-TRT-03", "HAP-TRT-04"),
     ),
 }

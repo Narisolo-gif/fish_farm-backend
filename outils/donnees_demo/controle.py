@@ -102,7 +102,7 @@ class _Controle:
                         self.ecart("R02", feuille, n, f"{colonne} {valeur} postérieure à {FIN_DONNEES}")
         for n, ligne in _numerotees(self.t, "Distributions_Provende"):
             if ligne["date_fin"] >= AUJOURDHUI:
-                self.ecart("R02", "Distributions_Provende", n, "période de provende non terminée avant le 30/11")
+                self.ecart("R02", "Distributions_Provende", n, "période de provende non terminée avant le 01/12")
 
     # R03 ---------------------------------------------------------------------
     def occupations_hapas(self):
@@ -215,7 +215,7 @@ class _Controle:
                 self.ecart("R08", "Pesees", n, f"{reference} : pourcentage d'échantillon différent de 10")
             seuil = SEUILS_VENTE[gro["espece"]]
             if reference == reference_d and moyen >= seuil:
-                self.ecart("R07", "Pesees", n, f"D atteint {moyen:.1f} g le {jour} : seuil atteint avant le 30/11")
+                self.ecart("R07", "Pesees", n, f"D atteint {moyen:.1f} g le {jour} : seuil atteint avant le 01/12")
             if jour == gro["date_cloture"] and moyen < seuil:
                 self.ecart("R07", "Pesees", n, f"{reference} clôturé à {moyen:.1f} g < {seuil} g")
 
@@ -253,7 +253,7 @@ class _Controle:
     def evacuation_h2(self):
         g = self.gro.get(LOTS["H2"].reference_gro)
         if g is None or not g["date_evacuation"] or g["date_evacuation"] >= AUJOURDHUI:
-            self.ecart("R10", "Grossissement", 0, "H2 n'est pas évacué avant le 30/11 (BAS-GRO-02 non libre pour C)")
+            self.ecart("R10", "Grossissement", 0, "H2 n'est pas évacué avant le 01/12 (BAS-GRO-02 non libre pour C)")
 
     def tout(self):
         for regle in (self.references, self.dates, self.hapas, self.effectifs, self.provende,

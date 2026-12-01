@@ -10,7 +10,7 @@ from outils.donnees_demo.scenario_config import (
 )
 from outils.donnees_demo.schema import FEUILLES, ORDRE_FEUILLES
 
-TRENTE_NOVEMBRE = date(2026, 11, 30)
+JOUR_DE_TOURNAGE = FIN_DONNEES.date()
 
 # En-têtes réels du modèle docs/modele_import_pisciculture.xlsx.
 COLONNES_MODELE = {
@@ -61,14 +61,14 @@ class ConfigurationScenarioTests(unittest.TestCase):
         self.assertTrue(all(len(r) <= 20 for r in refs), [r for r in refs if len(r) > 20])
         self.assertEqual(len(refs), len(set(refs)))
 
-    def test_d_j195_le_30_novembre(self):
-        self.assertEqual((TRENTE_NOVEMBRE - LOTS["D"].jalons.mise_en_place).days, 195)
+    def test_d_j195_le_jour_de_tournage(self):
+        self.assertEqual((JOUR_DE_TOURNAGE - LOTS["D"].jalons.mise_en_place).days, 195)
         self.assertEqual(echeances_jusqua(200)[:4], [30, 60, 75, 90])
         self.assertIn(195, echeances_jusqua(200))
 
-    def test_b_fin_prevue_le_30_novembre(self):
+    def test_b_fin_prevue_le_jour_de_tournage(self):
         self.assertEqual(LOTS["B"].jalons.ouverture_traitement + timedelta(days=25),
-                         TRENTE_NOVEMBRE)
+                         JOUR_DE_TOURNAGE)
 
     def test_jalons_ordonnes_et_passes(self):
         for cle, lot in LOTS.items():
@@ -88,7 +88,7 @@ class ConfigurationScenarioTests(unittest.TestCase):
 
     def test_h2_libere_l_etang_de_c(self):
         self.assertEqual(LOTS["H2"].bassin_gro, "BAS-GRO-02")
-        self.assertLess(LOTS["H2"].jalons.evacuation, TRENTE_NOVEMBRE)
+        self.assertLess(LOTS["H2"].jalons.evacuation, JOUR_DE_TOURNAGE)
 
     def test_h1_carpe_sans_traitement(self):
         self.assertEqual(LOTS["H1"].espece, "CARPE")

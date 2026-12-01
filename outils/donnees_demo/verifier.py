@@ -1,6 +1,6 @@
 """Vérification « prêt à filmer » et fiche de tournage.
 
-1. Vérifie l'état de la base le 30/11 : chaque lot est à la bonne étape (A sans lot,
+1. Vérifie l'état de la base le 01/12 : chaque lot est à la bonne étape (A sans lot,
    B clôturable, C en stock avec un étang libre, D actif à J195 avec ses alertes,
    H1 et H2 clôturés et évacués).
 2. Calcule, à partir de la VRAIE base (registre des effectifs), les valeurs à taper
@@ -184,7 +184,7 @@ class _Verification:
                 ("Lot", a.reference_lot), ("Bassin", "BAS-TRT-01"), ("Provende", provende_trt),
                 ("Date d'ouverture", jour), ("Hapa HAP-TRT-03", "3 500"), ("Hapa HAP-TRT-04", "3 500"),
                 ("Effectif initial", "7 000"), ("Observation", OBSERVATION_TRAITEMENT_A)],
-                ["Traitement « En cours », J1, fin prévue le 2026-12-25 (25 jours)."],
+                ["Traitement « En cours », J1, fin prévue le 2026-12-26 (25 jours)."],
                 [Appel("post", "/api/v1/traitement/", lambda crees: {
                     "id_lot": crees["lot_a"], "id_bassin": trt.pk, "id_used_provende": self.provende[provende_trt].pk,
                     "date_ouverture": jour, "effectif_initial": 7000, "observation": OBSERVATION_TRAITEMENT_A,
@@ -192,8 +192,8 @@ class _Verification:
                               {"id_hapa": self.hapa["HAP-TRT-04"].pk, "effectif_initial": 3500}]})]),
             Etape("3", "B — Montrer les paramètres d'eau et les mortalités du traitement", self.comptes["employe"], [
                 ("Bassin", "BAS-TRT-01"), ("Lot", b.reference_lot)],
-                ["Mesures d'eau deux fois par jour depuis le 2026-11-05 (bassin bétonné, ≈ 27–29 °C).",
-                 "Mortalités datées des deux hapas (surtout les premiers jours) et la perte du 2026-11-18 "
+                ["Mesures d'eau deux fois par jour depuis le 2026-11-06 (bassin bétonné, ≈ 27–29 °C).",
+                 "Mortalités datées des deux hapas (surtout les premiers jours) et la perte du 2026-11-19 "
                  "(HAP-TRT-02, fuite, 35 poissons)."], []),
             Etape("4", "B — Déclarer la perte de fin de cycle", self.comptes["employe"], [
                 ("Type", "Perte"), ("Bassin", "BAS-TRT-01"), ("Hapa", PERTE_B["hapa"]), ("Espèce", "Tilapia"),
@@ -242,7 +242,7 @@ class _Verification:
                  f"Alertes : {', '.join(a['code'] for a in self.suivi_d['alertes'])}.",
                  (f"Dernière mesure d'eau ({str(mesure.get('date_heure_prelevement'))[:16].replace('T', ' ')}) : "
                   f"eau {mesure.get('temperature_eau')} °C, oxygène {mesure.get('oxygene')} mg/L, "
-                  f"pH {mesure.get('ph')}.") if mesure else "Dernière mesure d'eau : aube du 30/11.",
+                  f"pH {mesure.get('ph')}.") if mesure else "Dernière mesure d'eau : aube du 01/12.",
                  "Le service IA (fish-farm-ai) doit tourner pour le bouton « Expliquer »."], []),
             Etape("9", "D — Pesée finale (J195)", self.comptes["employe"], [
                 ("Lot", d.reference_gro), ("Date", jour), ("Pourcentage d'échantillon", f"{POURCENTAGE} %"),
@@ -311,7 +311,7 @@ class _Verification:
     # --- 4. Fiche ------------------------------------------------------------------------
 
     def ecrire_fiche(self, etapes, chemin=FICHE):
-        l = ["# Fiche de tournage — démonstration du 30/11/2026", "",
+        l = ["# Fiche de tournage — démonstration du 01/12/2026", "",
              f"Générée le {timezone.localtime():%Y-%m-%d %H:%M} à partir de la base de démonstration. "
              "Chaque saisie ci-dessous a été jouée à blanc (répétition générale annulée) : "
              "les valeurs passent toutes les règles de l'application.", "",
@@ -320,7 +320,7 @@ class _Verification:
              "- Service IA (fish-farm-ai) démarré, pour l'explication d'alerte (étape 8).",
              f"- Comptes : Directeur `{self.comptes['directeur']}`, Employé `{self.comptes['employe']}` "
              "(mot de passe : `DEMO_MOT_DE_PASSE` dans `.env`).",
-             "- Filmer le 30/11/2026 : les échéances (J25 de B, J195 de D) tombent ce jour-là.", "",
+             "- Filmer le 01/12/2026 : les échéances (J25 de B, J195 de D) tombent ce jour-là.", "",
              "## Contrôles « prêt à filmer »", ""]
         l += [f"- {ligne}" for ligne in self.lignes]
         for etape in etapes:

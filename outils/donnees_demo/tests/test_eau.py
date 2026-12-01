@@ -28,12 +28,12 @@ def _a(jour, heure):
 
 class EauTests(unittest.TestCase):
     def test_deux_mesures_par_jour(self):
-        mesures = _mesures(date(2026, 11, 28), date(2026, 11, 30))
+        mesures = _mesures(date(2026, 11, 29), date(2026, 12, 1))
         instants = [m["date_heure_prelevement"] for m in mesures]
         self.assertEqual(instants, [
-            _a(date(2026, 11, 28), time(6)), _a(date(2026, 11, 28), time(15)),
             _a(date(2026, 11, 29), time(6)), _a(date(2026, 11, 29), time(15)),
-            _a(date(2026, 11, 30), time(6)),
+            _a(date(2026, 11, 30), time(6)), _a(date(2026, 11, 30), time(15)),
+            _a(date(2026, 12, 1), time(6)),
         ])
         self.assertTrue(all(m["reference_bassin"] == "BAS-GRO-01" for m in mesures))
 
