@@ -13,7 +13,7 @@ from rest_framework.test import APIClient
 from apps.bassins.models import Bassin, Hapa
 from apps.core.models import Role
 from apps.ecloserie.models import Eclosion
-from apps.lots.models import Lot
+from apps.lots.models import Lot, LotEclosion
 from apps.provende.models import Provende, TypeProvende
 from apps.reproduction.models import Ponte, Reproduction
 from apps.stocks.models import MiseEnStock
@@ -596,14 +596,19 @@ class EffectifOperationIntegrationTests(TestCase):
             quantite_oeufs_eclos=80,
             quantite_alevins_obtenu=quantite,
         )
-        return Lot.objects.create(
+        lot = Lot.objects.create(
             reference="LOT-API-01",
-            eclosion=eclosion,
             date_creation=timezone.now(),
             espece="TILAPIA",
             utilisateur_createur=self.user,
             quantite_initiale=quantite,
         )
+        LotEclosion.objects.create(
+            lot=lot,
+            eclosion=eclosion,
+            quantite_alevins=quantite,
+        )
+        return lot
 
     def test_reproduction_creation_registers_entry_atomically(self):
         response = self.client.post(

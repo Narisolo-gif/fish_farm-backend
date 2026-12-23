@@ -18,7 +18,7 @@ from apps.effectifs.services import (
     enregistrer_sortie_stock_validee,
     preparer_sortie_stock,
 )
-from apps.lots.models import Lot
+from apps.lots.models import Lot, LotEclosion
 from apps.reproduction.models import Ponte, Reproduction
 from apps.stocks.models import MiseEnStock
 
@@ -96,9 +96,8 @@ class SortieStockTests(TestCase):
             date_eclosion=self.today,
             quantite_alevins_obtenu=20,
         )
-        return Lot.objects.create(
+        lot = Lot.objects.create(
             reference=reference,
-            eclosion=eclosion,
             date_creation=timezone.now(),
             espece=Lot.Espece.CARPE,
             utilisateur_createur=self.user,
@@ -106,6 +105,12 @@ class SortieStockTests(TestCase):
             parcours_production=Lot.ParcoursProduction.SANS_TRAITEMENT,
             stade=Lot.Stade.EN_STOCK,
         )
+        LotEclosion.objects.create(
+            lot=lot,
+            eclosion=eclosion,
+            quantite_alevins=20,
+        )
+        return lot
 
     def _mettre_en_stock(self, reference, effectifs, finalite="GROSSISSEMENT"):
         lot = self._lot(reference)

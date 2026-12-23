@@ -10,7 +10,6 @@ from rest_framework.response import Response
 
 from apps.bassins.models import Bassin, Hapa
 from apps.core.permissions import PermissionMatrice
-from apps.ecloserie.models import Eclosion
 from apps.effectifs.calculs import effectifs_lot
 
 from .models import Lot
@@ -23,11 +22,10 @@ class LotViewSet(viewsets.ModelViewSet):
     serializer_class = LotSerializer
 
     queryset = Lot.objects.select_related(
-        "eclosion",
-        "eclosion__ponte",
-        "eclosion__ponte__reproduction",
         "utilisateur_createur",
-    ).all()
+    ).prefetch_related(
+        "contributions_eclosions__eclosion",
+    )
 
     @action(detail=True, methods=["get"], url_path="effectif")
     def effectif(self, request, pk=None):
@@ -70,38 +68,7 @@ class LotViewSet(viewsets.ModelViewSet):
 
     @transaction.atomic
     def perform_create(self, serializer):
-        eclosion_id = serializer.validated_data["eclosion"].pk
-
-        # Verrouille l'éclosion durant la création.
-        eclosion = (
-            Eclosion.objects
-            .select_for_update()
-            .get(pk=eclosion_id)
-        )
-
-        if hasattr(eclosion, "lot"):
-            raise ValidationError({
-                "id_eclosion": (
-                    "Un lot existe déjà pour cette éclosion."
-                )
-            })
-
-        # Revalide les données métier sur l'objet verrouillé.
-        if eclosion.statut != Eclosion.Statut.ACTIF:
-            raise ValidationError({
-                "id_eclosion": (
-                    "L'éclosion doit être active pour créer un lot."
-                )
-            })
-
-        reproduction = eclosion.ponte.reproduction
-
-        serializer.save(
-            eclosion=eclosion,
-            utilisateur_createur=self.request.user,
-            espece=reproduction.espece,
-            quantite_initiale=eclosion.quantite_alevins_obtenu,
-        )
+        serializer.save(utilisateur_createur=self.request.user)
 
     @transaction.atomic
     def perform_update(self, serializer):

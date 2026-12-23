@@ -28,7 +28,7 @@ from apps.grossissement.services import (
     valider_sortie_grossissement,
     verifier_capacite_bassin,
 )
-from apps.lots.models import Lot
+from apps.lots.models import Lot, LotEclosion
 from apps.provende.models import Provende, TypeProvende
 from apps.reproduction.models import Ponte, Reproduction
 from apps.stocks.services import creer_mise_en_stock
@@ -111,9 +111,8 @@ class OutilsLotGrossissement:
             date_eclosion=self.today,
             quantite_alevins_obtenu=20,
         )
-        return Lot.objects.create(
+        lot = Lot.objects.create(
             reference=reference,
-            eclosion=eclosion,
             date_creation=timezone.now(),
             espece=espece,
             utilisateur_createur=self.user,
@@ -122,6 +121,12 @@ class OutilsLotGrossissement:
                 parcours or Lot.ParcoursProduction.SANS_TRAITEMENT
             ),
         )
+        LotEclosion.objects.create(
+            lot=lot,
+            eclosion=eclosion,
+            quantite_alevins=quantite_initiale,
+        )
+        return lot
 
     def _mettre_en_stock(
         self,

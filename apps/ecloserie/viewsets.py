@@ -1,5 +1,7 @@
 
 from django.db import transaction
+from django.db.models import IntegerField, Sum, Value
+from django.db.models.functions import Coalesce
 from django.utils.dateparse import parse_date
 
 from rest_framework import status, viewsets
@@ -23,7 +25,13 @@ class EclosionViewSet(viewsets.ModelViewSet):
         "ponte__reproduction",
         "ponte__reproduction__bassin",
         "utilisateur",
-    ).all()
+    ).annotate(
+        _quantite_alevins_attribuee=Coalesce(
+            Sum("contributions_lots__quantite_alevins"),
+            Value(0),
+            output_field=IntegerField(),
+        )
+    )
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -62,6 +70,36 @@ class EclosionViewSet(viewsets.ModelViewSet):
 
     @transaction.atomic
     def perform_update(self, serializer):
+        eclosion = (
+            Eclosion.objects
+            .select_for_update()
+            .get(pk=serializer.instance.pk)
+        )
+        quantite = serializer.validated_data.get(
+            "quantite_alevins_obtenu",
+            eclosion.quantite_alevins_obtenu,
+        )
+        attribuee = (
+            eclosion.contributions_lots
+            .aggregate(total=Sum("quantite_alevins"))["total"]
+            or 0
+        )
+        ponte = serializer.validated_data.get("ponte")
+        if attribuee and ponte is not None and ponte.pk != eclosion.ponte_id:
+            raise ValidationError({
+                "reference_ponte": (
+                    "La ponte d'une éclosion déjà attribuée à un lot "
+                    "ne peut pas être modifiée."
+                )
+            })
+        if quantite < attribuee:
+            raise ValidationError({
+                "quantite_alevins_obtenu": (
+                    "La quantité ne peut pas être inférieure aux alevins "
+                    "déjà attribués à des lots."
+                )
+            })
+        serializer.instance = eclosion
         serializer.save()
 
     @action(

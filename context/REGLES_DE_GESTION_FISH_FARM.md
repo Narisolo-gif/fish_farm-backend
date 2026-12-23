@@ -22,6 +22,7 @@ Documents liés (voir `context/README.md`) :
 - Backend Django 5.2 + Django REST Framework + SimpleJWT ; frontend Next.js (`http://localhost:3000`) ; PostgreSQL 16 ; Docker Compose.
 - Chaîne métier : reproduction → ponte → éclosion → lot → traitement → mise en stock → sortie de stock → grossissement → clôture.
 - Logique métier dans `services.py` (`@transaction.atomic`, verrous `select_for_update()` sur bassin, lot, hapa) ; validations aussi dans les serializers ; viewsets minces.
+- Un lot est créé à partir d'une ou plusieurs éclosions de la même espèce. Chaque éclosion peut être répartie entre plusieurs lots ; la somme des quantités attribuées ne dépasse jamais les alevins obtenus. L'effectif initial du lot est la somme des contributions ; aucun effectif minimum n'est imposé. La composition est définie à la création.
 - Erreurs : `ValidationError({"champ": "message"})`, clés alignées sur les champs de l'API (`id_lot`, `id_bassin`, `id_hapa`, `effectif_entrant`, `justification_ecart`, `date_…`, `detail`).
 - L'utilisateur est toujours fourni par le serveur (`request.user`). Les dates d'opération sont posées par le serveur, sauf les dates de saisie métier prévues (mise en stock, pesée, mise en bassin, événements, distributions).
 - Fuseau du projet : `TIME_ZONE = "Indian/Antananarivo"`. Les dates-heures sont stockées en UTC ; « aujourd'hui » et le jour d'une distribution sont calculés dans ce fuseau.

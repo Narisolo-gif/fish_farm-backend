@@ -9,7 +9,7 @@ from apps.core.models import Role
 from apps.ecloserie.models import Eclosion
 from apps.effectifs.models import MouvementEffectif
 from apps.effectifs.services import enregistrer_mouvement
-from apps.lots.models import Lot
+from apps.lots.models import Lot, LotEclosion
 from apps.reproduction.models import Ponte, Reproduction
 from apps.stocks.models import MiseEnStock
 
@@ -80,15 +80,20 @@ class HapaTests(TestCase):
             date_eclosion=self.today,
             quantite_alevins_obtenu=10,
         )
-        return Lot.objects.create(
+        lot = Lot.objects.create(
             reference=reference,
-            eclosion=eclosion,
             date_creation=timezone.now(),
             espece=espece,
             utilisateur_createur=self.user,
             quantite_initiale=10,
             parcours_production=Lot.ParcoursProduction.SANS_TRAITEMENT,
         )
+        LotEclosion.objects.create(
+            lot=lot,
+            eclosion=eclosion,
+            quantite_alevins=10,
+        )
+        return lot
 
     def _mouvement(self, bassin, hapa, lot, espece, quantite):
         return MouvementEffectif.objects.create(

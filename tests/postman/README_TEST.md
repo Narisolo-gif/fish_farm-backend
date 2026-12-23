@@ -152,7 +152,7 @@ Les soldes sont lus dans le registre et récapitulés dans la console Postman/Ne
 
 ## Écarts connus entre le scénario demandé et l'API
 
-- `Lot.eclosion` est un `OneToOneField` : le parcours crée une ponte/éclosion distincte par lot au lieu de rattacher les trois lots à une seule éclosion.
+- Le parcours historique crée une éclosion distincte par lot. L'API permet maintenant de répartir une éclosion entre plusieurs lots et de composer un lot avec plusieurs éclosions de la même espèce.
 - Pour vérifier la neutralité d'un hapa après vidage, le parcours annule l'entrée registre du lot de test VENTE sur STK_4, puis y entre le lot C GROSSISSEMENT.
 - La sortie du lot B de finalité `VENTE` est refusée (aperçu et validation, 400 sur `id_lot`). Il n'existe plus de brouillon de sortie.
 - La liste des mouvements ne filtre pas `type_mouvement` (le paramètre est ignoré). Le test demandé d'un filtre `ENTREE` est conservé et peut échouer.
