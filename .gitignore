@@ -19,3 +19,9 @@ htmlcov/
 
 *.log
 .DS_Store
+
+# Sauvegardes de la base (données réelles) : jamais versionnées
+sauvegarde_*.sql
+
+# Fichiers verrous temporaires d’Excel / Word (classeur ouvert)
+~$*

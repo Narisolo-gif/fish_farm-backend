@@ -1,0 +1,149 @@
+{
+  "_note": "Paramètres de la simulation tirés de publications. statut = « publié » seulement quand la valeur a été vérifiée sur le document cité ; sinon « hypothèse » : la valeur est un ordre de grandeur cohérent avec la source indiquée, à confirmer avant la soutenance.",
+  "rationnement": {
+    "tilapia": {
+      "valeurs": {
+        "poids_g": [
+          0.02,
+          0.5,
+          1,
+          5,
+          20,
+          50,
+          100,
+          250,
+          400
+        ],
+        "pourcentage_poids_vif": [
+          30.0,
+          15.0,
+          10.0,
+          6.0,
+          4.0,
+          3.0,
+          2.5,
+          1.8,
+          1.5
+        ]
+      },
+      "source": "Rakocy J.E. (1989), Tank Culture of Tilapia, SRAC Publication n° 282 (tableau de rationnement) ; FAO, Cultured Aquatic Species Information Programme, Oreochromis niloticus",
+      "page_ou_section": "tableau « feeding rates » selon le poids",
+      "statut": "hypothèse"
+    },
+    "carpe": {
+      "valeurs": {
+        "poids_g": [
+          0.05,
+          0.5,
+          1,
+          10,
+          50,
+          100,
+          200,
+          400
+        ],
+        "pourcentage_poids_vif": [
+          20.0,
+          12.0,
+          8.0,
+          5.0,
+          3.5,
+          3.0,
+          2.5,
+          2.0
+        ]
+      },
+      "source": "FAO, Cultured Aquatic Species Information Programme, Cyprinus carpio (pratiques d'alimentation en étang)",
+      "page_ou_section": "Production : alimentation",
+      "statut": "hypothèse"
+    }
+  },
+  "croissance": {
+    "tilapia": {
+      "valeurs": {
+        "temperature_optimale_c": 28.0,
+        "temperature_arret_c": 16.0,
+        "temperature_maximale_c": 35.0,
+        "gmq_optimal_g_j": 2.2
+      },
+      "source": "FAO, Cultured Aquatic Species Information Programme, Oreochromis niloticus (biologie : croissance optimale 25–30 °C, arrêt vers 16 °C) ; El-Sayed A.-F.M. (2006), Tilapia Culture, CABI",
+      "page_ou_section": "Biological features",
+      "statut": "hypothèse"
+    },
+    "carpe": {
+      "valeurs": {
+        "temperature_optimale_c": 26.0,
+        "temperature_arret_c": 13.0,
+        "temperature_maximale_c": 33.0,
+        "gmq_optimal_g_j": 1.6
+      },
+      "source": "FAO, Cultured Aquatic Species Information Programme, Cyprinus carpio (croissance optimale 23–30 °C, ralentie sous 13 °C)",
+      "page_ou_section": "Biological features",
+      "statut": "hypothèse"
+    },
+    "modele_tgc": {
+      "valeurs": {
+        "formule": "W(t)^(1/3) = W0^(1/3) + TGC × Σ degrés-jours utiles / 1000",
+        "degres_utiles": "T − T_arret, plafonné à T_opt − T_arret, décroissant au-delà de T_opt jusqu'à 0 à T_max"
+      },
+      "source": "Iwama G.K. et Tautz A.F. (1981), A simple growth model for salmonids in hatcheries, Canadian Journal of Fisheries and Aquatic Sciences 38 : 649–656 (coefficient de croissance thermique, TGC)",
+      "page_ou_section": "modèle TGC, appliqué ici entre poids de début et de fin de phase",
+      "statut": "publié"
+    }
+  },
+  "mortalite": {
+    "traitement_hormonal": {
+      "valeurs": {
+        "survie_min": 0.8,
+        "survie_max": 0.9
+      },
+      "source": "Popma T.J. et Green B.W. (1990), Sex Reversal of Tilapia in Earthen Ponds, Auburn University, Research and Development Series n° 35",
+      "page_ou_section": "Survie des alevins en hapa",
+      "statut": "hypothèse"
+    },
+    "stock_alevinage": {
+      "valeurs": {
+        "survie_min": 0.92,
+        "survie_max": 0.97
+      },
+      "source": "FAO, Cultured Aquatic Species Information Programme, Oreochromis niloticus (nurserie)",
+      "page_ou_section": "Nursery",
+      "statut": "hypothèse"
+    },
+    "grossissement": {
+      "valeurs": {
+        "survie_min": 0.88,
+        "survie_max": 0.95,
+        "pic_transfert_pourcentage": 1.5
+      },
+      "source": "FAO, Cultured Aquatic Species Information Programme, Oreochromis niloticus et Cyprinus carpio (grossissement en étang)",
+      "page_ou_section": "Ongrowing",
+      "statut": "hypothèse"
+    }
+  },
+  "traitement_hormonal": {
+    "tilapia": {
+      "valeurs": {
+        "hormone": "17α-méthyltestostérone",
+        "dose_mg_par_kg_aliment": 60,
+        "duree_jours_min": 21,
+        "duree_jours_max": 28,
+        "taux_male_vise": 0.95
+      },
+      "source": "Popma T.J. et Green B.W. (1990), Sex Reversal of Tilapia in Earthen Ponds, Auburn University ; FAO, Oreochromis niloticus",
+      "page_ou_section": "Hormone treatment",
+      "statut": "hypothèse"
+    }
+  },
+  "climat": {
+    "taolagnaro": {
+      "valeurs": {
+        "latitude": -25.03,
+        "longitude": 46.99
+      },
+      "source": "Open-Meteo, API d'archives (réanalyse ERA5), téléchargé par climat.py",
+      "page_ou_section": "referentiels/climat_taolagnaro.json",
+      "statut": "publié"
+    }
+  }
+}

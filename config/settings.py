@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+from datetime import timedelta
 import os
 from pathlib import Path
 
@@ -21,12 +22,22 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-v^+bbk5f#s&3z8=htclz6$egcfyu*pygd6(sj+z&=3jj-dkt#9'
+SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+def liste_depuis_env(nom, defaut):
+    """Variable d'environnement « a,b,c » → ["a", "b", "c"] (défaut si absente ou vide)."""
+    valeur = os.environ.get(nom) or defaut
+    return [element.strip() for element in valeur.split(",") if element.strip()]
+
+
+# Noms d'hôte acceptés dans l'en-tête Host. « host.docker.internal » et
+# « backend » : appels du service IA depuis son conteneur Docker.
+ALLOWED_HOSTS = liste_depuis_env(
+    "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,host.docker.internal,backend"
+)
 
 
 # Application definition
@@ -41,12 +52,25 @@ INSTALLED_APPS = [
     # Third-party
     "rest_framework",
     "corsheaders",
+    "rest_framework_simplejwt.token_blacklist",
 
-    # Local
-    "farm",
+    # Local applications
+    "apps.core.apps.CoreConfig",
+    "apps.bassins.apps.BassinsConfig",
+    "apps.environnement.apps.EnvironnementConfig",
+    "apps.provende.apps.ProvendeConfig",
+    "apps.lots.apps.LotsConfig",
+    "apps.reproduction.apps.ReproductionConfig",
+    "apps.ecloserie.apps.EcloserieConfig",
+    "apps.traitement.apps.TraitementConfig",
+    "apps.stocks.apps.StocksConfig",
+    "apps.grossissement.apps.GrossissementConfig",
+    "apps.monitoring.apps.MonitoringConfig",
+    "apps.effectifs.apps.EffectifsConfig",
 ]
-
+AUTH_USER_MODEL = "core.Utilisateur"
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -54,6 +78,10 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+]
+
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -109,13 +137,51 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ),
+    # Filet de sécurité : une vue qui ne déclare pas ses permissions exige un
+    # utilisateur connecté et actif (les viewsets utilisent PermissionMatrice).
+    "DEFAULT_PERMISSION_CLASSES": (
+        "apps.core.permissions.UtilisateurActif",
+    ),
+    # Débits par utilisateur (seulement les vues qui déclarent ce scope) :
+    # chaque explication d'alerte coûte un appel au LLM.
+    "DEFAULT_THROTTLE_RATES": {
+        "expliquer_alerte": "10/minute",
+    },
+}
+
+# Service IA (FastAPI) : explication des alertes (tâche 3.4). Lus dans
+# l'environnement, rien en dur ; URL ou secret absents : fonctionnalité
+# désactivée (503), le reste de la plateforme n'est pas touché.
+AI_SERVICE_URL = os.environ.get("AI_SERVICE_URL", "")
+# Secret partagé avec le service IA (en-tête X-Service-Token) : jamais affiché ni journalisé.
+AI_SERVICE_TOKEN = os.environ.get("AI_SERVICE_TOKEN", "")
+# Plus long que le travail du service IA (~10 s de lecture de Django + ~30 s de LLM).
+AI_SERVICE_TIMEOUT_S = float(os.environ.get("AI_SERVICE_TIMEOUT_S") or 45)
+
+SIMPLE_JWT = {
+    # Jeton d'accès court : volé, il ne sert que 30 minutes (il n'est pas
+    # révocable). Le frontend le renouvelle seul sur 401 (src/lib/apiClient.ts).
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
+    # Refresh : 7 jours, renouvelé à chaque usage (rotation) ; l'ancien va en
+    # liste noire. Sans activité pendant 7 jours, il faut se reconnecter.
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+# Fuseau de l'exploitation : il fixe la « date du jour » et les dates locales
+# (pesées, distributions, jour de cycle). Les dates-heures restent en UTC en base.
+TIME_ZONE = 'Indian/Antananarivo'
 
 USE_I18N = True
 

@@ -16,8 +16,23 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path("api/", include("farm.urls")),
+    path("api/", include("apps.core.urls")),
+    path("api/v1/auth/", include("apps.core.urls")),
+    path("api/v1/bassins/", include("apps.bassins.urls")),
+    path("api/v1/environnement/", include("apps.environnement.urls")),
+    path("api/v1/provende/", include("apps.provende.urls")),
+    path("api/v1/lots/", include("apps.lots.urls")),
+    path("api/v1/reproduction/", include("apps.reproduction.urls")),
+    path("api/v1/ecloserie/", include("apps.ecloserie.urls")),
+    path("api/v1/traitement/", include("apps.traitement.urls")),
+    path("api/v1/stocks/", include("apps.stocks.urls")),
+    path("api/v1/grossissement/", include("apps.grossissement.urls")),
+    path("api/v1/monitoring/", include("apps.monitoring.urls")),
+    path("api/v1/effectifs/", include("apps.effectifs.urls")),
+    path("api/auth/login/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
+    path("api/auth/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
 ]
