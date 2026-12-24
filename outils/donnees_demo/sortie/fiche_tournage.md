@@ -6,7 +6,7 @@ Générée le 2026-12-01 06:19 à partir de la base de démonstration. Chaque sa
 
 - Backend sur la base `fishfarm_demo` (`DB_NAME=fishfarm_demo` dans `.env`), frontend sur http://localhost:3000.
 - Service IA (fish-farm-ai) démarré, pour l'explication d'alerte (étape 8).
-- Comptes : Directeur `directeur_fish-farm`, Employé `employe_fish-farm` (mot de passe : `DEMO_MOT_DE_PASSE` dans `.env`).
+- Comptes : Directeur `directeur_fish-farm`, Employé `employe_fish-farm` (mot de passe commun défini par `DEMO_MOT_DE_PASSE` dans `.env`).
 - Filmer le 01/12/2026 : les échéances (J25 de B, J195 de D) tombent ce jour-là.
 
 ## Contrôles « prêt à filmer »
