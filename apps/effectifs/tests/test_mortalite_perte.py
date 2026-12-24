@@ -22,7 +22,7 @@ from apps.effectifs.services import (
     hapa_est_bloque,
     totaux_evenements,
 )
-from apps.lots.models import Lot
+from apps.lots.models import Lot, LotEclosion
 from apps.provende.models import Provende, TypeProvende
 from apps.reproduction.models import Ponte, Reproduction
 from apps.stocks.services import creer_mise_en_stock
@@ -110,15 +110,20 @@ class MortalitesPertesTests(TestCase):
             date_eclosion=self.today,
             quantite_alevins_obtenu=quantite,
         )
-        return Lot.objects.create(
+        lot = Lot.objects.create(
             reference=f"LOT-JOURNAL-{suffix}",
-            eclosion=eclosion,
             date_creation=timezone.now(),
             espece=espece,
             utilisateur_createur=self.user,
             quantite_initiale=quantite,
             parcours_production=Lot.ParcoursProduction.TRAITEMENT_REQUIS,
         )
+        LotEclosion.objects.create(
+            lot=lot,
+            eclosion=eclosion,
+            quantite_alevins=quantite,
+        )
+        return lot
 
     def _creer_traitement(self, *, initial=10):
         lot = self._lot(quantite=initial)

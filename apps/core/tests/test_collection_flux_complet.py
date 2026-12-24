@@ -8,6 +8,7 @@ rien écrire en base.
 import importlib.util
 import json
 import re
+import secrets
 import uuid
 from pathlib import Path
 
@@ -48,6 +49,20 @@ def variables_environnement():
         (DOSSIER_POSTMAN / "pisciculture_local.postman_environment.json").read_text(encoding="utf-8")
     )
     return {v["key"]: v["value"] for v in donnees["values"]}
+
+
+def preparer_environnement_et_comptes():
+    environnement = variables_environnement()
+    mot_de_passe = secrets.token_urlsafe(32)
+    for cle_nom, cle_mdp, libelle in COMPTES:
+        environnement[cle_mdp] = mot_de_passe
+        get_user_model().objects.create_user(
+            username=environnement[cle_nom],
+            password=mot_de_passe,
+            role=Role.objects.get_or_create(libelle=libelle)[0],
+            statut="ACTIF",
+        )
+    return environnement
 
 
 def empreinte():
@@ -113,14 +128,7 @@ def rejouer(test, dossiers, variables):
 
 class CollectionFluxCompletTests(TestCase):
     def setUp(self):
-        self.environnement = variables_environnement()
-        for cle_nom, cle_mdp, libelle in COMPTES:
-            get_user_model().objects.create_user(
-                username=self.environnement[cle_nom],
-                password=self.environnement[cle_mdp],
-                role=Role.objects.get_or_create(libelle=libelle)[0],
-                statut="ACTIF",
-            )
+        self.environnement = preparer_environnement_et_comptes()
 
     def _rejouer(self):
         variables = {**self.environnement, "fc_run": f"FC-{uuid.uuid4().hex[:8].upper()}"}

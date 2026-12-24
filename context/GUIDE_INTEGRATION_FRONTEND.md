@@ -59,7 +59,8 @@ A = Administrateur (support informatique), D = Directeur (directeur des opérati
 ## 4. Parcours écran par écran
 
 ### 4.1 Lot (`/api/v1/lots/`)
-- Création : `{reference, id_eclosion, date_creation, parcours_production, observations}` (`TRAITEMENT_REQUIS` ou `SANS_TRAITEMENT`). Espèce et quantité initiale viennent de l'éclosion.
+- Création : `{reference, eclosions: [{id_eclosion, quantite_alevins}], date_creation, parcours_production, observations}` (`TRAITEMENT_REQUIS` ou `SANS_TRAITEMENT`). Chaque éclosion peut alimenter plusieurs lots ; la somme attribuée ne peut pas dépasser sa quantité disponible. Toutes les éclosions d'un lot doivent être de la même espèce. L'espèce et la quantité initiale du lot sont calculées par le backend ; aucun minimum n'est imposé. L'ancien champ `id_eclosion` reste accepté et attribue le disponible de cette éclosion.
+- L'API des éclosions renvoie `quantite_alevins_disponible`. Le détail du lot renvoie `eclosions` avec la quantité attribuée par origine ; les anciens champs `id_eclosion` et `reference_eclosion` ne sont renseignés que lorsqu'il n'y a qu'une origine.
 - Stades : `CREEE` → `EN_TRAITEMENT` → `EN_STOCK` → `EN_GROSSISSEMENT` → `CLOTUREE`. Le stade n'est jamais saisi : il change par les opérations ci-dessous.
 - **Effectif vivant d'un lot** (tous les rôles) : `GET /api/v1/lots/{id}/effectif/?date=AAAA-MM-JJ` (défaut : aujourd'hui) → `{id_lot, reference, espece, stade, date, effectif_vivant, repartition: [{id_bassin, reference_bassin, id_hapa, nom_hapa, effectif}]}` ; `id_hapa` / `nom_hapa` à `null` en grossissement ; `effectif_vivant` vaut 0 et `repartition` est vide quand le lot n'a plus de poisson (avant son entrée, après l'évacuation). 400 si la date est invalide.
 - Il n'y a **pas** de clôture directe d'un lot : `PATCH /api/v1/lots/{id}/cloturer/` est bloquée (404). La fin de vie d'un lot passe par la clôture du lot de grossissement (4.7).

@@ -18,7 +18,7 @@ from apps.core.models import Role
 from apps.core.roles import EMPLOYE, GESTIONNAIRE
 from apps.ecloserie.models import Eclosion
 from apps.effectifs.services import enregistrer_mouvement
-from apps.lots.models import Lot
+from apps.lots.models import Lot, LotEclosion
 from apps.provende.calculs import jours_periode, quantites_par_jour, repartir_par_jour
 from apps.provende.models import ConsommationProvende, TypeProvende
 from apps.provende.services import (
@@ -110,10 +110,16 @@ class OutilsPeriode(OutilsConsommation):
         eclosion = Eclosion.objects.create(
             reference=f"E-{reference}", ponte=ponte, date_eclosion=jour, quantite_alevins_obtenu=20,
         )
-        return Lot.objects.create(
-            reference=reference, eclosion=eclosion, date_creation=timezone.now(), espece="CARPE",
+        lot = Lot.objects.create(
+            reference=reference, date_creation=timezone.now(), espece="CARPE",
             utilisateur_createur=self.user, quantite_initiale=20,
         )
+        LotEclosion.objects.create(
+            lot=lot,
+            eclosion=eclosion,
+            quantite_alevins=20,
+        )
+        return lot
 
     def _jour(self, decalage):
         return self.today - timedelta(days=decalage)

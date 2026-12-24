@@ -14,7 +14,7 @@ def seed_referentiels(apps, schema_editor):
         "Fuite",
         "Vol",
         "Prédation",
-        "Écart d’inventaire",
+        "Écart d'inventaire",
         "Autre",
     ):
         CategoriePerte.objects.get_or_create(libelle=libelle)

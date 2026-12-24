@@ -14,6 +14,7 @@ docker compose up -d --build
 docker compose exec backend python manage.py migrate
 docker compose exec backend python manage.py test apps
 ```
+Données de démonstration (soutenance) : `outils/donnees_demo/` (hors `apps/`), simulation au format de `docs/modele_import_pisciculture.xlsx`, import par rejeu chronologique via l'API dans la base `fishfarm_demo`, fiche de tournage ; voir `outils/donnees_demo/README.md`.
 Tests Postman : `tests/postman/` ; collection en vigueur `flux_complet.postman_collection.json`, **générée** par `tests/postman/generer_flux_complet.py` (chaque étape jouée par son rôle réel, refus 403/401 sans écriture, rejouable, remplit une base de démonstration) et rejouée par `apps/core/tests/test_collection_flux_complet.py`. Collection E2E historique 00→12 sur base vide ; ancienne collection grossissement dans `tests/postman/archives/`. Voir `tests/postman/README_TEST.md`.
 
 ## Lien avec le service IA (`../fish-farm-ai`, FastAPI)

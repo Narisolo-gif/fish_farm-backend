@@ -26,10 +26,10 @@ class Lot(models.Model):
         max_length=100,
         unique=True,
     )
-    eclosion = models.OneToOneField(
+    eclosions = models.ManyToManyField(
         Eclosion,
-        on_delete=models.PROTECT,
-        related_name="lot",
+        through="LotEclosion",
+        related_name="lots",
     )
     date_creation = models.DateTimeField()
     espece = models.CharField(
@@ -70,3 +70,29 @@ class Lot(models.Model):
 
     def __str__(self):
         return self.reference
+
+
+class LotEclosion(models.Model):
+    lot = models.ForeignKey(
+        Lot,
+        on_delete=models.CASCADE,
+        related_name="contributions_eclosions",
+    )
+    eclosion = models.ForeignKey(
+        Eclosion,
+        on_delete=models.PROTECT,
+        related_name="contributions_lots",
+    )
+    quantite_alevins = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["lot", "eclosion"],
+                name="unique_eclosion_par_lot",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantite_alevins__gt=0),
+                name="lot_eclosion_quantite_positive",
+            ),
+        ]

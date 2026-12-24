@@ -7,12 +7,13 @@ import importlib.util
 import sys
 import uuid
 
-from django.contrib.auth import get_user_model
 from django.test import TestCase
 
-from apps.core.models import Role
-
-from .test_collection_flux_complet import COMPTES, DOSSIER_POSTMAN, rejouer, variables_environnement
+from .test_collection_flux_complet import (
+    DOSSIER_POSTMAN,
+    preparer_environnement_et_comptes,
+    rejouer,
+)
 
 if str(DOSSIER_POSTMAN) not in sys.path:
     sys.path.insert(0, str(DOSSIER_POSTMAN))  # generer_retour3 importe generer_flux_complet
@@ -23,14 +24,7 @@ _spec.loader.exec_module(gr3)
 
 class CollectionRetour3Tests(TestCase):
     def setUp(self):
-        self.environnement = variables_environnement()
-        for cle_nom, cle_mdp, libelle in COMPTES:
-            get_user_model().objects.create_user(
-                username=self.environnement[cle_nom],
-                password=self.environnement[cle_mdp],
-                role=Role.objects.get_or_create(libelle=libelle)[0],
-                statut="ACTIF",
-            )
+        self.environnement = preparer_environnement_et_comptes()
 
     def test_scenario_rejoue_deux_fois(self):
         for _ in range(2):

@@ -14,10 +14,11 @@ La collection est **générée** : ne la modifiez pas à la main. Les référenc
 ### Prérequis
 
 1. `docker compose exec backend python manage.py migrate` : la migration crée les quatre rôles, les types de provende et la cause `Inconnue`.
-2. Les quatre comptes de l'environnement, au statut `ACTIF` : `admin_demo` (Administrateur), `directeur_demo` (Directeur), `gestionnaire_demo` (Gestionnaire), `employe_demo` (Employé). Les comptes absents se créent avec la commande suivante, qui ne touche pas aux comptes existants :
+2. Définissez `DEMO_MOT_DE_PASSE` dans le `.env` local, puis renseignez les quatre variables de mot de passe de l'environnement Postman avec cette valeur. Le fichier d'environnement versionné laisse ces champs vides.
+3. Créez les comptes absents avec la commande suivante, qui ne touche pas aux comptes existants : `admin_demo` (Administrateur), `directeur_demo` (Directeur), `gestionnaire_demo` (Gestionnaire), `employe_demo` (Employé).
 
 ```powershell
-docker compose exec backend python manage.py shell -c "from apps.core.models import Role; from django.contrib.auth import get_user_model as g; U = g(); [U.objects.filter(username=n).exists() or U.objects.create_user(n, password='ChangeMe-Local-2026!', role=Role.objects.get(libelle=r), statut='ACTIF') for n, r in (('admin_demo', 'Administrateur'), ('directeur_demo', 'Directeur'), ('gestionnaire_demo', 'Gestionnaire'), ('employe_demo', 'Employé'))]; print([(u.username, u.role.libelle) for u in U.objects.all()])"
+docker compose exec backend python manage.py shell -c "import os; from apps.core.models import Role; from django.contrib.auth import get_user_model as g; U = g(); [U.objects.filter(username=n).exists() or U.objects.create_user(n, password=os.environ['DEMO_MOT_DE_PASSE'], role=Role.objects.get(libelle=r), statut='ACTIF') for n, r in (('admin_demo', 'Administrateur'), ('directeur_demo', 'Directeur'), ('gestionnaire_demo', 'Gestionnaire'), ('employe_demo', 'Employé'))]; print([(u.username, u.role.libelle) for u in U.objects.all()])"
 ```
 
 ### Exécution
@@ -108,7 +109,7 @@ Depuis la racine du dépôt, avec Docker Desktop et un `.env` local configuré p
 docker compose down -v
 docker compose up -d --build
 docker compose exec backend python manage.py migrate
-docker compose exec backend python manage.py shell -c "from apps.core.models import Role, Utilisateur; roles={n:Role.objects.get_or_create(libelle=n)[0] for n in ('Administrateur','Gestionnaire','Employé')}; comptes=(('admin_demo','Administrateur'),('gestionnaire_demo','Gestionnaire'),('employe_demo','Employé')); [Utilisateur.objects.get_or_create(username=u, defaults={'role':roles[r], 'statut':'ACTIF'}) for u,r in comptes]; [(lambda x: (x.set_password('ChangeMe-Local-2026!'), setattr(x,'is_active',True), x.save()))(Utilisateur.objects.get(username=u)) for u,_ in comptes]"
+docker compose exec backend python manage.py shell -c "import os; from apps.core.models import Role, Utilisateur; roles={n:Role.objects.get_or_create(libelle=n)[0] for n in ('Administrateur','Gestionnaire','Employé')}; comptes=(('admin_demo','Administrateur'),('gestionnaire_demo','Gestionnaire'),('employe_demo','Employé')); [Utilisateur.objects.get_or_create(username=u, defaults={'role':roles[r], 'statut':'ACTIF'}) for u,r in comptes]; [(lambda x: (x.set_password(os.environ['DEMO_MOT_DE_PASSE']), setattr(x,'is_active',True), x.save()))(Utilisateur.objects.get(username=u)) for u,_ in comptes]"
 ```
 
 Les identifiants du fichier d'environnement sont **des exemples locaux**. Remplacez-les si vous changez la commande de création. Le service `backend` écoute le port `8000`.
@@ -152,7 +153,7 @@ Les soldes sont lus dans le registre et récapitulés dans la console Postman/Ne
 
 ## Écarts connus entre le scénario demandé et l'API
 
-- `Lot.eclosion` est un `OneToOneField` : le parcours crée une ponte/éclosion distincte par lot au lieu de rattacher les trois lots à une seule éclosion.
+- Le parcours historique crée une éclosion distincte par lot. L'API permet maintenant de répartir une éclosion entre plusieurs lots et de composer un lot avec plusieurs éclosions de la même espèce.
 - Pour vérifier la neutralité d'un hapa après vidage, le parcours annule l'entrée registre du lot de test VENTE sur STK_4, puis y entre le lot C GROSSISSEMENT.
 - La sortie du lot B de finalité `VENTE` est refusée (aperçu et validation, 400 sur `id_lot`). Il n'existe plus de brouillon de sortie.
 - La liste des mouvements ne filtre pas `type_mouvement` (le paramètre est ignoré). Le test demandé d'un filtre `ENTREE` est conservé et peut échouer.

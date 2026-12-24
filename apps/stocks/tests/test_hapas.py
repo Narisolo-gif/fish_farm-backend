@@ -19,7 +19,7 @@ from apps.effectifs.services import (
     enregistrer_mouvement,
     hapa_est_bloque,
 )
-from apps.lots.models import Lot
+from apps.lots.models import Lot, LotEclosion
 from apps.provende.models import Provende, TypeProvende
 from apps.reproduction.models import Ponte, Reproduction
 from apps.stocks.models import MiseEnStock, MiseEnStockHapa
@@ -102,15 +102,20 @@ class OutilsMiseEnStock:
             date_eclosion=self.today,
             quantite_alevins_obtenu=quantite,
         )
-        return Lot.objects.create(
+        lot = Lot.objects.create(
             reference=f"LOT-STOCK-{suffix}",
-            eclosion=eclosion,
             date_creation=timezone.now(),
             espece=espece,
             utilisateur_createur=self.user,
             quantite_initiale=quantite,
             parcours_production=Lot.ParcoursProduction.TRAITEMENT_REQUIS,
         )
+        LotEclosion.objects.create(
+            lot=lot,
+            eclosion=eclosion,
+            quantite_alevins=quantite,
+        )
+        return lot
 
     def _traitement(self, *, hapas=True, finals=(6, 6), quantity=20):
         lot = self._lot(quantite=quantity)

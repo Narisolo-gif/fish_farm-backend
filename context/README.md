@@ -15,6 +15,7 @@
 | `../docs/contrats/*.exemple.json` | frontend, service IA | Réponses réelles de l'API (suivi, liste des lots, contexte IA, explication d'alerte), contrôlées par les tests : données factices. |
 | `../tests/postman/README_TEST.md` | backend, recette | Collections Postman et commandes newman. |
 | `CONCEPTION_POSTMAN_FLUX_COMPLET.md` | backend, recette | Conception de la collection « flux complet » (scénario, rôles, base de démonstration). |
+| `../outils/donnees_demo/README.md` | soutenance, recette | Données de démonstration simulées (Anosy) : génération au format du modèle d'import, import par rejeu dans `fishfarm_demo`, fiche de tournage. |
 | `archives/` | historique | Prompts exécutés et anciens plans, **obsolètes** : ne pas s'en servir comme référence. |
 
 Ordre de priorité en cas d'écart : le code et ses tests, puis `REGLES_DE_GESTION_FISH_FARM.md`, puis les autres contextes. Signaler tout écart plutôt que de le corriger en silence.
