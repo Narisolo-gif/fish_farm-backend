@@ -14,6 +14,8 @@ from datetime import timedelta
 import os
 from pathlib import Path
 
+import dj_database_url
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -24,8 +26,20 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
+def booleen_depuis_env(nom, defaut):
+    valeur = os.environ.get(nom)
+    if valeur is None:
+        return defaut
+    valeur = valeur.strip().lower()
+    if valeur in {"1", "true", "yes", "on"}:
+        return True
+    if valeur in {"0", "false", "no", "off"}:
+        return False
+    raise ValueError(f"{nom} doit être une valeur booléenne, reçu : {valeur!r}.")
+
+
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = booleen_depuis_env("DEBUG", True)
 
 def liste_depuis_env(nom, defaut):
     """Variable d'environnement « a,b,c » → ["a", "b", "c"] (défaut si absente ou vide)."""
@@ -72,6 +86,7 @@ AUTH_USER_MODEL = "core.Utilisateur"
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -80,9 +95,9 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
-]
+CORS_ALLOWED_ORIGINS = liste_depuis_env(
+    "CORS_ALLOWED_ORIGINS", "http://localhost:3000"
+)
 
 ROOT_URLCONF = 'config.urls'
 
@@ -107,8 +122,11 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-     "default": {
+def configuration_base_de_donnees():
+    url = os.environ.get("DATABASE_URL")
+    if url:
+        return dj_database_url.parse(url, conn_max_age=600)
+    return {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": os.environ.get("DB_NAME"),
         "USER": os.environ.get("DB_USER"),
@@ -116,7 +134,9 @@ DATABASES = {
         "HOST": os.environ.get("DB_HOST"),
         "PORT": os.environ.get("DB_PORT"),
     }
-}
+
+
+DATABASES = {"default": configuration_base_de_donnees()}
 
 
 # Password validation
@@ -191,7 +211,15 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = "/static/"
+if not DEBUG:
+    STATIC_ROOT = BASE_DIR / "staticfiles"
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
 
 
 # Email
